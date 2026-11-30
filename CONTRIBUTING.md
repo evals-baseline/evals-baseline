@@ -55,3 +55,13 @@ CI runs on every push and every pull request, needs no secret and no key, and ru
 Each of the last three is also an npm script: `npm run build -- --check`, `npm run parity` and `npm run guards`.
 
 A change starts with a test that fails. Source and tests carry no comments. A new guard comes with a planted violating specimen and a test that shows the guard going red on it.
+
+## Changing the documentation
+
+`npm test` also executes the documents. The tests in `test/surfaces/` read `README.md`, `CONTRIBUTING.md`, `SECURITY.md` and every page under `docs/`, and fail on any of these:
+
+- A transcript that is not what the tool prints. Every command under a `$` prompt that starts with `npx evals-baseline` is run through the real code with a fixed clock, and the document must show exactly the output it printed. The failure message prints the lines the tool printed: put those in the document, never lines from an older draft. A new transcript needs an entry in `test/surfaces/transcript-specimens.mjs`.
+- A link or an `#anchor` that does not resolve, or a page under `docs/` that the README does not link.
+- A command with a verb or a flag the tool does not have, an Action input, default or output that differs from `action.yml`, a finding id that differs from the ones the source prints, a Node.js minimum that differs from `engines.node`, or pins that name more than one commit. `test/surfaces/doc-rules.mjs` holds these rules.
+
+When a guard goes red, fix the document. Extend a guard when the documents change shape; do not relax one to get a change through.
