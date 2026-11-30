@@ -31,7 +31,7 @@ export const REFUSED = [
 ];
 
 const COMMAND_NAME = 'evals-baseline';
-const FLAGS_BY_VERB = { check: ['--baseline', '--strict'], record: ['--baseline', '--tolerance'], show: [] };
+const FLAGS_BY_VERB = { check: ['--baseline', '--strict'], record: ['--baseline', '--tolerance', '--replace'], show: [] };
 const COMMIT_PINNED_ACTION = new RegExp(`evals-baseline/evals-baseline@(?:${COMMIT_PLACEHOLDER}|[0-9a-f]{40})`);
 const COMMIT_PINNED_COPY = new RegExp(
   `evals-baseline/evals-baseline/(?:${COMMIT_PLACEHOLDER}|[0-9a-f]{40})/${COMMITTED_DIRECTORY}/${COPY_FILE.replace('.', '\\.')}`,
