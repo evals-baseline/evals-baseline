@@ -43,6 +43,8 @@ This is on the refusal list, which the specification fixes; changing it is a new
 
 `src/` is the one source. `dist/action.mjs` and `dist/evals-baseline.mjs` are generated from it, and `dist/manifest.json` lists the SHA-256 of each of them and of the source set. Do not edit the generated files by hand. Change `src/`, run `npm run build`, and commit `src/` and `dist/` together.
 
+`npm test` runs every test. It needs Node.js 22 or later and nothing else: the package has no dependencies, so there is nothing to install first.
+
 CI runs on every push and every pull request, needs no secret and no key, and runs in this order:
 
 1. `npm test`
