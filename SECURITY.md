@@ -10,7 +10,7 @@ Say which version you ran (`npx evals-baseline --version` prints it), what you d
 
 ## What counts as a flaw
 
-The README and the specification make promises that a flaw would break. A report is in scope when it shows one of these:
+The README, the pages under `docs/` and the specification make promises that a flaw would break. A report is in scope when it shows one of these:
 
 - `check`, `record` or `show` opens a network connection.
 - `check` writes a file, or `record` writes a file other than the baseline.
