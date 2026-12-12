@@ -1,0 +1,132 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Tag matches package.json
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::package.json holds $version, so the tag must be v$version, not $GITHUB_REF_NAME"
+            exit 1
+          fi
+
+      - name: Commit is on main
+        if: github.ref_type == 'tag'
+        run: |
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::this commit is not in the history of main, so nobody has reviewed it"
+            exit 1
+          fi
+
+      - name: Install
+        run: npm ci
+
+      - name: Test
+        run: npm test
+
+      - name: Rebuild and compare
+        run: node build/build.mjs --check
+
+      - name: Parity
+        run: node build/parity.mjs
+
+      - name: Static guards
+        run: node build/guards.mjs
+
+  stage:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+          check-latest: true
+          package-manager-cache: false
+
+      - name: npm can stage
+        run: |
+          have=$(npm --version)
+          need=11.15.0
+          if [ "$(printf '%s\n%s\n' "$need" "$have" | sort -V | head -n 1)" != "$need" ]; then
+            echo "::error::npm $have cannot run npm stage publish, which needs npm $need or later"
+            exit 1
+          fi
+
+      - name: Stage with provenance
+        if: github.ref_type == 'tag'
+        run: |
+          if ! npm stage publish --provenance --access public --json > "$RUNNER_TEMP/stage.json" 2> "$RUNNER_TEMP/stage.log"; then
+            cat "$RUNNER_TEMP/stage.log"
+            echo "::error::npm stage publish failed. Run npm stage list evals-baseline before running this again"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/stage.log"
+          if ! grep -q 'Signed provenance statement' "$RUNNER_TEMP/stage.log"; then
+            echo "::error::npm staged the package but its log holds no signed provenance statement. Reject the staged version and do not approve it"
+            exit 1
+          fi
+
+      - name: Say what was staged
+        if: github.ref_type == 'tag'
+        run: |
+          stage_id=$(jq -r '.[] | .stageId // "not printed, find it with npm stage list evals-baseline"' "$RUNNER_TEMP/stage.json")
+          {
+            echo "## evals-baseline $(jq -r '.[] | .version' "$RUNNER_TEMP/stage.json") is staged, not published"
+            echo
+            echo "- stage id: \`$stage_id\`"
+            echo "- shasum: \`$(jq -r '.[] | .shasum' "$RUNNER_TEMP/stage.json")\`"
+            echo "- integrity: \`$(jq -r '.[] | .integrity' "$RUNNER_TEMP/stage.json")\`"
+            echo "- provenance: $(sed -n 's/.*transparency log: //p' "$RUNNER_TEMP/stage.log")"
+            echo "- approve with two-factor authentication: \`npm stage approve $stage_id\`, or the Staged Packages tab of https://www.npmjs.com/package/evals-baseline"
+            echo "- reject: \`npm stage reject $stage_id\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Rehearse the stage
+        if: github.ref_type != 'tag'
+        run: |
+          if ! npm stage publish --dry-run --provenance --access public --loglevel verbose > "$RUNNER_TEMP/rehearsal.out" 2> "$RUNNER_TEMP/rehearsal.log"; then
+            cat "$RUNNER_TEMP/rehearsal.log"
+            echo "::error::npm stage publish --dry-run failed"
+            exit 1
+          fi
+          awk '/oidc/' "$RUNNER_TEMP/rehearsal.log"
+          if ! grep -q 'oidc Successfully retrieved and set token' "$RUNNER_TEMP/rehearsal.log"; then
+            echo "::error::npm could not exchange this run for a publish token. The trusted publisher of evals-baseline on npmjs.com must name organisation evals-baseline, repository evals-baseline, workflow release.yml, no environment"
+            exit 1
+          fi
+          echo "the trusted publisher accepted this workflow"
