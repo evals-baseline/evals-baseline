@@ -27,7 +27,16 @@
     "evals-baseline": "src/cli.mjs"
   },
   "files": [
-    "src"
+    "src",
+    "fixtures/promptfoo/evals-baseline.json",
+    "fixtures/promptfoo/run-error-one.json",
+    "fixtures/promptfoo/run-good.json",
+    "fixtures/promptfoo/run-nometric.json",
+    "fixtures/promptfoo/run-swapped.json",
+    "fixtures/promptfoo/run-unnamed.json",
+    "fixtures/promptfoo/run-worse.json",
+    "fixtures/promptfoo/planted/run-fewer-samples-and-a-drop.json",
+    "fixtures/promptfoo/planted/run-more-samples.json"
   ],
   "engines": {
     "node": ">=22"
