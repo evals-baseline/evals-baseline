@@ -27,6 +27,27 @@ test('leaves out what is not a page: other file types under docs, and markdown o
   assert.deepEqual(Object.keys(readDocuments(root)), ['README.md', 'CONTRIBUTING.md', 'SECURITY.md', 'docs/page.md']);
 });
 
+test('local draft files and only their original README lines leave the public guide unchanged', t => {
+  const draft = 'docs/assertion-level-comparison.md';
+  const reference = `[assertion-level-comparison]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/${draft}`;
+  const bullet = '- [Assertion-level comparison][assertion-level-comparison]: a proposal for a future major version,\n  not a feature of 1.x.';
+  const pages = { 'docs/page.md': 'public', 'docs/more/assertion-level-comparison.md': 'also public' };
+  const plain = project(t, { ...pages, 'README.md': 'root\n\n[another link](docs/page.md)\n' });
+  const edited = project(t, {
+    ...pages,
+    [draft]: 'historical 1.x commands',
+    'HANDOFF.md': 'private handoff',
+    'README.md': `root\n${bullet}\n\n[another link](docs/page.md)\n${reference}\n`,
+  });
+  assert.deepEqual(readDocuments(edited), readDocuments(plain));
+  assert.equal(readDocuments(edited)['docs/more/assertion-level-comparison.md'], 'also public');
+  const label = '**Historical draft from 1.x**, not the v2 instructions:';
+  const history = project(t, { ...pages, 'README.md': `root\n${label}\n\n${bullet}\n\n[another link](docs/page.md)\n${reference}` });
+  assert.deepEqual(readDocuments(history), readDocuments(plain));
+  const quoted = `Inaccurate claim: ${bullet}\nUnrelated link ${reference}\n`;
+  assert.equal(readDocuments(project(t, { ...pages, 'README.md': quoted }))['README.md'], quoted);
+});
+
 test('refuses a project with no docs folder, so that a guard built on it cannot pass on nothing', (t) => {
   const root = scratchDirectory(t, 'documents');
   for (const [path, text] of Object.entries(ROOT_DOCUMENTS)) writeFileSync(join(root, path), text);

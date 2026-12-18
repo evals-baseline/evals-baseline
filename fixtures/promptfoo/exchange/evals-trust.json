@@ -1,0 +1,293 @@
+{
+  "schema": "trust/2.0",
+  "manifestSha256": "31002a68547d830df94f0169047bb2f37dcb42638c6fbf0e31f5ff32214ac920",
+  "policySha256": "8bbe673e9d36821895362c31fa4b540cc194fa59f570b89bc8511b3af3a2975e",
+  "referenceFile": "reference.json",
+  "reference": {
+    "sha256": "4e09cca2379db044af9688993c2884cf1ce91fe2ade187393ddc0170c4436aea",
+    "treatment": "reference",
+    "profile": "promptfoo@0.125.1",
+    "scorers": [
+      {
+        "id": "00000000000000000000000000000001",
+        "scorer": "capital",
+        "version": "1",
+        "caseRevision": "1",
+        "predicateSha256": "dbea24e56c44ca49aa8d6fe2bf5cc77640e3152872ff11d04d7df3d65ae9ccc6"
+      },
+      {
+        "id": "00000000000000000000000000000002",
+        "scorer": "format",
+        "version": "1",
+        "caseRevision": "1",
+        "predicateSha256": "143219e994dcb001eff23b29be17373d49bf0345a8ca1364ad6629a91b7bda8f"
+      },
+      {
+        "id": "00000000000000000000000000000003",
+        "scorer": "capital",
+        "version": "1",
+        "caseRevision": "1",
+        "predicateSha256": "64303956478aef51c5a5492a5ed1ef92c7851ae5134738f1069ef61251398662"
+      },
+      {
+        "id": "00000000000000000000000000000004",
+        "scorer": "format",
+        "version": "1",
+        "caseRevision": "1",
+        "predicateSha256": "143219e994dcb001eff23b29be17373d49bf0345a8ca1364ad6629a91b7bda8f"
+      },
+      {
+        "id": "00000000000000000000000000000005",
+        "scorer": "capital",
+        "version": "1",
+        "caseRevision": "1",
+        "predicateSha256": "46e06382a62dfa72336a14c73d96a8ebb2d980544e5a9da1fda062ea2cc1cb56"
+      },
+      {
+        "id": "00000000000000000000000000000006",
+        "scorer": "format",
+        "version": "1",
+        "caseRevision": "1",
+        "predicateSha256": "143219e994dcb001eff23b29be17373d49bf0345a8ca1364ad6629a91b7bda8f"
+      },
+      {
+        "id": "00000000000000000000000000000007",
+        "scorer": "capital",
+        "version": "1",
+        "caseRevision": "1",
+        "predicateSha256": "e5d126e5fee0c8279c4ec225547c9b9d62d00f08dc41d59b96723186b0292166"
+      },
+      {
+        "id": "00000000000000000000000000000008",
+        "scorer": "format",
+        "version": "1",
+        "caseRevision": "1",
+        "predicateSha256": "143219e994dcb001eff23b29be17373d49bf0345a8ca1364ad6629a91b7bda8f"
+      },
+      {
+        "id": "00000000000000000000000000000009",
+        "scorer": "initial",
+        "version": "1",
+        "caseRevision": "1",
+        "predicateSha256": "18e375e8be2f88db81e5c8662c3a0d4c591bbf7a1ba1f9b3ddd0b226722f74f5"
+      },
+      {
+        "id": "0000000000000000000000000000000a",
+        "scorer": "initial",
+        "version": "1",
+        "caseRevision": "1",
+        "predicateSha256": "18e375e8be2f88db81e5c8662c3a0d4c591bbf7a1ba1f9b3ddd0b226722f74f5"
+      },
+      {
+        "id": "0000000000000000000000000000000b",
+        "scorer": "initial",
+        "version": "1",
+        "caseRevision": "1",
+        "predicateSha256": "18e375e8be2f88db81e5c8662c3a0d4c591bbf7a1ba1f9b3ddd0b226722f74f5"
+      },
+      {
+        "id": "0000000000000000000000000000000c",
+        "scorer": "initial",
+        "version": "1",
+        "caseRevision": "1",
+        "predicateSha256": "18e375e8be2f88db81e5c8662c3a0d4c591bbf7a1ba1f9b3ddd0b226722f74f5"
+      }
+    ],
+    "errors": []
+  },
+  "candidates": [
+    {
+      "sha256": "4e09cca2379db044af9688993c2884cf1ce91fe2ade187393ddc0170c4436aea",
+      "treatment": "reference",
+      "profile": "promptfoo@0.125.1",
+      "scorers": [
+        {
+          "id": "00000000000000000000000000000001",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "dbea24e56c44ca49aa8d6fe2bf5cc77640e3152872ff11d04d7df3d65ae9ccc6"
+        },
+        {
+          "id": "00000000000000000000000000000002",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "143219e994dcb001eff23b29be17373d49bf0345a8ca1364ad6629a91b7bda8f"
+        },
+        {
+          "id": "00000000000000000000000000000003",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "64303956478aef51c5a5492a5ed1ef92c7851ae5134738f1069ef61251398662"
+        },
+        {
+          "id": "00000000000000000000000000000004",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "143219e994dcb001eff23b29be17373d49bf0345a8ca1364ad6629a91b7bda8f"
+        },
+        {
+          "id": "00000000000000000000000000000005",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "46e06382a62dfa72336a14c73d96a8ebb2d980544e5a9da1fda062ea2cc1cb56"
+        },
+        {
+          "id": "00000000000000000000000000000006",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "143219e994dcb001eff23b29be17373d49bf0345a8ca1364ad6629a91b7bda8f"
+        },
+        {
+          "id": "00000000000000000000000000000007",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "e5d126e5fee0c8279c4ec225547c9b9d62d00f08dc41d59b96723186b0292166"
+        },
+        {
+          "id": "00000000000000000000000000000008",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "143219e994dcb001eff23b29be17373d49bf0345a8ca1364ad6629a91b7bda8f"
+        },
+        {
+          "id": "00000000000000000000000000000009",
+          "scorer": "initial",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "18e375e8be2f88db81e5c8662c3a0d4c591bbf7a1ba1f9b3ddd0b226722f74f5"
+        },
+        {
+          "id": "0000000000000000000000000000000a",
+          "scorer": "initial",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "18e375e8be2f88db81e5c8662c3a0d4c591bbf7a1ba1f9b3ddd0b226722f74f5"
+        },
+        {
+          "id": "0000000000000000000000000000000b",
+          "scorer": "initial",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "18e375e8be2f88db81e5c8662c3a0d4c591bbf7a1ba1f9b3ddd0b226722f74f5"
+        },
+        {
+          "id": "0000000000000000000000000000000c",
+          "scorer": "initial",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "18e375e8be2f88db81e5c8662c3a0d4c591bbf7a1ba1f9b3ddd0b226722f74f5"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "sha256": "63f181e241489704dfeb7a5aa668abe8a3cb54c1503dd0292b94919e5d604377",
+      "treatment": "swap",
+      "profile": "promptfoo@0.125.1",
+      "scorers": [
+        {
+          "id": "00000000000000000000000000000001",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "dbea24e56c44ca49aa8d6fe2bf5cc77640e3152872ff11d04d7df3d65ae9ccc6"
+        },
+        {
+          "id": "00000000000000000000000000000002",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "143219e994dcb001eff23b29be17373d49bf0345a8ca1364ad6629a91b7bda8f"
+        },
+        {
+          "id": "00000000000000000000000000000003",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "64303956478aef51c5a5492a5ed1ef92c7851ae5134738f1069ef61251398662"
+        },
+        {
+          "id": "00000000000000000000000000000004",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "143219e994dcb001eff23b29be17373d49bf0345a8ca1364ad6629a91b7bda8f"
+        },
+        {
+          "id": "00000000000000000000000000000005",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "46e06382a62dfa72336a14c73d96a8ebb2d980544e5a9da1fda062ea2cc1cb56"
+        },
+        {
+          "id": "00000000000000000000000000000006",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "143219e994dcb001eff23b29be17373d49bf0345a8ca1364ad6629a91b7bda8f"
+        },
+        {
+          "id": "00000000000000000000000000000007",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "e5d126e5fee0c8279c4ec225547c9b9d62d00f08dc41d59b96723186b0292166"
+        },
+        {
+          "id": "00000000000000000000000000000008",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "143219e994dcb001eff23b29be17373d49bf0345a8ca1364ad6629a91b7bda8f"
+        },
+        {
+          "id": "00000000000000000000000000000009",
+          "scorer": "initial",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "18e375e8be2f88db81e5c8662c3a0d4c591bbf7a1ba1f9b3ddd0b226722f74f5"
+        },
+        {
+          "id": "0000000000000000000000000000000a",
+          "scorer": "initial",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "18e375e8be2f88db81e5c8662c3a0d4c591bbf7a1ba1f9b3ddd0b226722f74f5"
+        },
+        {
+          "id": "0000000000000000000000000000000b",
+          "scorer": "initial",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "18e375e8be2f88db81e5c8662c3a0d4c591bbf7a1ba1f9b3ddd0b226722f74f5"
+        },
+        {
+          "id": "0000000000000000000000000000000c",
+          "scorer": "initial",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "18e375e8be2f88db81e5c8662c3a0d4c591bbf7a1ba1f9b3ddd0b226722f74f5"
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "approvals": [
+    {
+      "reviewId": "promptfoo-kenya-review-1",
+      "manifestSha256": "31002a68547d830df94f0169047bb2f37dcb42638c6fbf0e31f5ff32214ac920",
+      "referenceSha256": "4e09cca2379db044af9688993c2884cf1ce91fe2ade187393ddc0170c4436aea",
+      "id": "00000000000000000000000000000001",
+      "predicateSha256": "dbea24e56c44ca49aa8d6fe2bf5cc77640e3152872ff11d04d7df3d65ae9ccc6"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+schema: spec-driven
+
+context: |
+  Language: English
+  All artifacts must be written in English.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+  The OpenSpec project root is .agents. Run product commands from the repository root.
+  Read AGENTS.md and CONTRIBUTING.md at the repository root. Follow .agents/openspec/specs/README.md for the contract, evidence revision and archive handoff.
+  The owner approved implement-assertion-v2 as a breaking replacement. While active, its eight deltas govern local 2.0.0 work; the main specs, including Purpose and evidence, still describe pinned 1.x. Keep evaluate-assertion-comparison frozen as historical evidence.
+  The package CLI, standalone CLI and check-only Action share one offline engine for saved Promptfoo and DeepEval reports. Keep the protected launcher, collector and reviewer outside candidate control.
+  Keep unimplemented behavior out of main specs. Approval to implement does not authorize sync, archive, publication or a release.
+  Use repository-relative evidence paths and durable symbols, not line numbers, private data or local machine paths.
+
+rules:
+  proposal:
+    - "State the user-visible problem, smallest alternative, non-goals and affected readers, surfaces and capabilities."
+    - "Identify compatibility breaks and changes to the applicable major version's refusal list. Record the separate owner decision each needs."
+    - "For an evaluation, specify what evidence would stop the proposal or defer the decision."
+  design:
+    - "Separate measured behavior from assumptions and proposed behavior. Explain failure modes, trade-offs and rollback."
+    - "For comparisons, define identities, coverage, units, rounding, tolerance boundaries, errors and decision precedence."
+    - "For experiments, freeze saved inputs and independent expected outcomes before replay. Count producer work separately."
+  specs:
+    - "Use capability paths from the proposal. Put proposed behavior only in change deltas and preserve all unaffected scenarios in modified requirements."
+    - "Use ### Requirement: with SHALL or MUST and #### Scenario: with concrete WHEN and THEN. Include negative, boundary and rare paths where applicable."
+    - "Anchor current behavior to source plus named tests or vectors. Identify evidence gaps rather than claiming coverage."
+  tasks:
+    - "Write ordered, checkable tasks with acceptance evidence. Separate study, implementation and adoption decisions."
+    - "For behavior changes, put a failing test before the fix and include a violating specimen for each new guard."
+    - "Include affected reader, vector, distribution, parity and documentation checks as applicable. Keep unverified work open."
+
+operations:
+  apply:
+    guidance:
+      - "Follow the project apply skill. Limit work to approved tasks and use temporary copies for offline replays."
+  archive:
+    guidance:
+      - "Require an explicit owner request. Verify completed tasks and review every delta before archive. Never sync an unimplemented proposal into main specs."
+      - "For implement-assertion-v2, follow the spec map's archive handoff for all eight Purpose and evidence sections, routing and moved links."

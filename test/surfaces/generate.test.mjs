@@ -4,37 +4,24 @@ import { test } from 'node:test';
 import { freezeClock } from '../../build/lib/clock.mjs';
 import { generate } from '../../build/lib/generate.mjs';
 import { BuildRefusal } from '../../build/lib/strip.mjs';
+import { concatenatedModules } from '../support/source.mjs';
 import { MINI_VERSION_LINE, miniSources } from './mini-sources.mjs';
 
 const sha256 = (text) => createHash('sha256').update(text).digest('hex');
 
-const SOURCE_ORDER = [
-  'printable',
-  'unreadable',
-  'digest',
-  'quantise',
-  'direction',
-  'read-run',
-  'read-baseline',
-  'compare',
-  'describe',
-  'record',
-  'render',
-  'command',
-  'cli',
-];
+const SOURCE_ORDER = [...concatenatedModules, 'cli'];
 
 const sources = miniSources;
 
 const entries = () => ({
-  'build/entries/copy-main.mjs': "import { cli } from '../../src/command.mjs';\n\n{\n  cli(process.argv.slice(2));\n}\n",
+  'build/entries/copy-main.mjs': "import { command } from '../../src/command.mjs';\n\n{\n  command(process.argv.slice(2));\n}\n",
   'build/entries/action-lib.mjs': 'export const escapeData = (value) => value;\n',
   'build/entries/action-main.mjs': [
-    "import { cli } from '../../src/command.mjs';",
+    "import { check } from '../../src/command.mjs';",
     "import { escapeData } from './action-lib.mjs';",
     '',
     '{',
-    '  escapeData(cli([]));',
+    '  escapeData(check());',
     '}',
     '',
   ].join('\n'),
@@ -57,7 +44,7 @@ test('opens both scripts with the package and specification version it was gener
   const { 'action.mjs': action, 'evals-baseline.mjs': copy } = build();
   for (const text of [action, copy]) {
     const [first, second, third] = text.split('\n');
-    assert.equal(first, '// evals-baseline 1.0.0 (specification 1.0)');
+    assert.match(first, /^\/\/ evals-baseline 2\.0\.0 \(specification 2\.0\)$/);
     assert.match(second, /^\/\/ Generated file\. Do not edit\./);
     assert.equal(third, '');
   }
@@ -66,27 +53,32 @@ test('opens both scripts with the package and specification version it was gener
 test('concatenates the modules in the fixed order and appends the command entry last', () => {
   const copy = build()['evals-baseline.mjs'];
   const positions = positionsOf(copy, [
-    'class Unreadable',
+    'class Decimal',
+    'const decode',
     "import { createHash } from 'node:crypto';",
     'const digestOf',
-    'const quantise',
-    'const readRun',
-    'const specificationVersion',
-    'const compare',
-    'const describeFinding',
+    'const readBytes',
+    'const validatePlan',
+    'const verify',
     'const record',
-    'const packageVersion',
-    'function cli(argv)',
-    'cli(process.argv.slice(2));',
+    'const promptfooTotals',
+    'const promptfoo =',
+    'const deepeval',
+    'const matchRun',
+    'const makeResult',
+    'const compare',
+    'const render',
+    'function command(argv)',
+    'command(process.argv.slice(2));',
   ]);
   assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
 });
 
 test('concatenates the Action library and the Action entry after the modules', () => {
   const action = build()['action.mjs'];
-  const positions = positionsOf(action, ['function cli(argv)', 'const escapeData', 'escapeData(cli([]));']);
+  const positions = positionsOf(action, ['function command(argv)', 'const escapeData', 'escapeData(check());']);
   assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
-  assert.ok(!action.includes('cli(process.argv.slice(2));'), 'the copy entry leaked into the Action bundle');
+  assert.ok(!action.includes('command(process.argv.slice(2));'), 'the copy entry leaked into the Action bundle');
 });
 
 test('keeps the Action library out of the copyable file', () => {
@@ -122,8 +114,8 @@ test('writes a manifest whose hashes anyone can recompute', () => {
   const listing = SOURCE_ORDER.map((name) => `${sha256(sources()[name])}  src/${name}.mjs\n`).join('');
   assert.equal(manifestText, `${JSON.stringify(manifest, null, 2)}\n`);
   assert.deepEqual(manifest, {
-    package: '1.0.0',
-    specification: '1.0',
+    package: '2.0.0',
+    specification: '2.0',
     sourceSet: { sha256: sha256(listing), files: SOURCE_ORDER.map((name) => `src/${name}.mjs`) },
     generated: {
       'dist/action.mjs': sha256(files['action.mjs']),
@@ -149,7 +141,7 @@ test('builds the same bytes on two different days', () => {
 test('a change to a concatenated module changes the scripts and the manifest', () => {
   const before = build();
   const changed = sources();
-  changed.quantise = changed.quantise.replace('1000000', '1000001');
+  changed.decimal = changed.decimal.replace('class Decimal', 'class Decimal extends Number');
   const after = build({ sources: changed });
   assert.notEqual(after['action.mjs'], before['action.mjs']);
   assert.notEqual(after['evals-baseline.mjs'], before['evals-baseline.mjs']);
@@ -159,7 +151,7 @@ test('a change to a concatenated module changes the scripts and the manifest', (
 test('a blank line at the end of a module changes the manifest and not the scripts', () => {
   const before = build();
   const changed = sources();
-  changed.quantise += '\n';
+  changed.decimal += '\n';
   const after = build({ sources: changed });
   assert.equal(after['action.mjs'], before['action.mjs']);
   assert.equal(after['evals-baseline.mjs'], before['evals-baseline.mjs']);
@@ -176,8 +168,26 @@ test('a change to a source that is not concatenated changes only the manifest', 
   assert.notEqual(JSON.parse(after['manifest.json']).sourceSet.sha256, JSON.parse(before['manifest.json']).sourceSet.sha256);
 });
 
-test('refuses a version line that is not the one --version prints', () => {
-  assert.throws(() => build({ versionLine: 'evals-baseline version 1.0.0' }), BuildRefusal);
+test('an adapter-only edit changes its bundle hash but not the source set', () => {
+  const before = JSON.parse(build()['manifest.json']);
+  const changed = entries();
+  changed['build/entries/action-main.mjs'] += 'void 1;\n';
+  const after = JSON.parse(build({ entries: changed })['manifest.json']);
+  assert.deepEqual(after.sourceSet, before.sourceSet);
+  assert.equal(after.generated['dist/evals-baseline.mjs'], before.generated['dist/evals-baseline.mjs']);
+  assert.notEqual(after.generated['dist/action.mjs'], before.generated['dist/action.mjs']);
+});
+
+test('the specification version is independent of the package version', () => {
+  const manifest = JSON.parse(build({ versionLine: '2.1.3' })['manifest.json']);
+  assert.equal(manifest.package, '2.1.3');
+  assert.equal(manifest.specification, '2.0');
+});
+
+test('refuses a banner, unsupported major or malformed package version', () => {
+  for (const versionLine of ['evals-baseline 2.0.0 (specification 2.0)', '1.0.0', '2.0', '2.00.0', '2.0.0\n', ' 2.0.0']) {
+    assert.throws(() => build({ versionLine }), BuildRefusal);
+  }
 });
 
 test('refuses a source module that is missing and names it', () => {
@@ -194,7 +204,7 @@ test('refuses an entry that is missing and names it', () => {
 
 test('refuses a module that imports a module later in the order', () => {
   const backwards = sources();
-  backwards.digest = "import { quantise } from './quantise.mjs';\nexport const digestOf = quantise;\n";
+  backwards.digest = "import { readBytes } from './files.mjs';\nexport const digestOf = readBytes;\n";
   assert.throws(() => build({ sources: backwards }), (error) => error instanceof BuildRefusal && /src\/digest\.mjs:1/.test(error.message));
 });
 

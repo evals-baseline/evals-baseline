@@ -1,50 +1,43 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { dirname, join } from 'node:path';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
-import { banner } from './support/render.mjs';
+import { FROZEN_INSTANT_VARIABLE } from '../build/lib/clock.mjs';
+import { ROOT, runNode, scratchDirectory } from './surfaces/support.mjs';
 
-const repositoryRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
-const cliPath = join(repositoryRoot, 'src', 'cli.mjs');
-const fixtureDirectory = join(repositoryRoot, 'fixtures', 'promptfoo');
+const preload = join(ROOT, 'build', 'lib', 'preload-clock.mjs');
+const slot = '00000000000000000000000000000001';
+const findings = ['excess-loss', 'hard-breach', 'new-failure'].map((code) => ({ side: 'candidate', slot, code }));
+const human = `REGRESSION (1)\n${findings.map(({ code }) => `candidate ${slot} ${code}\n`).join('')}`;
+const machine = `${JSON.stringify({ schema: 'result/2.0', status: 'REGRESSION', exit: 1, findings, gains: [], outstanding: [] })}\n`;
+const environments = [
+  ['2026-01-01T00:00:00.000Z', 'Pacific/Kiritimati', 'ja_JP.UTF-8'],
+  ['2028-12-31T23:59:59.000Z', 'America/Los_Angeles', 'en_US.UTF-8'],
+];
 
-const maskClock = (line) =>
-  line.replace(/^(date: baseline recorded \S+), -?\d+ days? (?:before|after) this check on \d{4}-\d{2}-\d{2}$/, '$1, <age> this check on <today>');
-
-function runCheck(...extraArguments) {
-  const result = spawnSync(process.execPath, [cliPath, 'check', 'run-worse.json', ...extraArguments], {
-    cwd: fixtureDirectory,
-    encoding: 'utf8',
-  });
-  return {
-    lines: result.stdout.split('\n').slice(0, -1).map(maskClock),
-    stdoutEndsWithNewline: result.stdout.endsWith('\n'),
-    stderr: result.stderr,
-    status: result.status,
-  };
+for (const entry of ['src/cli.mjs', 'dist/evals-baseline.mjs']) {
+  for (const reader of ['promptfoo', 'deepeval']) {
+    test(`${entry}: the same ${reader} loss stays red across dates, locales and runner settings`, (t) => {
+      const cwd = join(ROOT, 'fixtures', reader);
+      const output = join(scratchDirectory(t, 'runner'), 'output');
+      writeFileSync(output, 'untouched\n');
+      for (const [instant, TZ, LANG] of environments) {
+        const env = {
+          [FROZEN_INSTANT_VARIABLE]: instant,
+          TZ, LANG, LC_ALL: LANG,
+          INPUT_CANDIDATE: 'run-good.json', INPUT_TREATMENT: 'good', INPUT_STRICT: 'true', GITHUB_OUTPUT: output,
+        };
+        const run = (...args) => runNode(['--import', preload, join(ROOT, entry), 'check', ...args], { cwd, env });
+        for (const [options, expected] of [[[], human], [['--json'], machine]]) {
+          const result = run('run-worse.json', '--treatment', 'worse', ...options);
+          assert.equal(result.code, 1, result.output);
+          assert.equal(result.stdout, expected);
+          assert.equal(result.stderr, '');
+        }
+        assert.equal(run('run-good.json').code, 2);
+        assert.equal(run('--treatment', 'good').code, 2);
+        assert.equal(readFileSync(output, 'utf8'), 'untouched\n');
+      }
+    });
+  }
 }
-
-const header = `${banner} check "evals-baseline.json": promptfoo "0.125.1", 2 metrics, 4 cases`;
-const dateLine = 'date: baseline recorded 2026-09-02, <age> this check on <today>';
-const finding = 'below-baseline "agent :: accuracy": 0.75 over 4 samples is below the baseline 1 over 4 samples by 0.25, more than the tolerance 0';
-
-test('the red-build fixture: a regressed promptfoo run warns by default and exits 0', () => {
-  const outcome = runCheck();
-  assert.deepEqual(outcome.lines, [
-    header,
-    dateLine,
-    finding,
-    'evals-baseline: 1 finding; warning only, exit 0 (pass --strict to exit 1)',
-  ]);
-  assert.equal(outcome.stdoutEndsWithNewline, true);
-  assert.equal(outcome.stderr, '');
-  assert.equal(outcome.status, 0);
-});
-
-test('the red-build fixture: the same regressed run under --strict prints the same finding and exits 1', () => {
-  const outcome = runCheck('--strict');
-  assert.deepEqual(outcome.lines, [header, dateLine, finding, 'evals-baseline: 1 finding; exit 1 (--strict)']);
-  assert.equal(outcome.stderr, '');
-  assert.equal(outcome.status, 1);
-});

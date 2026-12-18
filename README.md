@@ -1,192 +1,184 @@
 # evals-baseline
 
-[![CI](https://github.com/evals-baseline/evals-baseline/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/evals-baseline/evals-baseline/actions/workflows/ci.yml)
+**The average stayed the same. Which check broke?**
 
-A passing evaluation can still be worse than yesterday's. `evals-baseline` compares each run of
-your [promptfoo](https://www.promptfoo.dev) or [DeepEval](https://deepeval.com) evaluation with one
-good run that you saved, and names the score that fell.
+`evals-baseline` compares two saved Promptfoo or DeepEval runs offline. It tells you which
+assertion started failing, which one improved and which results you still need.
 
-A pipeline that fails only below a minimum pass rate cannot see a fall that stays above that line.
-With a minimum of 80%, a score can drop from 0.98 to 0.81 and the pipeline still passes, because
-nothing compares today's number with the last good one ([measured][why-a-baseline]). With a saved
-baseline, that fall is reported.
+| Capital check | Saved reference | New candidate |
+| --- | --- | --- |
+| Kenya | Mombasa · failed | Nairobi · **fixed** |
+| Peru | Lima · passed | Quito · **new failure** |
 
-The package ships an example run file and an example baseline, so you can read a real report
-without tests of your own, without promptfoo and without an API key:
+In this controlled example, Kenya's fix hides Peru's failure in both averages.
+Promptfoo's weighted accuracy stays **15/16**. DeepEval's accuracy stays **3/4**.
+Only Kenya's original failure had approval. **The check blocks Peru's regression.**
 
-```text
-$ npm install --save-dev evals-baseline
-$ npx evals-baseline check node_modules/evals-baseline/fixtures/promptfoo/run-worse.json --baseline node_modules/evals-baseline/fixtures/promptfoo/evals-baseline.json --strict
-evals-baseline 1.0.0 (specification 1.0) check "node_modules/evals-baseline/fixtures/promptfoo/evals-baseline.json": promptfoo "0.125.1", 2 metrics, 4 cases
-date: baseline recorded 2026-09-02, 70 days before this check on 2026-11-11
-below-baseline "agent :: accuracy": 0.75 over 4 samples is below the baseline 1 over 4 samples by 0.25, more than the tolerance 0
-evals-baseline: 1 finding; exit 1 (--strict)
+[Run the example](#run-the-example) · [Use your own results](#set-it-up-on-your-own-tests) · [Fix a failed check][situations] · [Run in CI][github-action]
+
+## Run the example
+
+**You need this v2 checkout and Node.js 22 or later.** No install, evaluator, model or API key.
+This is the **unreleased 2.0.0** checkout, not a registry release or a published Action pin.
+
+From the repository root, copy this block. **Expect exit 1.** The example fails on purpose.
+
+```sh
+cd fixtures/promptfoo/exchange
+node ../../../src/cli.mjs \
+  check candidate.json \
+  --treatment swap
 ```
 
-In this example run, one of the four cases fails its `accuracy` check. A metric is named after the
-promptfoo provider that produced it and the `metric:` name you gave the assertion, so
-`agent :: accuracy` is the metric `accuracy` of the provider `agent`. The baseline holds it at 1
-over 4 samples, and this run holds 0.75 over 4 samples. The baseline allows no fall (a tolerance of
-0), so the report holds one finding, and `--strict` turns it into exit 1. The last line is the
-verdict.
+**Fix Peru (`07`).** Kenya improved (`01`), but it cannot cancel Peru's new failure.
+Those are the last two digits of the IDs in the full output:
 
-**You need a results file from promptfoo or DeepEval, and Node.js 22 or later.** The tool compares
-that file with your saved baseline. It does not run your tests, and it reads no other tool's output.
-It calls no model, needs no API key, opens no network connection and has no dependencies. You can
-run it as a command, as one copied file, or as a GitHub Action.
-
-Jump to: [set it up](#set-it-up-on-your-own-tests) · [examples by situation][situations] ·
-[exit codes][exit-codes] · [GitHub Action][github-action] · [all documentation](#documentation)
+```text
+REGRESSION (1)
+candidate 00000000000000000000000000000007 excess-loss
+candidate 00000000000000000000000000000007 hard-breach
+candidate 00000000000000000000000000000007 new-failure
+gain 00000000000000000000000000000001
+```
 
 ## About the example report
 
-`check` compares a run file with the baseline. The command above ends with `--strict`, which makes
-`check` fail when it finds something: it exits 1 if the run is worse than the baseline, and 3 if it
-could not compare the two files. Without `--strict` the command only prints, and exits 0 whatever it
-finds.
+**Three findings, one failed check.** In the [example manifest][example-manifest],
+the ID ending in `07` is Peru's capital. It lost more than allowed (`excess-loss`), broke a
+mandatory rule (`hard-breach`) and used to pass (`new-failure`). The `01` gain is Kenya's capital.
+The reference is a saved Promptfoo export. The candidate was edited to swap the two answers'
+outcomes. The controls are examples, not proof of a live collection.
+[Try the same exchange in DeepEval][exchange].
 
-Your `date:` line shows your own date and day count, because it counts from the day you run the
-command; every other line should match. Commands start with `npx` because the package puts its
-command in `node_modules/.bin`, which is not on your `PATH`: a bare `evals-baseline` fails with
-`command not found`. The hints the tool prints leave `npx` out; add it.
+The first line tells you where to start. Only `PASS` succeeds.
 
-[Reading a report][reading-a-report] explains each part of a report and defines the words it uses:
-run file, case, metric, sample, baseline, tolerance and finding. The
-[specification](https://meshin.co/spec/evals-baseline/1.0) defines what every word in that output
-means. Where the README, the pages in `docs/` and the specification disagree, the specification
-wins.
+| Result | What to do |
+| --- | --- |
+| `INVALID (2)` | Check the command, files, identities and totals. |
+| `INCOMPLETE (3)` | Recover the missing report, score or verdict. |
+| `REGRESSION (1)` | Look up the ID and inspect the change. |
+| `PASS (0)` | Review any outstanding failures. |
 
-## Set it up on your own tests
-
-You do not need to tune anything to start. Record at a tolerance of 0, which reports a fall of any
-size, and let the check only warn. The first runs show you how far your own scores move, and you can
-[set the tolerances later][choosing-a-tolerance].
-
-1. Install the package in the project that runs your evaluation:
-   `npm install --save-dev evals-baseline`.
-2. Run your evaluation and keep its results file, the run file. With promptfoo that is
-   `npx promptfoo eval --output results.json`. With DeepEval, [use the file it
-   writes][producing-a-run-file] in place of `results.json`.
-3. Record that run as the baseline: `npx evals-baseline record results.json --tolerance 0`. This is
-   the one decision on the list. The tool will not choose a tolerance for you, and `--tolerance 0`
-   says that you accept a report of any fall.
-4. Check that the baseline reads back: `npx evals-baseline check results.json` should end with
-   `no findings`.
-5. Commit `evals-baseline.json`.
-6. Add `npx evals-baseline check results.json` to your pipeline, after the step that writes the run
-   file. It has no `--strict`, so it only reports, and the pipeline stays green. If a failing test
-   makes your evaluation step exit with a failing code (promptfoo exits 100), the steps after it are
-   skipped on GitHub Actions, so make the check run anyway: [Running it in a
-   workflow][workflow] shows how.
-
-That is the whole path: six steps and one decision. If step 3 prints `refused: no named metric in
-this run`, your promptfoo assertions carry no `metric:` name, and only a named score can be guarded.
-An assertion is one check inside a promptfoo test. Add `metric: <name>` to each assertion you want
-guarded, run step 2 again and repeat step 3.
-
-These are the real outputs of steps 3 and 4 for the packaged example `run-good.json`, copied into an
-empty folder as `results.json`:
-
-```text
-$ npx evals-baseline record results.json --tolerance 0
-evals-baseline 1.0.0 (specification 1.0) record: wrote "evals-baseline.json" (2 metrics, 4 cases, promptfoo "0.125.1")
-$ npx evals-baseline check results.json
-evals-baseline 1.0.0 (specification 1.0) check "evals-baseline.json": promptfoo "0.125.1", 2 metrics, 4 cases
-date: baseline recorded 2026-11-11, the same day as this check on 2026-11-11
-evals-baseline: no findings
-```
-
-Leave `--tolerance 0` out of step 3 and `record` refuses, and writes nothing:
-
-```text
-$ npx evals-baseline record results.json
-evals-baseline 1.0.0 (specification 1.0) record: refused: no tolerance was given for 2 metrics, and a tolerance of 0 reports a fall of any size; pass --tolerance <n> to set one, or --tolerance 0 to accept 0; nothing written
-```
-
-Leave the check warning-only for a while. It reads the run files that your pipeline already writes,
-so it adds no evaluation runs and spends no tokens. When you want to know how far your scores move
-on their own, [choosing a tolerance][choosing-a-tolerance] shows how to measure it. When the
-warnings that remain are all real, add `--strict`, and a fall fails the pipeline.
-
-When you change your evaluation on purpose and the baseline should change with it, record again
-with `--replace`: `npx evals-baseline record results.json --replace`. Without `--replace`, `record`
-refuses to overwrite a baseline that the new run would change, and prints what would change. [A
-record that would change the baseline][record-refused] shows both.
-
-## Other ways to get the tool
-
-If a dependency is unwelcome, there are two other ways: the tool as a GitHub Action, and the tool as
-one file that you copy into your repository. [The GitHub Action and the single file][github-action]
-shows both, pinned to a commit. The package and the single file need Node.js 22 or later; Node.js 20
-reached end of life on 2026-04-30 and is not supported or tested.
+If several apply, the first row wins. A missing score can coexist with a measured loss.
+[Read all findings][reading-a-report] before deciding who should act.
 
 ## How it works
 
-`record` turns a run that you accept as good into the baseline. `check` compares every later run
-with the baseline and prints a report. Only a person who runs `record` changes the baseline; `check`
-reads it and writes nothing. A third command, `show`, prints what the tool read from a run file, and
-writes nothing either.
+An **assertion** checks one property, such as the capital, not just whether the answer looks like a name.
+A **slot** identifies one assertion on one case, subject and trial. Each run must cover every required
+slot exactly once. The checker compares the matched slots, not just the rows both runs happen to share.
 
-```mermaid
-flowchart LR
-    accepted["A run you accept as good"] -- "record writes" --> baseline[("evals-baseline.json<br/>committed in your repository")]
-    baseline -- "check reads" --> check["check"]
-    later["Each later run"] -- "check reads" --> check
-    check --> report["Report: findings, or none"]
+| Question | What answers it? |
+| --- | --- |
+| Did this answer meet its target? | The evaluator's verdict and score. |
+| Did accuracy change overall? | The aggregate. In the example it did not. |
+| What regressed since review? | The paired assertions. A gain cannot cancel a loss. |
+| Did a check vanish from both files? | The independent list of required slots. |
+
+## Set it up on your own tests
+
+**Protect the comparison before trusting it.** Run from a directory controlled by the reviewer,
+not a pull-request checkout. The candidate may supply report bytes only. It must not choose the
+program, rules, proof, file paths or expected treatment. A treatment names the version or variant tested.
+
+1. **Define the checks.** List the expected slots in `manifest.json` and one rule per required slot in `rules.json`. Start with [a worked policy][rules].
+2. **Save both runs.** Use [Promptfoo 0.125.1][promptfoo] or [DeepEval 4.3.3][deepeval], the same profile for both. A trusted collector records what ran and binds the exact files to it.
+3. **Review the reference.** `record` creates only `policy.proposed.json`. A reviewer approves and installs the matching `policy.json`, reference and `evals-trust.json` separately. [See the complete handoff][handoff].
+4. **Check the candidate.** In that directory, with a verified standalone copy, the file `candidate.json` and a protected receipt for `prompt-b`, run:
+
+```sh
+node evals-baseline.mjs \
+  check candidate.json \
+  --treatment prompt-b --json
 ```
+
+The result names reviewed IDs, not prompts, answers, paths or raw errors. `check` never updates the
+reference. **Moving from 1.x?** Collect a fresh reference and review the plan. An aggregate baseline
+cannot recover individual verdicts or approvals.
+
+## Other ways to get the tool
+
+- **Local npm package:** run `npm pack --ignore-scripts` in the reviewed checkout. From a protected sibling project, use `npm install --save-dev ../evals-baseline/evals-baseline-2.0.0.tgz` if the checkout is named `evals-baseline`. Both example suites are under `node_modules/evals-baseline/fixtures/`.
+- **One file:** [verify and copy the standalone program][single-file]. It needs Node.js 22 or later, not the source tree.
+- **GitHub Action:** [pin a reviewed commit and stage the evidence][github-action]. Check only, on `node24`.
+
+For the local package, run from the protected project root with the prepared files from step 4.
+The explicit path runs the installed version without fetching another one.
+
+```sh
+./node_modules/.bin/evals-baseline --version
+./node_modules/.bin/evals-baseline \
+  check candidate.json \
+  --treatment prompt-b --json
+```
+
+Comparison uses Node built-ins and opens no network connection. Acquiring software, running the
+evaluation and provisioning CI are separate operations. They may need network access or credentials.
+
+## Reproduce the comparison
+
+**Both readers matched all four statuses and all four exact results.** We replayed the
+[four worked cases][replay] in the saved 2.0.0 corpus, one case per status per reader.
+
+| Reader | Status | Exact |
+| --- | ---: | ---: |
+| Promptfoo 0.125.1 | 4/4 | 4/4 |
+| DeepEval 4.3.3 | 4/4 | 4/4 |
+
+**Status** checks the decision and exit. **Exact** also checks every finding, gain and outstanding ID.
+Each case counts once per reader, not once per output format or program.
+
+Run `node build/parity.mjs` from the checkout root to replay the full corpus.
+[See the arithmetic behind 15/16 and 3/4][why-a-baseline]. Replay measures agreement with saved
+expectations, not model quality or a hosted runner.
 
 ## Documentation
 
-- [Examples by situation][situations]: the report for each situation, who looks at it and what they
-  do next.
-- [Reading a report][reading-a-report]: what each part of a report means, every finding it can
-  print, and how text from your files is quoted.
-- [What the exit code tells you][exit-codes]: what exits 0, 1, 2 and 3 mean, and what `--strict`
-  changes.
-- [The GitHub Action and the single file][github-action]: a workflow, the Action's inputs, pinning
-  to a commit, and the copied file.
-- [Keeping the baseline][keeping-the-baseline]: producing a run file, recording again, and choosing
-  a tolerance.
-- [Why a baseline rather than a threshold][why-a-baseline]: the measurement, and why the baseline is
-  a file in your repository.
+- [Keep a baseline][baseline] · exports, rules, receipts and manual approval
+- [Examples by situation][situations] · commands for clean, missing, failing and untrusted results
+- [Read a report][reading-a-report] · IDs, JSON, every reason code and size limits
+- [Interpret exit codes][exit-codes] · mixed findings and command errors
+- [Run in GitHub Actions][github-action] · protected workflow, outputs and standalone copy
+- [Compare a threshold, an average and a baseline][why-a-baseline] · evidence and limits
+
+**Historical note:** `docs/assertion-level-comparison.md` was a local proposal for a future major
+version, not a feature of 1.x. Use the guides above for v2.
 
 ## Removing it
 
-Delete `evals-baseline.json` and the workflow step. If you installed the package, run
-`npm uninstall evals-baseline`, and delete the `evals-baseline-examples` folder if you made one.
-`check` writes nothing, so there is nothing else to clean up.
+Remove the check and its required CI status together. Remove the copied file or run
+`npm uninstall evals-baseline` in the consuming project. Retain or dispose of reports and protected
+review history according to your own policy.
 
 ## Support
 
-This is a one-person project with no support agreement and no response time. Report a bug in an
-[issue](https://github.com/evals-baseline/evals-baseline/issues), and a security flaw by email as
-[SECURITY.md][security] describes. [CONTRIBUTING.md][contributing] lists what is welcome and what
-this repository refuses permanently.
+[Report a bug](https://github.com/evals-baseline/evals-baseline/issues) with a synthetic example.
+[Report security flaws privately][security]. This is a one-person project without a response-time
+guarantee. [Contributing][contributing] covers changes and project limits.
 
 ## Citing it
 
-Paste this into the README of a project that uses it:
-
-```markdown
-This project guards its agent evaluations against regression as defined by the [evals-baseline specification 1.0](https://meshin.co/spec/evals-baseline/1.0).
-```
+Name `evals-baseline`, the exact version and commit you ran, and the reviewed suite revision.
+A pass describes those checks on those files, not the quality of an agent in general.
 
 ## Licence
 
-evals-baseline is licensed under the Apache License, Version 2.0, and the copyright holder is
-Dmitri Meshin. The full text is in [LICENSE][licence]. The licence grants patent rights explicitly,
-and does not grant permission to use the licensor's trade marks or names.
+[Apache License, Version 2.0][licence]. Copyright 2026 Dmitri Meshin.
 
-[situations]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/docs/situations.md
-[record-refused]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/docs/situations.md#a-record-that-would-change-the-baseline
-[exit-codes]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/docs/exit-codes.md
-[github-action]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/docs/github-action.md
-[workflow]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/docs/github-action.md#running-it-in-a-workflow
+[baseline]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/docs/baseline.md
 [reading-a-report]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/docs/reading-a-report.md
-[keeping-the-baseline]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/docs/baseline.md
-[producing-a-run-file]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/docs/baseline.md#producing-a-run-file
-[choosing-a-tolerance]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/docs/baseline.md#choosing-a-tolerance-from-your-own-noise
+[situations]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/docs/situations.md
+[github-action]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/docs/github-action.md
+[exit-codes]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/docs/exit-codes.md
 [why-a-baseline]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/docs/why-a-baseline.md
+[exchange]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/docs/situations.md#same-average-different-failure
+[example-manifest]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/fixtures/promptfoo/exchange/manifest.json
+[rules]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/docs/baseline.md#write-the-rules
+[promptfoo]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/docs/baseline.md#promptfoo
+[deepeval]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/docs/baseline.md#deepeval
+[handoff]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/docs/baseline.md#review-and-promote
+[single-file]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/docs/github-action.md#the-single-file
+[replay]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/docs/why-a-baseline.md#replay-four-decisions
 [security]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/SECURITY.md
 [contributing]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/CONTRIBUTING.md
 [licence]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/LICENSE

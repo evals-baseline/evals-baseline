@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { cli } from './command.mjs';
+import { command } from './command.mjs';
 
 function ignoreClosedReader(error) {
   if (error.code !== 'EPIPE') {
@@ -10,11 +10,7 @@ function ignoreClosedReader(error) {
 process.stdout.on('error', ignoreClosedReader);
 process.stderr.on('error', ignoreClosedReader);
 
-const { stdout, stderr, code } = cli(process.argv.slice(2));
-for (const line of stdout) {
-  process.stdout.write(`${line}\n`);
-}
-for (const line of stderr) {
-  process.stderr.write(`${line}\n`);
-}
-process.exitCode = code;
+const outcome = command(process.argv.slice(2));
+if (outcome.stdout) process.stdout.write(outcome.stdout);
+if (outcome.stderr) process.stderr.write(outcome.stderr);
+process.exitCode = outcome.exit;

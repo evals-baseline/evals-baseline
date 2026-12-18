@@ -1,20 +1,19 @@
 name: evals-baseline
-description: Compares an evaluation run from promptfoo or DeepEval with a committed baseline, prints what regressed, and writes one annotation per finding.
+description: Check a saved Promptfoo or DeepEval candidate against reviewed assertions and protected evidence.
 inputs:
-  run-file:
-    description: The run file written by promptfoo or DeepEval, relative to the workspace.
+  candidate:
+    description: Local path to the candidate report.
     required: true
-  baseline:
-    description: The baseline file, relative to the workspace.
-    required: false
-    default: evals-baseline.json
-  strict:
-    description: The value true runs the check with --strict. Any other value turns that off.
-    required: false
-    default: 'false'
+  treatment:
+    description: Expected candidate treatment from the protected workflow.
+    required: true
 outputs:
-  findings:
-    description: The number of findings, as a string.
+  status:
+    description: Decision status (PASS, REGRESSION, INVALID or INCOMPLETE).
+  exit-code:
+    description: Decimal check exit code.
+  result:
+    description: Complete result/2.0 decision as compact JSON.
 runs:
   using: node24
   main: dist/action.mjs

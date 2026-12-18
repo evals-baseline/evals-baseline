@@ -1,4 +1,4 @@
-import { cli } from '../../src/command.mjs';
+import { command } from '../../src/command.mjs';
 
 {
   function ignoreClosedReader(error) {
@@ -10,8 +10,8 @@ import { cli } from '../../src/command.mjs';
   process.stdout.on('error', ignoreClosedReader);
   process.stderr.on('error', ignoreClosedReader);
 
-  const outcome = cli(process.argv.slice(2));
-  for (const line of outcome.stdout) process.stdout.write(`${line}\n`);
-  for (const line of outcome.stderr) process.stderr.write(`${line}\n`);
-  process.exitCode = outcome.code;
+  const outcome = command(process.argv.slice(2));
+  if (outcome.stdout) process.stdout.write(outcome.stdout);
+  if (outcome.stderr) process.stderr.write(outcome.stderr);
+  process.exitCode = outcome.exit;
 }

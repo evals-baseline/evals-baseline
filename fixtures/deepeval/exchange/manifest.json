@@ -1,0 +1,177 @@
+{
+  "schema": "manifest/2.0",
+  "suite": "capitals",
+  "revision": "1",
+  "profile": "deepeval@4.3.3",
+  "required": [
+    {
+      "id": "00000000000000000000000000000001",
+      "caseId": "KE",
+      "caseRevision": "1",
+      "subject": "agent",
+      "metric": "Accuracy",
+      "assertionId": "cap",
+      "predicateSha256": "8164d37f5863fb1e6c91befcdf985da2253e5168b6438da63a9c32128ec2a5b8",
+      "trial": "t1",
+      "scorer": "capital",
+      "version": "1",
+      "selector": {
+        "input": "Kenya",
+        "expectedOutput": "Nairobi",
+        "metric": {
+          "name": "Accuracy",
+          "threshold": 0.5,
+          "strictMode": false
+        }
+      }
+    },
+    {
+      "id": "00000000000000000000000000000002",
+      "caseId": "KE",
+      "caseRevision": "1",
+      "subject": "agent",
+      "metric": "Format",
+      "assertionId": "fmt",
+      "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958",
+      "trial": "t1",
+      "scorer": "format",
+      "version": "1",
+      "selector": {
+        "input": "Kenya",
+        "expectedOutput": "Nairobi",
+        "metric": {
+          "name": "Format",
+          "threshold": 0.5,
+          "strictMode": false
+        }
+      }
+    },
+    {
+      "id": "00000000000000000000000000000003",
+      "caseId": "FR",
+      "caseRevision": "1",
+      "subject": "agent",
+      "metric": "Accuracy",
+      "assertionId": "cap",
+      "predicateSha256": "6960c30f2283a0d38807cf071f30abf8f6208b3b3479e52b036d513d4045c387",
+      "trial": "t1",
+      "scorer": "capital",
+      "version": "1",
+      "selector": {
+        "input": "France",
+        "expectedOutput": "Paris",
+        "metric": {
+          "name": "Accuracy",
+          "threshold": 0.5,
+          "strictMode": false
+        }
+      }
+    },
+    {
+      "id": "00000000000000000000000000000004",
+      "caseId": "FR",
+      "caseRevision": "1",
+      "subject": "agent",
+      "metric": "Format",
+      "assertionId": "fmt",
+      "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958",
+      "trial": "t1",
+      "scorer": "format",
+      "version": "1",
+      "selector": {
+        "input": "France",
+        "expectedOutput": "Paris",
+        "metric": {
+          "name": "Format",
+          "threshold": 0.5,
+          "strictMode": false
+        }
+      }
+    },
+    {
+      "id": "00000000000000000000000000000005",
+      "caseId": "JP",
+      "caseRevision": "1",
+      "subject": "agent",
+      "metric": "Accuracy",
+      "assertionId": "cap",
+      "predicateSha256": "62cd152e60d89c13e42068575b8e9a4e1a75417ec2a8f655845495f0b90978c4",
+      "trial": "t1",
+      "scorer": "capital",
+      "version": "1",
+      "selector": {
+        "input": "Japan",
+        "expectedOutput": "Tokyo",
+        "metric": {
+          "name": "Accuracy",
+          "threshold": 0.5,
+          "strictMode": false
+        }
+      }
+    },
+    {
+      "id": "00000000000000000000000000000006",
+      "caseId": "JP",
+      "caseRevision": "1",
+      "subject": "agent",
+      "metric": "Format",
+      "assertionId": "fmt",
+      "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958",
+      "trial": "t1",
+      "scorer": "format",
+      "version": "1",
+      "selector": {
+        "input": "Japan",
+        "expectedOutput": "Tokyo",
+        "metric": {
+          "name": "Format",
+          "threshold": 0.5,
+          "strictMode": false
+        }
+      }
+    },
+    {
+      "id": "00000000000000000000000000000007",
+      "caseId": "PE",
+      "caseRevision": "1",
+      "subject": "agent",
+      "metric": "Accuracy",
+      "assertionId": "cap",
+      "predicateSha256": "3aca818c4028f87199cd87c22a802341c4fc7f333a33ea46b5fb187be700eb98",
+      "trial": "t1",
+      "scorer": "capital",
+      "version": "1",
+      "selector": {
+        "input": "Peru",
+        "expectedOutput": "Lima",
+        "metric": {
+          "name": "Accuracy",
+          "threshold": 0.5,
+          "strictMode": false
+        }
+      }
+    },
+    {
+      "id": "00000000000000000000000000000008",
+      "caseId": "PE",
+      "caseRevision": "1",
+      "subject": "agent",
+      "metric": "Format",
+      "assertionId": "fmt",
+      "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958",
+      "trial": "t1",
+      "scorer": "format",
+      "version": "1",
+      "selector": {
+        "input": "Peru",
+        "expectedOutput": "Lima",
+        "metric": {
+          "name": "Format",
+          "threshold": 0.5,
+          "strictMode": false
+        }
+      }
+    }
+  ],
+  "diagnostic": []
+}

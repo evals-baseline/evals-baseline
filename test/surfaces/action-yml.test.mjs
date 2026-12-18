@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { ActionMetadataRefusal, actionDefaults, parseActionYml } from '../../build/lib/action-yml.mjs';
+import { ActionMetadataRefusal, parseActionYml, validateActionYml } from '../../build/lib/action-yml.mjs';
 import { ROOT } from './support.mjs';
 
 const refusal = (text) => {
@@ -15,8 +15,8 @@ const refusal = (text) => {
 };
 
 test('reads nested mappings and plain scalars as strings', () => {
-  const text = 'name: evals-baseline\ninputs:\n  strict:\n    required: false\n    default: off\n';
-  assert.deepEqual(parseActionYml(text), { name: 'evals-baseline', inputs: { strict: { required: 'false', default: 'off' } } });
+  const text = 'name: evals-baseline\ninputs:\n  candidate:\n    required: true\n';
+  assert.deepEqual(parseActionYml(text), { name: 'evals-baseline', inputs: { candidate: { required: 'true' } } });
 });
 
 test('reads single-quoted and double-quoted scalars without their quotes', () => {
@@ -32,7 +32,7 @@ test('keeps a colon followed by no space, and a hyphen, inside a plain scalar', 
 });
 
 test('reads keys that contain a hyphen', () => {
-  assert.deepEqual(parseActionYml('inputs:\n  run-file:\n    required: true\n'), { inputs: { 'run-file': { required: 'true' } } });
+  assert.deepEqual(parseActionYml('outputs:\n  exit-code:\n    description: code\n'), { outputs: { 'exit-code': { description: 'code' } } });
 });
 
 test('ignores blank lines', () => {
@@ -57,23 +57,51 @@ for (const [label, text, pattern] of [
   });
 }
 
-test('actionDefaults reads the default of each input and leaves out an input that has none', () => {
-  const text = 'inputs:\n  run-file:\n    required: true\n  baseline:\n    default: evals-baseline.json\n  strict:\n    default: \'false\'\n';
-  assert.deepEqual(actionDefaults(text), { baseline: 'evals-baseline.json', strict: 'false' });
+const metadata = readFileSync(new URL('action.yml', `file://${ROOT}`), 'utf8');
+
+test('the Action uses the check-only contract, without harness-supplied defaults', () => {
+  const { inputs, outputs, runs } = validateActionYml(metadata);
+  assert.deepEqual(Object.keys(inputs).sort(), ['candidate', 'treatment']);
+  for (const input of Object.values(inputs)) {
+    assert.equal(input.required, 'true');
+    assert.equal(Object.hasOwn(input, 'default'), false);
+  }
+  assert.deepEqual(Object.keys(outputs).sort(), ['exit-code', 'result', 'status']);
+  assert.deepEqual(runs, { using: 'node24', main: 'dist/action.mjs' });
 });
 
-test('actionDefaults refuses metadata that declares none of the three inputs the Action reads', () => {
-  assert.throws(() => actionDefaults('name: x\n'), (error) => error instanceof ActionMetadataRefusal && /inputs/.test(error.message));
-});
+function refuses(text, reason) {
+  assert.notEqual(text, metadata);
+  assert.throws(() => validateActionYml(text), (error) => error instanceof ActionMetadataRefusal && reason.test(error.message));
+}
 
-for (const missing of ['run-file', 'baseline', 'strict']) {
-  test(`actionDefaults refuses metadata with no input named ${missing}`, () => {
-    const inputs = ['run-file', 'baseline', 'strict'].filter((name) => name !== missing).map((name) => `  ${name}:\n    required: false\n`);
-    assert.throws(() => actionDefaults(`inputs:\n${inputs.join('')}`), (error) => error instanceof ActionMetadataRefusal && error.message.includes(missing));
+for (const name of ['candidate', 'treatment']) {
+  test(`a missing, optional, duplicated or defaulted ${name} is refused`, () => {
+    const key = `  ${name}:`;
+    const reason = new RegExp(name);
+    refuses(metadata.replace(key, '  unknown:'), reason);
+    refuses(metadata.replace(key, `${key}\n${key}`), /twice/);
+    refuses(metadata.replace(key, `${key}\n    default: ''`), /default/);
+    const required = new RegExp(`(  ${name}:\\n(?:    [^\\n]*\\n)*?    required:) [^\\n]*`);
+    refuses(metadata.replace(required, '$1 false'), reason);
   });
 }
 
-test('the action.yml in this repository is read, with the defaults the specification gives', () => {
-  const defaults = actionDefaults(readFileSync(new URL('action.yml', `file://${ROOT}`), 'utf8'));
-  assert.deepEqual(defaults, { baseline: 'evals-baseline.json', strict: 'false' });
+for (const name of ['status', 'exit-code', 'result']) {
+  test(`the ${name} output is mandatory`, () => {
+    refuses(metadata.replace(`  ${name}:`, '  unknown:'), new RegExp(name));
+  });
+}
+
+test('refuses an undeclared control, an extra output and malformed nesting', () => {
+  refuses(metadata.replace('inputs:', 'inputs:\n  trust:\n    required: true'), /trust/);
+  refuses(metadata.replace('outputs:', 'outputs:\n  report:\n    description: raw'), /report/);
+  refuses(metadata.replace('inputs:', 'inputs:\n      trust:'), /indent/);
+  refuses(metadata.replace('outputs:', 'outputs: value'), /indent/);
+});
+
+test('the Action runs only the generated script on node24', () => {
+  refuses(metadata.replace('node24', 'node22'), /using/);
+  refuses(metadata.replace('dist/action.mjs', 'src/cli.mjs'), /main/);
+  refuses(metadata.replace('runs:', 'runs:\n  post: other.mjs'), /post/);
 });

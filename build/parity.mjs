@@ -9,7 +9,10 @@ const USAGE = 'usage: node build/parity.mjs [--dist <directory>]';
 
 function parseOptions(argv) {
   try {
-    return parseArgs({ args: argv, options: { dist: { type: 'string' } }, strict: true, allowPositionals: false }).values;
+    const options = { dist: { type: 'string', multiple: true } };
+    const { values: { dist } } = parseArgs({ args: argv, options, strict: true, allowPositionals: false });
+    if (dist && (dist.length !== 1 || !dist[0].trim())) return null;
+    return { dist: dist?.[0] };
   } catch {
     return null;
   }

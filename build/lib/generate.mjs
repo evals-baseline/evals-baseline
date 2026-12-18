@@ -13,18 +13,16 @@ import {
 } from './layout.mjs';
 import { BuildRefusal, stripPart } from './strip.mjs';
 
-const VERSION_LINE = /^evals-baseline (\S+) \(specification (\S+)\)$/;
+const PACKAGE_VERSION = /^2\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/;
+const SPECIFICATION_VERSION = '2.0';
 
 const sha256 = (text) => createHash('sha256').update(text).digest('hex');
 
 export function parseVersionLine(versionLine) {
-  const match = VERSION_LINE.exec(versionLine);
-  if (!match) {
-    throw new BuildRefusal(
-      `the --version line is not "evals-baseline <package version> (specification <specification version>)": ${versionLine}`,
-    );
+  if (typeof versionLine !== 'string' || !PACKAGE_VERSION.test(versionLine)) {
+    throw new BuildRefusal('--version must print one 2.x package version');
   }
-  return { package: match[1], specification: match[2] };
+  return { package: versionLine, specification: SPECIFICATION_VERSION };
 }
 
 const header = (versionLine) => `// ${versionLine}\n// Generated file. Do not edit. Rebuild with: node build/build.mjs\n`;
@@ -67,8 +65,9 @@ export function generate({ sources, entries, versionLine }) {
   const modules = CONCATENATED_MODULES.map((name) => ({ path: sourcePath(name), text: sourceTexts[name] }));
   const entryParts = (paths) => paths.map((path) => ({ path, text: entryTexts[path] }));
 
-  const action = assemble({ versionLine, parts: [...modules, ...entryParts(ACTION_ENTRIES)] });
-  const copy = assemble({ versionLine, parts: [...modules, ...entryParts(COPY_ENTRIES)] });
+  const banner = `evals-baseline ${version.package} (specification ${version.specification})`;
+  const action = assemble({ versionLine: banner, parts: [...modules, ...entryParts(ACTION_ENTRIES)] });
+  const copy = assemble({ versionLine: banner, parts: [...modules, ...entryParts(COPY_ENTRIES)] });
   const manifest = manifestFor({ version, sources: sourceTexts, action, copy });
 
   return { [ACTION_FILE]: action, [COPY_FILE]: copy, [MANIFEST_FILE]: manifest };

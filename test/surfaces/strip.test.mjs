@@ -34,8 +34,8 @@ test('removes a relative import in a file with carriage-return line endings', ()
 });
 
 test('resolves a parent-relative import against the path of the part', () => {
-  const text = "import { cli } from '../../src/command.mjs';\ncli();\n";
-  assert.equal(strip(text, { path: 'build/entries/copy-main.mjs', earlier: ['src/command.mjs'] }), 'cli();\n');
+  const text = "import { command } from '../../src/command.mjs';\ncommand([]);\n";
+  assert.equal(strip(text, { path: 'build/entries/copy-main.mjs', earlier: ['src/command.mjs'] }), 'command([]);\n');
 });
 
 test('keeps a node: import exactly where it stands', () => {
@@ -74,6 +74,10 @@ test('refuses an import from a bare specifier and names the file and line', () =
   const message = refusal("const a = 1;\nimport left from 'left-pad';\n");
   assert.match(message, /^src\/command\.mjs:2: /);
   assert.match(message, /left-pad/);
+});
+
+test('refuses a package disguised as a Node built-in', () => {
+  assert.match(refusal("import hidden from 'node:third-party';\n"), /node:third-party/);
 });
 
 test('refuses a built-in imported without the node: prefix', () => {

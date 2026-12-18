@@ -1,3 +1,4 @@
+import { isBuiltin } from 'node:module';
 import { posix } from 'node:path';
 
 export class BuildRefusal extends Error {}
@@ -46,7 +47,7 @@ function checkRelativeImport({ path, text, offset, clause, specifier, earlier })
 export function stripPart({ path, text, earlier }) {
   refuseUnsupportedSyntax(path, text);
   const withoutImports = text.replace(IMPORT_STATEMENT, (statement, clause, quote, specifier, offset) => {
-    if (specifier.startsWith('node:')) return statement;
+    if (specifier.startsWith('node:') && isBuiltin(specifier)) return statement;
     if (!isRelative(specifier)) {
       throw refuse(path, text, offset, `imports '${specifier}'; only node: built-ins and relative modules are allowed`);
     }

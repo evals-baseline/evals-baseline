@@ -1,4 +1,4 @@
-import { COUNTS_LINE, LEAVING_RULE, ONE_LINE_ANSWER, REFUSAL_HEADING, REFUSED, SPECIFICATION_ADDRESS } from './doc-constants.mjs';
+import { COUNTS_LINE, LEAVING_RULE, ONE_LINE_ANSWER, REFUSAL_HEADING, REFUSED } from './doc-constants.mjs';
 
 function refusalRows(contributing) {
   const lines = contributing.split('\n');
@@ -23,7 +23,7 @@ function refusalProblems(contributing) {
       refused === REFUSED[index]
         ? null
         : `refusal ${index + 1} of the contributing file is "${refused}", and doc-constants.mjs has "${REFUSED[index]}"`,
-      reason === '' ? `refusal ${index + 1} of the contributing file gives no reason` : null,
+      !reason ? `refusal ${index + 1} of the contributing file gives no reason` : null,
     ])
     .filter((problem) => problem !== null);
 }
@@ -36,7 +36,6 @@ export function contributingProblems(contributing) {
   ];
   return [
     ...required.filter(([, text]) => !contributing.includes(text)).map(([name]) => `the contributing file does not hold ${name}`),
-    ...(contributing.includes(SPECIFICATION_ADDRESS) ? [] : ['the contributing file does not link the specification']),
     ...refusalProblems(contributing),
   ];
 }

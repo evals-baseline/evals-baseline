@@ -1,151 +1,102 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { VectorRefusal, actionInputsFor, maskPackageVersion, parseVectors } from '../../build/lib/vectors.mjs';
+import { VectorRefusal, actionInputsFor, parseVectors } from '../../build/lib/vectors.mjs';
 
-const vector = (overrides = {}) => ({
-  id: 'S2-worse',
-  dir: 'fixtures/promptfoo',
-  argv: ['check', 'run-worse.json'],
-  now: '2026-11-11T12:00:00.000Z',
-  baseline: 'fixtures/promptfoo/evals-baseline.json',
-  run: 'fixtures/promptfoo/run-worse.json',
-  stdout: ['evals-baseline <package version> (specification 1.0) check evals-baseline.json', 'evals-baseline: no findings'],
-  stderr: [],
-  code: 0,
-  writes: [],
-  ...overrides,
+const argv = ['check', 'two words.json', '--treatment', 'good'];
+const result = { schema: 'result/2.0', status: 'PASS', exit: 0, findings: [], gains: [], outstanding: [] };
+const vector = (fields = {}) => ({
+  id: 'clean', reader: 'promptfoo', scenario: 'good', dir: 'fixtures/promptfoo', argv,
+  now: '2026-11-11T12:00:00.000Z', covers: ['pass'],
+  files: { 'two words.json': 'original/run.json', 'other.json': null },
+  stdout: 'PASS (0)\n', stderr: '', code: 0, result, writes: [], ...fields,
 });
-const FILES = { 'fixtures/promptfoo/evals-baseline.json': '{}', 'fixtures/promptfoo/run-worse.json': '{}' };
-const document = (vectors, files = FILES) => JSON.stringify({ specification: '1.0', vectors, files });
-
-const refusal = (text) => {
-  try {
-    parseVectors(text);
-  } catch (error) {
-    assert.ok(error instanceof VectorRefusal, `expected a VectorRefusal, got ${error}`);
-    return error.message;
-  }
-  return assert.fail('expected the vectors to be refused');
-};
-
-test('parses the vectors and the files they read, in the order written', () => {
-  const parsed = parseVectors(document([vector(), vector({ id: 'S2-worse-strict', argv: ['check', 'run-worse.json', '--strict'], code: 1 })]));
-  assert.deepEqual(
-    parsed.vectors.map(({ id, argv, code }) => ({ id, argv, code })),
-    [
-      { id: 'S2-worse', argv: ['check', 'run-worse.json'], code: 0 },
-      { id: 'S2-worse-strict', argv: ['check', 'run-worse.json', '--strict'], code: 1 },
-    ],
-  );
-  assert.deepEqual(parsed.files, FILES);
+const document = (fields = {}) => ({
+  specification: '2.0', about: ['Controlled replay.'],
+  counts: { vectors: 1, readerCases: 1, byReader: { promptfoo: 1, deepeval: 0 }, runs: { package: 1, copy: 1, action: 1 } },
+  vectors: [vector()], files: { 'original/run.json': ' {}\n' }, ...fields,
 });
 
-test('gives each write its path from the repository root, joined to the directory the vector runs in', () => {
-  const [parsed] = parseVectors(document([vector({ writes: [{ path: 'planted/evals-baseline.json', content: 'text' }] })])).vectors;
-  assert.deepEqual(parsed.writes, [{ path: 'fixtures/promptfoo/planted/evals-baseline.json', content: 'text' }]);
+function refused(value, pattern) {
+  assert.throws(() => parseVectors(JSON.stringify(value)), error => {
+    assert.ok(error instanceof VectorRefusal);
+    assert.match(error.message, pattern);
+    return true;
+  });
+}
+
+test('parsing preserves literal inputs, exact bytes, intentional absence and expected streams', () => {
+  const source = document();
+  const parsed = parseVectors(JSON.stringify(source));
+  assert.deepEqual(parsed.vectors, source.vectors);
+  assert.deepEqual(parsed.files, source.files);
 });
 
-test('refuses text that is not JSON, naming the file', () => {
-  assert.match(refusal('{'), /^fixtures\/vectors\.json: not JSON/);
+test('refuses malformed, obsolete or empty corpora rather than reporting zero mismatches', () => {
+  assert.throws(() => parseVectors('{'), /fixtures\/vectors\.json: not JSON/);
+  for (const value of [null, [], {}, { vectors: {} }]) refused(value, /vectors array/);
+  refused(document({ specification: '1.0' }), /specification/);
+  for (const about of [undefined, 'text', [''], []]) refused(document({ about }), /missing scope/);
+  refused(document({ vectors: [] }), /no vector/);
+  refused(document({ vectors: ['clean'] }), /vector 1 .*not an object/);
+  for (const files of [undefined, null, []]) refused(document({ files }), /files must be an object/);
+  refused(document({ files: { 'original/run.json': 12 } }), /files.*text/);
+  refused(document({ files: {} }), /vector 1 .*files/);
+  refused(document({ vectors: [vector(), vector()] }), /clean.*twice/);
+  refused(document({ counts: { ...document().counts, readerCases: 2 } }), /counts/);
 });
 
-test('refuses a document that is not an object with a vectors array', () => {
-  assert.match(refusal('[]'), /object with a vectors array/);
-  assert.match(refusal('{"vectors": {}}'), /object with a vectors array/);
-});
+const unsafe = [
+  '', '.', '..', '../escape', 'nested/../../escape', 'a/../b', 'a/./b', 'a//b', 'a/', '/absolute',
+  'file\0name', 'a\\..\\b', 'C:/file', 'C:file', '//host/name', 'NUL.json', 'trailing.', 'x\n::error::',
+];
 
-test('refuses an empty list, because a parity run over nothing proves nothing', () => {
-  assert.match(refusal(document([])), /no vector/);
-});
+for (const path of unsafe) {
+  test(`rejects ${JSON.stringify(path)} in the file pool, selection, directory and expected writes`, () => {
+    refused(document({ files: { ...document().files, [path]: 'x' } }), /files.*path/);
+    refused(document({ vectors: [vector({ files: { [path]: 'original/run.json' } })] }), /vector 1 .*files/);
+    refused(document({ vectors: [vector({ dir: path })] }), /vector 1 .*dir/);
+    refused(document({ vectors: [vector({ writes: [{ path, content: 'x' }] })] }), /vector 1 .*writes/);
+  });
+}
 
-test('refuses a document with no files object, because the vectors would then depend on a checkout', () => {
-  assert.match(refusal(JSON.stringify({ vectors: [vector()] })), /files must be an object/);
-  assert.match(refusal(JSON.stringify({ vectors: [vector()], files: [] })), /files must be an object/);
-});
-
-test('refuses a file whose path leaves the repository or is not normalised, or whose text is not a string', () => {
-  for (const path of ['/etc/passwd', '../elsewhere.json', 'fixtures/../../elsewhere.json', 'fixtures//run.json', 'fixtures/./run.json']) {
-    assert.match(refusal(document([vector()], { [path]: '{}' })), /files: .*not a normalised path inside the repository/, path);
-  }
-  assert.match(refusal(document([vector()], { 'fixtures/promptfoo/run-worse.json': 3 })), /files: .*not a text/);
-});
-
-test('refuses a vector that is not an object', () => {
-  assert.match(refusal(document(['S1'])), /vector 1 .*not an object/);
-});
-
-const BAD_MEMBERS = {
-  id: ['', 3, undefined],
-  dir: ['/etc', '../elsewhere', 'fixtures/../../elsewhere', '.', 'fixtures/..', undefined],
-  argv: ['check run.json', ['check', 3], undefined],
-  now: ['2026-11-11', '2026-11-11T12:00:00Z', '2026-13-11T12:00:00.000Z', 3, undefined],
-  baseline: ['', 3, undefined],
-  run: ['', 3, undefined],
-  stdout: ['line', ['line', 3], undefined],
-  stderr: ['line', ['line', 3], undefined],
-  code: ['0', -1, 1.5, undefined],
-  writes: [{}, [{ path: 'a.json' }], [{ path: '', content: '' }], [{ path: '../../../outside.json', content: '' }], undefined],
-};
-
-for (const [member, badValues] of Object.entries(BAD_MEMBERS)) {
-  test(`refuses a vector with no usable ${member}, naming the vector`, () => {
-    for (const bad of badValues) {
-      assert.match(refusal(document([vector(), vector({ id: 'S2-other', [member]: bad })])), new RegExp(`vector 2 .*${member}`), String(bad));
+for (const [member, bad] of Object.entries({
+  id: ['', 3, 'id\n::error::'], reader: ['unknown', ''], scenario: ['', 3], covers: [[], [''], 'pass'],
+  argv: ['check', [null], ['a\0b'], ['check', '../escape', '--treatment', 'good'], ['record', '/absolute', '--treatment', 'good']],
+  now: ['2026-01-01', '2026-02-30T12:00:00.000Z', '2026-01-01T12:00:00Z', 3],
+  files: [null, [], { file: 1 }, { file: '../escape' }, { file: 'absent/key' }, { file: null, 'file/child': null }, { file: null, FILE: null }],
+  stdout: [['PASS (0)'], 0, 'PASS (0)'], stderr: [[''], 3, 'no LF'], code: [-1, 4, '0', 1.5],
+  writes: [{}, [{}], [{ path: 'file' }], [{ path: 'file', content: 0 }], Array(2).fill({ path: 'file', content: '' })],
+  result: [null, {}, { ...result, exit: 1 }, { ...result, findings: [{}] }, { ...result, gains: [42] }, { ...result, outstanding: null }, { ...result, hidden: true }],
+})) {
+  test(`refuses an unusable ${member} at the offending vector, before checking counts`, () => {
+    for (const value of [...bad, undefined]) {
+      const vectors = [vector(), vector({ id: 'other', [member]: value })];
+      refused(document({ vectors }), new RegExp(`vector 2 .*${member}`));
     }
   });
 }
 
-test('accepts a null baseline and a null run, as a vector refused for its arguments has', () => {
-  assert.equal(parseVectors(document([vector({ baseline: null, run: null })])).vectors.length, 1);
+test('cannot use unsafe annotation text or extra fields to certify an Action result', () => {
+  const finding = { side: 'candidate', slot: null, code: 'unexpected' };
+  for (const change of [{ side: 'user' }, { slot: '::error::' }, { code: 'private\n::error::' }, { detail: 'private' }]) {
+    const invalid = { ...result, status: 'INVALID', exit: 2, findings: [{ ...finding, ...change }] };
+    refused(document({ vectors: [vector({ code: 2, result: invalid })] }), /vector 1 .*result/);
+  }
 });
 
-test('refuses two vectors with one id, naming it', () => {
-  assert.match(refusal(document([vector(), vector()])), /S2-worse.*twice|twice.*S2-worse/);
+test('Action inputs preserve one path and treatment literally in either report format', () => {
+  const inputs = { candidate: 'two words.json', treatment: 'good' };
+  assert.deepEqual(actionInputsFor(argv), inputs);
+  assert.deepEqual(actionInputsFor([...argv, '--json']), inputs);
+  assert.deepEqual(actionInputsFor(['check', './-run', '--treatment', 'a b']), { candidate: './-run', treatment: 'a b' });
 });
 
-test('maskPackageVersion replaces the package version in the banner line and nothing else', () => {
-  assert.equal(maskPackageVersion('evals-baseline 1.0.0 (specification 1.0)'), 'evals-baseline <package version> (specification 1.0)');
-  assert.equal(maskPackageVersion('evals-baseline 12.3.4-rc.1 (specification 1.0) check x.json'), 'evals-baseline <package version> (specification 1.0) check x.json');
-  assert.equal(maskPackageVersion('missing-metric evals-baseline 1.0.0 (specification 1.0)'), 'missing-metric evals-baseline 1.0.0 (specification 1.0)');
-});
-
-const inputs = (argv) => actionInputsFor(argv);
-
-test('reads the run file, and leaves the baseline and strict unset when the argv does not give them', () => {
-  assert.deepEqual(inputs(['check', 'run.json']), { runFile: 'run.json', baseline: undefined, strict: false });
-});
-
-test('reads --strict', () => {
-  assert.deepEqual(inputs(['check', 'run.json', '--strict']), { runFile: 'run.json', baseline: undefined, strict: true });
-});
-
-test('reads --baseline and its value', () => {
-  assert.deepEqual(inputs(['check', 'run.json', '--baseline', 'base.json']), { runFile: 'run.json', baseline: 'base.json', strict: false });
-});
-
-test('reads the flags in any order, before or after the run file', () => {
-  assert.deepEqual(inputs(['check', '--strict', '--baseline', 'base.json', 'run.json']), { runFile: 'run.json', baseline: 'base.json', strict: true });
-});
-
-test('reads check with no run file as an empty run file, which the command refuses as a usage error', () => {
-  assert.deepEqual(inputs(['check']), { runFile: '', baseline: undefined, strict: false });
-  assert.deepEqual(inputs(['check', '--strict']), { runFile: '', baseline: undefined, strict: true });
-});
-
-for (const [label, argv] of [
-  ['another verb', ['record', 'run.json']],
-  ['the show verb', ['show', 'run.json']],
-  ['the version flag', ['--version']],
-  ['no argument', []],
-  ['two run files', ['check', 'a.json', 'b.json']],
-  ['a flag only record takes', ['check', 'run.json', '--tolerance', '0.1']],
-  ['an unknown flag', ['check', 'run.json', '--ci']],
-  ['a --baseline with no value', ['check', 'run.json', '--baseline']],
-  ['a --baseline whose value is a flag', ['check', 'run.json', '--baseline', '--strict']],
-  ['two --baseline flags', ['check', 'run.json', '--baseline', 'a', '--baseline', 'b']],
-  ['two --strict flags', ['check', 'run.json', '--strict', '--strict']],
+for (const args of [
+  [], ['--version'], ['--help'], ['record', ...argv.slice(1)], ['show', 'run'], ['check'], ['check', 'run'],
+  ['check', 'run', '--treatment'], ['check', '--treatment', 'good', 'run'], ['check', ' ', '--treatment', 'x'],
+  ['check', 'run', '--treatment', '\t'], ['check', 'run', '--treatment', '--json'], ['check', '-run', '--treatment', 'x'],
+  [...argv, 'extra'], [...argv, '--treatment', 'good'], [...argv, '--json', '--json'], [...argv, '--json', 'false'],
+  [...argv, '--strict'], [...argv, '--trust', 'x'], [...argv, '--baseline', 'b'], ['check', 'run', '--treatment=x'],
 ]) {
-  test(`has no Action inputs for ${label}, because the Action only runs check with its three inputs`, () => {
-    assert.equal(inputs(argv), null);
-  });
+  test(`has no Action equivalent for ${JSON.stringify(args)}`, () => assert.equal(actionInputsFor(args), null));
 }

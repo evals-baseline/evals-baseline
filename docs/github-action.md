@@ -2,96 +2,166 @@
 
 Part of the [evals-baseline documentation](../README.md#documentation).
 
-Two ways to run the tool do not use the npm package:
-
-- As an Action: `uses: evals-baseline/evals-baseline@<full-length commit SHA>`
-- As one file: `curl -fsSLO https://raw.githubusercontent.com/evals-baseline/evals-baseline/<full-length commit SHA>/dist/evals-baseline.mjs`
-
-[Pinning the Action](#pinning-the-action-to-a-commit) explains how to find that SHA and why a tag
-is not good enough.
-
-## Running it in a workflow
-
-Run the Action after the step that writes the run file, in a job that has checked out the
-repository, because the baseline is read from the workspace. Grant `contents: read` and nothing
-more: the Action takes no token and opens no network connection.
-
-```yaml
-name: evals
-on: pull_request
-permissions:
-  contents: read
-jobs:
-  evals:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        with:
-          node-version: 22
-      - run: npx promptfoo@0.125.1 eval --output results.json
-      - uses: evals-baseline/evals-baseline@<full-length commit SHA>
-        if: always()
-        with:
-          run-file: results.json
-```
-
-The `run` step is your own evaluation, and it has to write the file `run-file` names. The two
-`actions/` lines are pinned to the commits of actions/checkout v7.0.1 and actions/setup-node
-v7.1.0.
-
-The `if: always()` is not decoration. promptfoo exits 100 when a test fails unless
-`PROMPTFOO_FAILED_TEST_EXIT_CODE` is `0`, and a step after a failed step does not run — so without
-it, the check is skipped precisely when a run went badly. Setting
-`PROMPTFOO_FAILED_TEST_EXIT_CODE: '0'` in the evaluation step's `env` is the other way. Which you
-prefer is your decision.
-
-As written, this workflow warns and passes. When you trust the baseline, add `strict: 'true'` to
-the Action's `with`, and a finding fails the job.
-
-| Input | Default | Meaning |
-| --- | --- | --- |
-| `run-file` | none, required | the run file, relative to the workspace |
-| `baseline` | `evals-baseline.json` | the baseline, relative to the workspace |
-| `strict` | `false` | `true` runs `check --strict`; any other value is off |
-
-Only the lowercase `true` turns the gate on. `TRUE`, `yes` and `1` leave it off and the Action
-still exits 0.
-
-The Action prints the lines the command prints, and additionally writes one workflow annotation per
-finding, so findings are visible on the run page without opening the log — a warning normally, an
-error under `strict` for each finding that fails the run. GitHub displays at most 10 annotations of
-each type per step; when more are produced, the tool says how many were not shown, rather than
-letting them disappear. The output `findings` is the number of findings, as a string.
-
-`action.yml` declares the `node24` runtime. For a self-hosted runner, the release notes of
-actions/checkout v5.0.0 — the release that moved to `node24` — give 2.327.1 as the minimum
-compatible runner version ([release
-notes](https://github.com/actions/checkout/releases/tag/v5.0.0), read 2026-11-12).
+**Use the Action to check a prepared run, not to collect or approve it.** To run outside GitHub,
+[copy one file](#the-single-file). The package and the copy need Node.js 22 or later. The Action
+uses `node24`; a self-hosted runner needs version 2.327.1 or later for that runtime.
 
 ## Pinning the Action to a commit
 
-Replace `<full-length commit SHA>` with the 40-character SHA of the commit a release tag points to.
-Tags are on the [tags page](https://github.com/evals-baseline/evals-baseline/tags). A tag can be
-moved or deleted; a commit SHA names one commit forever. GitHub's own guidance on [using
-SHAs](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/find-and-customize-actions#using-shas)
-is to use the full SHA rather than an abbreviation.
+This checkout describes **unreleased v2**. `evals-baseline/evals-baseline@<full-length commit SHA>`
+is a template, not a published pin. Before use, replace **every** `<full-length commit SHA>` with
+the same reviewed v2 commit's full 40-character lowercase hexadecimal SHA, without angle brackets.
+Use the commit itself, not an abbreviated hash, tag object, version alias, branch or moving tip.
+Review `action.yml`, the source, generated files and their [digests](#the-single-file) together.
+If no reviewed v2 commit is available to your runner, use the verified local copy instead.
 
-Use the SHA of the commit, not of the tag. For an annotated tag, `git rev-parse v1.0.0` prints the
-SHA of the tag object, which is a different thing. `git rev-parse 'v1.0.0^{commit}'` prints the
-commit SHA for any tag. Without a clone, `git ls-remote
-https://github.com/evals-baseline/evals-baseline 'refs/tags/v1.0.0' 'refs/tags/v1.0.0^{}'` prints
-one line, or two for an annotated tag, and the SHA on the last line is the commit.
+## Running it in a workflow
 
-The repository also publishes a moving `v1` tag. A workflow using
-`evals-baseline/evals-baseline@v1` runs whatever commit that tag points to on the day it runs, and
-the repository's author can move it. The promise for `v1` is that it never breaks. It is the only
-tag that moves: there is no `latest` and no floating minor.
+The example assumes a **dedicated, private evidence repository**. A trusted launcher stages one
+complete collection in a protected `main` commit and dispatches that exact snapshot. It controls
+the workflow, dispatch permissions, checked-out commit, paths and intended treatment. Enforce those
+restrictions outside this YAML. A branch-name test alone does not protect an editable workflow.
+
+At the repository root it places `manifest.json`, `policy.json`, `evals-trust.json`, the reference
+named by `referenceFile` and the regular file `candidate.json`. Only the last file's **contents**
+may come from the candidate. The trusted collector must have independently observed the run for
+`prompt-b` and supplied its protected receipt. [Prepare those files](baseline.md#review-and-promote).
+
+Do not check out a pull request here or run its scripts on the trusted runner. Use an isolated,
+fresh workspace. If storing reports in Git history is inappropriate, stage them privately through
+your own trusted launcher instead. GitHub fetches the Actions and checkout over the network.
+The comparison itself needs no API token, model credentials or network calls.
+
+This check-only example uses the runner's `node` command to verify a `PASS`. The second job
+only prints a confirmation. It requires **both** a successful `compare` job and the `verified`
+marker from the validation step. Never use `always()` or `continue-on-error` to grant permission.
+
+```yaml
+name: Check collected assertions
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    outputs:
+      verified: ${{ steps.verify.outputs.verified }}
+    steps:
+      - name: Require the protected snapshot
+        run: test "$GITHUB_REF" = refs/heads/main
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - id: compare
+        uses: evals-baseline/evals-baseline@<full-length commit SHA>
+        with:
+          candidate: candidate.json
+          treatment: prompt-b
+      - id: verify
+        if: ${{ !cancelled() }}
+        env:
+          OUTCOME: ${{ steps.compare.outcome }}
+          CONCLUSION: ${{ steps.compare.conclusion }}
+          STATUS: ${{ steps.compare.outputs.status }}
+          CODE: ${{ steps.compare.outputs.exit-code }}
+          RESULT: >-
+            ${{ steps.compare.outcome == 'success' && steps.compare.conclusion == 'success' &&
+            steps.compare.outputs.status == 'PASS' && steps.compare.outputs.exit-code == '0' &&
+            steps.compare.outputs.result || '' }}
+        run: |
+          node <<'NODE'
+          const { OUTCOME, CONCLUSION, STATUS, CODE, RESULT, GITHUB_OUTPUT } = process.env;
+          const deny = () => { console.error('No verified PASS'); process.exit(1); };
+          if (OUTCOME !== 'success' || CONCLUSION !== 'success' ||
+              STATUS !== 'PASS' || CODE !== '0' || !RESULT) deny();
+          let result;
+          try { result = JSON.parse(RESULT); } catch { deny(); }
+          const { gains, outstanding } = result ?? {};
+          const valid = ids => Array.isArray(ids) && ids.every((id, i) =>
+            typeof id === 'string' && /^[0-9a-f]{32}$/.test(id) && (!i || ids[i - 1] < id));
+          if (!valid(gains) || !valid(outstanding)) deny();
+          if (new Set([...gains, ...outstanding]).size > 512) deny();
+          const expected = { schema: 'result/2.0', status: 'PASS', exit: 0,
+            findings: [], gains, outstanding };
+          if (RESULT !== JSON.stringify(expected)) deny();
+          require('node:fs').appendFileSync(GITHUB_OUTPUT, 'verified=1\n');
+          NODE
+  after-check:
+    needs: compare
+    if: needs.compare.result == 'success' && needs.compare.outputs.verified == '1'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - run: echo 'Comparison verified.'
+```
+
+A failure result can reach 256 KiB, too large for one Linux environment variable. The expression
+passes `RESULT` only for an apparent success. GitHub compares strings without regard to case, so
+Node checks the exact values and compact JSON before writing the marker. A valid `PASS` fits in
+36 KiB: at most 512 distinct IDs, each allowed in both `gains` and `outstanding`.
+
+Limit log access to people allowed to see the slot IDs. Do not interpolate untrusted
+values into a shell script. The checkout action needs read access; the comparator doesn't need
+write access and never posts a comment.
+
+## Inputs
+
+| Input | Default | Meaning |
+| --- | --- | --- |
+| `candidate` | none, required | Launcher-selected path to the native candidate export. |
+| `treatment` | none, required | Expected candidate treatment from the protected job, here `prompt-b`. |
+
+Use nonblank values. There is no input for a baseline path, policy, proof, tolerance or advisory
+mode. The Action uses the same protected working-directory files as the CLI's `check` command.
+
+## Outputs
+
+| Output | Meaning |
+| --- | --- |
+| `status` | `PASS`, `REGRESSION`, `INVALID` or `INCOMPLETE`. |
+| `exit-code` | Comparison exit as text: `0`, `1`, `2` or `3`, respectively. |
+| `result` | Full compact [`result/2.0` JSON](reading-a-report.md#where-the-output-appears), including gains and outstanding IDs. |
+
+**Only `PASS` succeeds.** A non-pass fails the step. The Action emits at most ten error annotations
+for findings and a notice when it omits more. Use `result` for the complete decision, not the
+annotation count. It writes outputs through the runner's `GITHUB_OUTPUT` channel. Protect that
+channel from other processes. Without a working transport, do not assume outputs are available.
+
+Downstream automation must require a completed successful comparison, matching status, exit and
+valid result. Treat skipped, cancelled, missing or inconsistent results as no decision, never a pass.
+Local parity exercises the adapter, not GitHub's hosted transport or the safety of your runner.
+
+## When the evaluator fails first
+
+Promptfoo normally exits 100 on failed tests. A later ordinary step in that job may never run.
+Keep collection separate. If you need ordinary assertion failures to reach the checker, set
+`PROMPTFOO_FAILED_TEST_EXIT_CODE` to `0` **only for the Promptfoo evaluation**. Preserve its report,
+verify collection succeeded and do not hide process errors. This is not a checker option.
+`always()` lets a reporting step inspect a failed comparison; it does not undo an earlier failure.
 
 ## The single file
 
-The single file needs Node.js 22 or later, like the package. It runs as
-`node evals-baseline.mjs check <run-file>`, and its first line names the package and specification
-versions it was generated from. To verify a copy, compare `shasum -a 256 evals-baseline.mjs`
-against the value `dist/manifest.json` lists under `generated` for `dist/evals-baseline.mjs` at the
-same commit.
+Use `dist/evals-baseline.mjs` from a reviewed checkout. To fetch it by commit instead, apply the
+[same pin rule](#pinning-the-action-to-a-commit) to both URLs before downloading:
+
+- `https://raw.githubusercontent.com/evals-baseline/evals-baseline/<full-length commit SHA>/dist/evals-baseline.mjs`
+- `https://raw.githubusercontent.com/evals-baseline/evals-baseline/<full-length commit SHA>/dist/manifest.json`
+
+Compare `shasum -a 256 dist/evals-baseline.mjs` in the checkout with `generated["dist/evals-baseline.mjs"]`
+in the **independently reviewed** `dist/manifest.json` at that commit. For a download saved as
+`evals-baseline.mjs`, run `shasum -a 256 evals-baseline.mjs`. Stop on a mismatch. Two downloads from
+an untrusted source cannot establish authenticity. `dist/manifest.json` describes build artifacts;
+it is not your suite's `manifest.json`.
+
+Copy only the verified program into the protected collection directory. With the files and treatment
+from the workflow above, run:
+
+```sh
+node evals-baseline.mjs \
+  check candidate.json \
+  --treatment prompt-b --json
+```
+
+The copy also supports `record` in a separate [review workspace](baseline.md#propose-a-reference).
+Keep it outside candidate control and repeat verification on every update.

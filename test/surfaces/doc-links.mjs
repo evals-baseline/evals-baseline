@@ -61,7 +61,10 @@ function problemsOfLink(documents, exists, document, destination) {
   if (target === null) return [];
   const { path, anchor } = target;
   const link = `${document} links to ${destination}`;
-  if (path.startsWith('..')) return [`${link}, and it leaves the repository`];
+  if (path.startsWith('..') || path.startsWith('/')) return [`${link}, and it leaves the repository`];
+  if (path === 'HANDOFF.md' || path === 'docs/assertion-level-comparison.md' || path.startsWith('.agents/')) {
+    return [`${link}, and ${path} is not a public file`];
+  }
   const isPage = path in documents;
   if (!isPage && !exists(path)) return [`${link}, and ${path} does not exist`];
   if (anchor === null) return [];
@@ -79,11 +82,17 @@ export function linkProblems(documents, exists = onDisk) {
   });
 }
 
+export function publicReadmeProblems(documents) {
+  return linksOf(documents[README]).destinations
+    .filter(destination => !destination.startsWith('#') && !HAS_SCHEME.test(destination))
+    .map(destination => `${README} needs a public repository link for ${destination}`);
+}
+
 export function orphanProblems(documents) {
   const reached = new Set(
     linksOf(documents[README]).destinations.map((destination) => targetOf(README, destination)).filter((target) => target !== null).map(({ path }) => path),
   );
   return Object.keys(documents)
-    .filter((path) => path.startsWith('docs/') && !reached.has(path))
+    .filter((path) => path !== README && !reached.has(path))
     .map((path) => `${path} is not linked from ${README}`);
 }

@@ -1,37 +1,20 @@
-import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { repositoryRoot } from './fixtures.mjs';
+import { execFile } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
-const cliPath = join(repositoryRoot, 'src', 'cli.mjs');
+const cli = fileURLToPath(new URL('../../src/cli.mjs', import.meta.url));
 
-export const canLimitFileSize = process.platform !== 'win32';
-
-export function makeWorkspace() {
-  const root = mkdtempSync(join(tmpdir(), 'evals-baseline-process-'));
-  let count = 0;
-  return {
-    project(files) {
-      count += 1;
-      const directory = join(root, `project-${count}`);
-      mkdirSync(directory);
-      for (const [name, text] of Object.entries(files)) {
-        writeFileSync(join(directory, name), text);
+export function runCli(cwd, argv, { fileSizeLimitInBlocks } = {}) {
+  const args = [process.execPath, cli, ...argv];
+  if (fileSizeLimitInBlocks !== undefined) {
+    args.unshift('sh', '-c', 'ulimit -f "$1" && shift && exec "$@"', 'sh', String(fileSizeLimitInBlocks));
+  }
+  return new Promise((resolve, reject) => {
+    execFile(args.shift(), args, { cwd, encoding: 'utf8', timeout: 5000, killSignal: 'SIGKILL' }, (error, stdout, stderr) => {
+      if (error && !Number.isInteger(error.code)) {
+        reject(error);
+        return;
       }
-      return directory;
-    },
-    remove: () => rmSync(root, { recursive: true, force: true }),
-  };
-}
-
-const lines = (text) => text.split('\n').slice(0, -1);
-
-export function runCli(directory, argv, { fileSizeLimitInBlocks } = {}) {
-  const command =
-    fileSizeLimitInBlocks === undefined
-      ? [process.execPath, cliPath, ...argv]
-      : ['sh', '-c', `ulimit -f ${fileSizeLimitInBlocks} && exec "$@"`, 'sh', process.execPath, cliPath, ...argv];
-  const result = spawnSync(command[0], command.slice(1), { cwd: directory, encoding: 'utf8' });
-  return { code: result.status, stdout: lines(result.stdout), stderr: lines(result.stderr) };
+      resolve({ exit: error?.code ?? 0, stdout, stderr });
+    });
+  });
 }

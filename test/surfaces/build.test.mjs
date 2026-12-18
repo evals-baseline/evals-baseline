@@ -145,7 +145,7 @@ test('--check compares against --dist when it is given', (t) => {
 
 test('refuses a concatenation that does not parse, shows the syntax error, and writes nothing', (t) => {
   const sources = miniSources();
-  sources.quantise += 'const helper = 1;\n';
+  sources.decimal += 'const helper = 1;\n';
   sources.compare += 'const helper = 2;\n';
   const root = miniRepository(t, { sources });
   const result = buildIn(root);
@@ -164,10 +164,10 @@ test('refuses a module the stripper cannot handle and names the file and line', 
 });
 
 test('refuses when package.json and --version disagree about the package version', (t) => {
-  const root = miniRepository(t, { version: '2.0.0' });
+  const root = miniRepository(t, { version: '2.0.1' });
   const result = buildIn(root);
   assert.equal(result.code, 1);
-  assert.match(result.stderr, /^build: refused: package\.json says version 2\.0\.0 but --version prints 1\.0\.0$/m);
+  assert.match(result.stderr, /^build: refused: package\.json says version 2\.0\.1 but --version prints 2\.0\.0$/m);
   assert.equal(existsSync(join(root, 'dist')), false);
 });
 
@@ -180,11 +180,46 @@ test('refuses when a source module is missing and names it', (t) => {
 });
 
 test('--check refuses in the same way and does not report a match', (t) => {
-  const result = checkIn(miniRepository(t, { version: '2.0.0' }));
+  const result = checkIn(miniRepository(t, { version: '2.0.1' }));
   assert.equal(result.code, 1);
   assert.match(result.stderr, /^build: refused: /m);
   assert.doesNotMatch(result.stdout, /matches a fresh build/);
 });
+
+test('resolves a relative --dist from the caller while using metadata from the repository', (t) => {
+  const root = miniRepository(t);
+  const cwd = scratchDirectory(t, 'caller');
+  const result = runNode([join(root, 'build/build.mjs'), '--dist', 'candidate'], { cwd });
+  assert.equal(result.code, 0, result.output);
+  assert.deepEqual(readdirSync(join(cwd, 'candidate')).sort(), GENERATED);
+  assert.equal(existsSync(join(root, 'candidate')), false);
+});
+
+test('a default on a required input blocks installation before either script is written', (t) => {
+  const root = miniRepository(t);
+  const path = join(root, 'action.yml');
+  const metadata = readFileSync(path, 'utf8');
+  const altered = metadata.replace('  treatment:', '  treatment:\n    default: wrong');
+  assert.notEqual(altered, metadata);
+  writeFileSync(path, altered);
+  const result = buildIn(root);
+  assert.equal(result.code, 1);
+  assert.match(result.stderr, /^build: refused: action\.yml.*default/m);
+  assert.equal(existsSync(join(root, 'dist')), false);
+});
+
+for (const bad of [{ stdout: '2.0.0' }, { stdout: '2.0.0\n2.0.0\n' }, { stderr: 'error\n' }, { exit: 1 }]) {
+  test(`rejects a malformed --version response: ${JSON.stringify(bad)}`, (t) => {
+    const sources = miniSources();
+    const response = { stdout: '2.0.0\n', stderr: '', exit: 0, ...bad };
+    sources.command = `export const command = () => (${JSON.stringify(response)});\n`;
+    const root = miniRepository(t, { sources });
+    const result = buildIn(root);
+    assert.equal(result.code, 1);
+    assert.match(result.stderr, /^build: refused: .*--version/m);
+    assert.equal(existsSync(join(root, 'dist')), false);
+  });
+}
 
 test('exits 2 with a usage line on an unknown flag', (t) => {
   const result = buildIn(miniRepository(t), '--fix');

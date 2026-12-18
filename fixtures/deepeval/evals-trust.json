@@ -1,0 +1,585 @@
+{
+  "schema": "trust/2.0",
+  "manifestSha256": "475c52a44e5d4cf0201bdebcafee870c28d8b93fa4d09e03443d6e0010474f4e",
+  "policySha256": "fc36e1ab4d2e178bea593fd484544cf627f27aa7a7b437b753a6081a10894e48",
+  "referenceFile": "run-good.json",
+  "reference": {
+    "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+    "treatment": "good",
+    "profile": "deepeval@4.3.3",
+    "scorers": [
+      {
+        "id": "00000000000000000000000000000001",
+        "scorer": "capital",
+        "version": "1",
+        "caseRevision": "1",
+        "predicateSha256": "8164d37f5863fb1e6c91befcdf985da2253e5168b6438da63a9c32128ec2a5b8"
+      },
+      {
+        "id": "00000000000000000000000000000002",
+        "scorer": "format",
+        "version": "1",
+        "caseRevision": "1",
+        "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+      },
+      {
+        "id": "00000000000000000000000000000003",
+        "scorer": "capital",
+        "version": "1",
+        "caseRevision": "1",
+        "predicateSha256": "6960c30f2283a0d38807cf071f30abf8f6208b3b3479e52b036d513d4045c387"
+      },
+      {
+        "id": "00000000000000000000000000000004",
+        "scorer": "format",
+        "version": "1",
+        "caseRevision": "1",
+        "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+      },
+      {
+        "id": "00000000000000000000000000000005",
+        "scorer": "capital",
+        "version": "1",
+        "caseRevision": "1",
+        "predicateSha256": "62cd152e60d89c13e42068575b8e9a4e1a75417ec2a8f655845495f0b90978c4"
+      },
+      {
+        "id": "00000000000000000000000000000006",
+        "scorer": "format",
+        "version": "1",
+        "caseRevision": "1",
+        "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+      },
+      {
+        "id": "00000000000000000000000000000007",
+        "scorer": "capital",
+        "version": "1",
+        "caseRevision": "1",
+        "predicateSha256": "3aca818c4028f87199cd87c22a802341c4fc7f333a33ea46b5fb187be700eb98"
+      },
+      {
+        "id": "00000000000000000000000000000008",
+        "scorer": "format",
+        "version": "1",
+        "caseRevision": "1",
+        "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+      }
+    ],
+    "errors": []
+  },
+  "candidates": [
+    {
+      "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+      "treatment": "good",
+      "profile": "deepeval@4.3.3",
+      "scorers": [
+        {
+          "id": "00000000000000000000000000000001",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "8164d37f5863fb1e6c91befcdf985da2253e5168b6438da63a9c32128ec2a5b8"
+        },
+        {
+          "id": "00000000000000000000000000000002",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+        },
+        {
+          "id": "00000000000000000000000000000003",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "6960c30f2283a0d38807cf071f30abf8f6208b3b3479e52b036d513d4045c387"
+        },
+        {
+          "id": "00000000000000000000000000000004",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+        },
+        {
+          "id": "00000000000000000000000000000005",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "62cd152e60d89c13e42068575b8e9a4e1a75417ec2a8f655845495f0b90978c4"
+        },
+        {
+          "id": "00000000000000000000000000000006",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+        },
+        {
+          "id": "00000000000000000000000000000007",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "3aca818c4028f87199cd87c22a802341c4fc7f333a33ea46b5fb187be700eb98"
+        },
+        {
+          "id": "00000000000000000000000000000008",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24",
+      "treatment": "good-again",
+      "profile": "deepeval@4.3.3",
+      "scorers": [
+        {
+          "id": "00000000000000000000000000000001",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "8164d37f5863fb1e6c91befcdf985da2253e5168b6438da63a9c32128ec2a5b8"
+        },
+        {
+          "id": "00000000000000000000000000000002",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+        },
+        {
+          "id": "00000000000000000000000000000003",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "6960c30f2283a0d38807cf071f30abf8f6208b3b3479e52b036d513d4045c387"
+        },
+        {
+          "id": "00000000000000000000000000000004",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+        },
+        {
+          "id": "00000000000000000000000000000005",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "62cd152e60d89c13e42068575b8e9a4e1a75417ec2a8f655845495f0b90978c4"
+        },
+        {
+          "id": "00000000000000000000000000000006",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+        },
+        {
+          "id": "00000000000000000000000000000007",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "3aca818c4028f87199cd87c22a802341c4fc7f333a33ea46b5fb187be700eb98"
+        },
+        {
+          "id": "00000000000000000000000000000008",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3",
+      "treatment": "worse",
+      "profile": "deepeval@4.3.3",
+      "scorers": [
+        {
+          "id": "00000000000000000000000000000001",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "8164d37f5863fb1e6c91befcdf985da2253e5168b6438da63a9c32128ec2a5b8"
+        },
+        {
+          "id": "00000000000000000000000000000002",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+        },
+        {
+          "id": "00000000000000000000000000000003",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "6960c30f2283a0d38807cf071f30abf8f6208b3b3479e52b036d513d4045c387"
+        },
+        {
+          "id": "00000000000000000000000000000004",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+        },
+        {
+          "id": "00000000000000000000000000000005",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "62cd152e60d89c13e42068575b8e9a4e1a75417ec2a8f655845495f0b90978c4"
+        },
+        {
+          "id": "00000000000000000000000000000006",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+        },
+        {
+          "id": "00000000000000000000000000000007",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "3aca818c4028f87199cd87c22a802341c4fc7f333a33ea46b5fb187be700eb98"
+        },
+        {
+          "id": "00000000000000000000000000000008",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "sha256": "848c744ea6d5ea740c3393447741bd7ec81ce4032fea32873c5f0d0567e73ae9",
+      "treatment": "error-one",
+      "profile": "deepeval@4.3.3",
+      "scorers": [
+        {
+          "id": "00000000000000000000000000000001",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "8164d37f5863fb1e6c91befcdf985da2253e5168b6438da63a9c32128ec2a5b8"
+        },
+        {
+          "id": "00000000000000000000000000000002",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+        },
+        {
+          "id": "00000000000000000000000000000003",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "6960c30f2283a0d38807cf071f30abf8f6208b3b3479e52b036d513d4045c387"
+        },
+        {
+          "id": "00000000000000000000000000000004",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+        },
+        {
+          "id": "00000000000000000000000000000005",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "62cd152e60d89c13e42068575b8e9a4e1a75417ec2a8f655845495f0b90978c4"
+        },
+        {
+          "id": "00000000000000000000000000000006",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+        },
+        {
+          "id": "00000000000000000000000000000007",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "3aca818c4028f87199cd87c22a802341c4fc7f333a33ea46b5fb187be700eb98"
+        },
+        {
+          "id": "00000000000000000000000000000008",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "sha256": "6e527c2ec4e6508a9490b3e59ef269466d2d18aa53547117b493232767670853",
+      "treatment": "nometric",
+      "profile": "deepeval@4.3.3",
+      "scorers": [
+        {
+          "id": "00000000000000000000000000000001",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "8164d37f5863fb1e6c91befcdf985da2253e5168b6438da63a9c32128ec2a5b8"
+        },
+        {
+          "id": "00000000000000000000000000000002",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+        },
+        {
+          "id": "00000000000000000000000000000003",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "6960c30f2283a0d38807cf071f30abf8f6208b3b3479e52b036d513d4045c387"
+        },
+        {
+          "id": "00000000000000000000000000000004",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+        },
+        {
+          "id": "00000000000000000000000000000005",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "62cd152e60d89c13e42068575b8e9a4e1a75417ec2a8f655845495f0b90978c4"
+        },
+        {
+          "id": "00000000000000000000000000000006",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+        },
+        {
+          "id": "00000000000000000000000000000007",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "3aca818c4028f87199cd87c22a802341c4fc7f333a33ea46b5fb187be700eb98"
+        },
+        {
+          "id": "00000000000000000000000000000008",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "sha256": "417fe3476fc88680cca251e1f285413ffe0728d27e577dfde7c1a54a98b192b9",
+      "treatment": "drop-one",
+      "profile": "deepeval@4.3.3",
+      "scorers": [
+        {
+          "id": "00000000000000000000000000000001",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "8164d37f5863fb1e6c91befcdf985da2253e5168b6438da63a9c32128ec2a5b8"
+        },
+        {
+          "id": "00000000000000000000000000000002",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+        },
+        {
+          "id": "00000000000000000000000000000003",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "6960c30f2283a0d38807cf071f30abf8f6208b3b3479e52b036d513d4045c387"
+        },
+        {
+          "id": "00000000000000000000000000000004",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+        },
+        {
+          "id": "00000000000000000000000000000005",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "62cd152e60d89c13e42068575b8e9a4e1a75417ec2a8f655845495f0b90978c4"
+        },
+        {
+          "id": "00000000000000000000000000000006",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+        },
+        {
+          "id": "00000000000000000000000000000007",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "3aca818c4028f87199cd87c22a802341c4fc7f333a33ea46b5fb187be700eb98"
+        },
+        {
+          "id": "00000000000000000000000000000008",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "sha256": "76fa633772df2d710f24ec3db2cac4a02045c6d172b78ea76b0de66edc4f2a32",
+      "treatment": "swap",
+      "profile": "deepeval@4.3.3",
+      "scorers": [
+        {
+          "id": "00000000000000000000000000000001",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "8164d37f5863fb1e6c91befcdf985da2253e5168b6438da63a9c32128ec2a5b8"
+        },
+        {
+          "id": "00000000000000000000000000000002",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+        },
+        {
+          "id": "00000000000000000000000000000003",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "6960c30f2283a0d38807cf071f30abf8f6208b3b3479e52b036d513d4045c387"
+        },
+        {
+          "id": "00000000000000000000000000000004",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+        },
+        {
+          "id": "00000000000000000000000000000005",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "62cd152e60d89c13e42068575b8e9a4e1a75417ec2a8f655845495f0b90978c4"
+        },
+        {
+          "id": "00000000000000000000000000000006",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+        },
+        {
+          "id": "00000000000000000000000000000007",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "3aca818c4028f87199cd87c22a802341c4fc7f333a33ea46b5fb187be700eb98"
+        },
+        {
+          "id": "00000000000000000000000000000008",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "sha256": "f13fb67f84f54abf8591065afca4125e68251122ee617a97ee3bacd7322f5db0",
+      "treatment": "extra",
+      "profile": "deepeval@4.3.3",
+      "scorers": [
+        {
+          "id": "00000000000000000000000000000001",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "8164d37f5863fb1e6c91befcdf985da2253e5168b6438da63a9c32128ec2a5b8"
+        },
+        {
+          "id": "00000000000000000000000000000002",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+        },
+        {
+          "id": "00000000000000000000000000000003",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "6960c30f2283a0d38807cf071f30abf8f6208b3b3479e52b036d513d4045c387"
+        },
+        {
+          "id": "00000000000000000000000000000004",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+        },
+        {
+          "id": "00000000000000000000000000000005",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "62cd152e60d89c13e42068575b8e9a4e1a75417ec2a8f655845495f0b90978c4"
+        },
+        {
+          "id": "00000000000000000000000000000006",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+        },
+        {
+          "id": "00000000000000000000000000000007",
+          "scorer": "capital",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "3aca818c4028f87199cd87c22a802341c4fc7f333a33ea46b5fb187be700eb98"
+        },
+        {
+          "id": "00000000000000000000000000000008",
+          "scorer": "format",
+          "version": "1",
+          "caseRevision": "1",
+          "predicateSha256": "46537c843d684784636bd25983b0118538dd7765db81f154fd349507d915b958"
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "approvals": []
+}

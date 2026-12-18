@@ -27,6 +27,9 @@ const planting = (dist, name, text) => () => {
 
 const SPECIMENS = [
   ['imports', "import left from 'left-pad';", "import of 'left-pad' is not node:-prefixed"],
+  ['imports', "  import 'node:third-party';", "import of 'node:third-party' is not a Node built-in"],
+  ['network', "process.getBuiltinModule('node:dns/promises');", 'network module "dns/promises"'],
+  ['dynamic-code', "import * as vm from 'node:vm';", 'dynamic code module "vm"'],
   ['network', 'await fetch("https://example.com");', 'network API name "fetch"'],
   ['dynamic-code', "const f = new Function('return 1');", 'dynamic code name "Function"'],
 ];

@@ -1,25 +1,38 @@
 # Security policy
 
-evals-baseline runs inside other people's CI, and one person publishes it. This page says how to report a flaw in it.
-
 ## Report a flaw
 
-Send an email to dmitri.meshin@gmail.com. Do not open a public issue for a security flaw: an issue is public the moment it is filed.
+Send an email to dmitri.meshin@gmail.com. Do not open a public issue for a security flaw:
+an issue is public the moment it is filed.
 
-Say which version you ran (`npx evals-baseline --version` prints it), what you did, what happened and what you expected.
+Include the version or exact commit, entry point, runtime, expected result, actual result and
+the smallest synthetic example that demonstrates the problem. Do not send real prompts, answers,
+credentials, protected receipts, private reports or the mapping from slot IDs to customer data.
 
 ## What counts as a flaw
 
-The README, the pages under `docs/` and the specification make promises that a flaw would break. A report is in scope when it shows one of these:
+Please report a way for untrusted candidate bytes to:
 
-- `check`, `record` or `show` opens a network connection.
-- `check` writes a file, or `record` writes a file other than the baseline.
-- A line that `check`, `record` or `show` prints starts with text read from a run file or a baseline. GitHub reads a log line that starts with `::` as a workflow command, and the Action prints what `check` prints.
-- A line that `check`, `record` or `show` prints holds text read from a run file, a baseline or the command line outside a pair of double quotes, or holds a character that a person cannot see and that is not written as an escape. A zero-width joiner, a soft hyphen and a character of the Tags block are examples. The baseline that `record` writes must hold none of them either.
-- The Action needs a token, or a permission beyond `contents: read`.
-- A file in `dist/` is not what `src/` generates, so `dist/manifest.json` does not describe what runs.
+- Get a pass despite a missing required result, a regression, invalid evidence or a mismatched receipt.
+- Change which files, rules, treatment or approvals the protected check trusts.
+- Execute code, inject a runner command, disclose report text or make the checker contact a service.
+- Evade input or output limits, change files during `check` or overwrite an existing proposal during `record`.
+- Produce a different decision through the package, the verified single file or the Action.
 
-A metric name that holds an instruction in plain letters is not a flaw. The report prints it between double quotes, and a program that reads the report can still obey it.
+## What you must protect
+
+`evals-baseline` compares saved evidence. **It is not a sandbox, a signature verifier or a trusted
+collector.** A hash binds bytes to a record, not to an honest execution. A candidate that supplies
+both an export and its proof can make a consistent false claim.
+
+- Protect the launcher, program, workflow, environment, working directory, controls, reference and review history. The launcher chooses the candidate path and treatment. Only candidate file contents may be untrusted.
+- Collect in isolation. Independently observe the actual suite, scorer versions, predicate definitions, errors and treatment. Keep that evidence separate from the party being evaluated. Never run pull-request scripts in the protected comparison job.
+- Stage immutable regular files in a fresh workspace. Prevent path replacement and concurrent writes. Protect logs, output files, runner command channels and downstream consumers. Slot IDs are visible, even when raw values are not.
+- Pin and verify the [distribution](docs/github-action.md). Comparison runs offline. Fetching software, evaluating a model, uploading artifacts and running CI are separate activities with their own security risks.
+
+`check` reads inputs without updating the baseline. The Action also writes runner outputs.
+`record` only creates a new proposal. Keep [approval and promotion](docs/baseline.md#review-and-promote)
+outside the candidate's control. Require a completed, valid `PASS`; never accept a missing result.
 
 ## What to expect
 

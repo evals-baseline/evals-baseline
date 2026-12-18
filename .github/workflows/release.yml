@@ -14,7 +14,7 @@ defaults:
     shell: bash
 
 jobs:
-  verify:
+  candidate:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -41,24 +41,13 @@ jobs:
         if: github.ref_type == 'tag'
         run: |
           if ! git merge-base --is-ancestor HEAD origin/main; then
-            echo "::error::this commit is not in the history of main, so nobody has reviewed it"
+            echo "::error::this commit is not in the history of main"
             exit 1
           fi
 
-      - name: Install
-        run: npm ci
-
-      - name: Test
-        run: npm test
-
-      - name: Rebuild and compare
-        run: node build/build.mjs --check
-
-      - name: Parity
-        run: node build/parity.mjs
-
-      - name: Static guards
-        run: node build/guards.mjs
+  verify:
+    needs: candidate
+    uses: ./.github/workflows/ci.yml
 
   stage:
     needs: verify

@@ -1,0 +1,194 @@
+{
+  "schema": "policy/2.0",
+  "manifestSha256": "31002a68547d830df94f0169047bb2f37dcb42638c6fbf0e31f5ff32214ac920",
+  "referenceSha256": "4e09cca2379db044af9688993c2884cf1ce91fe2ade187393ddc0170c4436aea",
+  "referenceTreatment": "reference",
+  "rules": [
+    {
+      "id": "00000000000000000000000000000001",
+      "class": "noncritical",
+      "predicate": "boolean",
+      "unit": "bit",
+      "range": [
+        0,
+        1
+      ],
+      "direction": "higher",
+      "bound": {
+        "min": 0
+      },
+      "allowedLoss": 0
+    },
+    {
+      "id": "00000000000000000000000000000002",
+      "class": "hard",
+      "predicate": "boolean",
+      "unit": "bit",
+      "range": [
+        0,
+        1
+      ],
+      "direction": "higher",
+      "bound": {
+        "min": 1
+      },
+      "allowedLoss": 0
+    },
+    {
+      "id": "00000000000000000000000000000003",
+      "class": "hard",
+      "predicate": "boolean",
+      "unit": "bit",
+      "range": [
+        0,
+        1
+      ],
+      "direction": "higher",
+      "bound": {
+        "min": 1
+      },
+      "allowedLoss": 0
+    },
+    {
+      "id": "00000000000000000000000000000004",
+      "class": "hard",
+      "predicate": "boolean",
+      "unit": "bit",
+      "range": [
+        0,
+        1
+      ],
+      "direction": "higher",
+      "bound": {
+        "min": 1
+      },
+      "allowedLoss": 0
+    },
+    {
+      "id": "00000000000000000000000000000005",
+      "class": "hard",
+      "predicate": "boolean",
+      "unit": "bit",
+      "range": [
+        0,
+        1
+      ],
+      "direction": "higher",
+      "bound": {
+        "min": 1
+      },
+      "allowedLoss": 0
+    },
+    {
+      "id": "00000000000000000000000000000006",
+      "class": "hard",
+      "predicate": "boolean",
+      "unit": "bit",
+      "range": [
+        0,
+        1
+      ],
+      "direction": "higher",
+      "bound": {
+        "min": 1
+      },
+      "allowedLoss": 0
+    },
+    {
+      "id": "00000000000000000000000000000007",
+      "class": "hard",
+      "predicate": "boolean",
+      "unit": "bit",
+      "range": [
+        0,
+        1
+      ],
+      "direction": "higher",
+      "bound": {
+        "min": 1
+      },
+      "allowedLoss": 0
+    },
+    {
+      "id": "00000000000000000000000000000008",
+      "class": "hard",
+      "predicate": "boolean",
+      "unit": "bit",
+      "range": [
+        0,
+        1
+      ],
+      "direction": "higher",
+      "bound": {
+        "min": 1
+      },
+      "allowedLoss": 0
+    },
+    {
+      "id": "00000000000000000000000000000009",
+      "class": "hard",
+      "predicate": "boolean",
+      "unit": "bit",
+      "range": [
+        0,
+        1
+      ],
+      "direction": "higher",
+      "bound": {
+        "min": 1
+      },
+      "allowedLoss": 0
+    },
+    {
+      "id": "0000000000000000000000000000000a",
+      "class": "hard",
+      "predicate": "boolean",
+      "unit": "bit",
+      "range": [
+        0,
+        1
+      ],
+      "direction": "higher",
+      "bound": {
+        "min": 1
+      },
+      "allowedLoss": 0
+    },
+    {
+      "id": "0000000000000000000000000000000b",
+      "class": "hard",
+      "predicate": "boolean",
+      "unit": "bit",
+      "range": [
+        0,
+        1
+      ],
+      "direction": "higher",
+      "bound": {
+        "min": 1
+      },
+      "allowedLoss": 0
+    },
+    {
+      "id": "0000000000000000000000000000000c",
+      "class": "hard",
+      "predicate": "boolean",
+      "unit": "bit",
+      "range": [
+        0,
+        1
+      ],
+      "direction": "higher",
+      "bound": {
+        "min": 1
+      },
+      "allowedLoss": 0
+    }
+  ],
+  "exceptions": [
+    {
+      "id": "00000000000000000000000000000001",
+      "reviewId": "promptfoo-kenya-review-1"
+    }
+  ]
+}

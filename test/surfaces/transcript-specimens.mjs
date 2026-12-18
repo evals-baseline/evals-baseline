@@ -1,124 +1,73 @@
-import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
-import { cli } from '../../src/command.mjs';
-import { promptfooFile } from '../support/command.mjs';
+import { ids } from '../support/v2.mjs';
 import { BASELINE_PAGE, README, SITUATIONS_PAGE } from './doc-constants.mjs';
-import { makeIo } from '../support/io.mjs';
-import { ROOT } from './support.mjs';
+import { ROOT, runNode, scratchDirectory } from './support.mjs';
 
-export const PACKAGE_NAME = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).name;
-export const FIXTURE_FOLDER = 'fixtures/promptfoo';
-export const INSTALLED_EXAMPLES = `node_modules/${PACKAGE_NAME}/${FIXTURE_FOLDER}`;
-export const COPY_COMMAND = `cp -R ${INSTALLED_EXAMPLES} ${PACKAGE_NAME}-examples`;
-export const COMMAND_PREFIX = `npx ${PACKAGE_NAME} `;
+const kenya = ids['KE.cap'];
+const peru = ids['PE.cap'];
+const losses = slot => ['excess-loss', 'hard-breach', 'new-failure'].map(code => `candidate ${slot} ${code}`);
+const exchange = ['REGRESSION (1)', ...losses(peru), `gain ${kenya}`];
+const clean = '{"schema":"result/2.0","status":"PASS","exit":0,"findings":[],"gains":[],"outstanding":[]}';
 
-const examplesFolder = (...fixtures) => fixtures.map((fixture) => ({ path: fixture, fixture, copied: true }));
-const packedExample = (fixture) => ({ path: `${INSTALLED_EXAMPLES}/${fixture}`, fixture });
-const yourRunFile = (fixture) => ({ path: 'results.json', fixture });
-
-export const SPECIMENS = [
-  {
-    document: README,
-    situation: 'a stranger checks the example run that ships in the package',
-    files: [packedExample('run-worse.json'), packedExample('evals-baseline.json')],
-    commands: [['check', `${INSTALLED_EXAMPLES}/run-worse.json`, '--baseline', `${INSTALLED_EXAMPLES}/evals-baseline.json`, '--strict']],
-  },
-  {
-    document: README,
-    situation: 'the first record of a run file, then a check of the same file',
-    files: [yourRunFile('run-good.json')],
-    commands: [['record', 'results.json', '--tolerance', '0'], ['check', 'results.json']],
-  },
-  {
-    document: README,
-    situation: 'a record that gives no tolerance',
-    files: [yourRunFile('run-good.json')],
-    commands: [['record', 'results.json']],
-  },
-  {
-    document: SITUATIONS_PAGE,
-    situation: 'a score fell',
-    files: examplesFolder('evals-baseline.json', 'run-worse.json'),
-    commands: [['check', 'run-worse.json', '--strict']],
-  },
-  {
-    document: SITUATIONS_PAGE,
-    situation: 'fewer samples than the baseline holds, and a score fell',
-    files: examplesFolder('evals-baseline.json', 'planted/run-fewer-samples-and-a-drop.json'),
-    commands: [['check', 'planted/run-fewer-samples-and-a-drop.json', '--strict']],
-  },
-  {
-    document: SITUATIONS_PAGE,
-    situation: 'a metric disappeared from the run',
-    files: examplesFolder('evals-baseline.json', 'run-nometric.json'),
-    commands: [['check', 'run-nometric.json', '--strict']],
-  },
-  {
-    document: SITUATIONS_PAGE,
-    situation: 'a test failed to run',
-    files: examplesFolder('evals-baseline.json', 'run-error-one.json'),
-    commands: [['check', 'run-error-one.json', '--strict']],
-  },
-  {
-    document: SITUATIONS_PAGE,
-    situation: 'the tests are not the ones that were recorded',
-    files: examplesFolder('evals-baseline.json', 'run-swapped.json'),
-    commands: [['check', 'run-swapped.json', '--strict']],
-  },
-  {
-    document: SITUATIONS_PAGE,
-    situation: 'more samples than the baseline holds',
-    files: examplesFolder('evals-baseline.json', 'planted/run-more-samples.json'),
-    commands: [['check', 'planted/run-more-samples.json', '--strict']],
-  },
-  {
-    document: SITUATIONS_PAGE,
-    situation: 'the run file does not exist',
-    files: examplesFolder('evals-baseline.json'),
-    commands: [['check', 'missing.json']],
-  },
-  {
-    document: SITUATIONS_PAGE,
-    situation: 'the baseline does not exist',
-    files: examplesFolder('run-good.json'),
-    commands: [['check', 'run-good.json', '--baseline', 'missing-baseline.json', '--strict']],
-  },
-  {
-    document: SITUATIONS_PAGE,
-    situation: 'a run with no named metric',
-    files: examplesFolder('evals-baseline.json', 'run-unnamed.json'),
-    commands: [['record', 'run-unnamed.json', '--tolerance', '0']],
-  },
-  {
-    document: SITUATIONS_PAGE,
-    situation: 'a tolerance that disagrees with the one the baseline holds',
-    files: examplesFolder('evals-baseline.json', 'run-good.json'),
-    commands: [['record', 'run-good.json', '--tolerance', '0.05']],
-  },
-  {
-    document: SITUATIONS_PAGE,
-    situation: 'a record over a baseline that it would change, refused and then replaced',
-    files: examplesFolder('evals-baseline.json', 'run-worse.json'),
-    commands: [['record', 'run-worse.json'], ['record', 'run-worse.json', '--replace']],
-  },
-  {
-    document: BASELINE_PAGE,
-    situation: 'what the reader took from a run file',
-    files: examplesFolder('run-good.json'),
-    commands: [['show', 'run-good.json']],
-  },
-];
-
-const projectOf = (files) => makeIo(Object.fromEntries(files.map(({ path, fixture }) => [path, promptfooFile(fixture)])));
-
-function printedBy({ situation, document, files, commands }) {
-  const project = projectOf(files);
-  return commands.map((argv) => {
-    const { stdout, stderr } = cli(argv, project);
-    return { situation, document, command: `${COMMAND_PREFIX}${argv.join(' ')}`, output: [...stdout, ...stderr] };
-  });
+function example(document, suite, invocation, exit, ...output) {
+  const path = suite.includes('/') ? '../../../' : '../../';
+  return { document, folder: `fixtures/${suite}`, command: `node ${path}src/cli.mjs ${invocation}`, exit, output };
 }
 
-export const registered = SPECIMENS.flatMap(printedBy);
-export const fixturesRead = [...new Set(SPECIMENS.flatMap(({ files }) => files.map(({ fixture }) => `${FIXTURE_FOLDER}/${fixture}`)))];
-export const documentsReadingTheCopy = [...new Set(SPECIMENS.filter(({ files }) => files.some(({ copied }) => copied)).map(({ document }) => document))];
+export const registered = [
+  example(README, 'promptfoo/exchange', 'check candidate.json --treatment swap', 1, ...exchange),
+  example(BASELINE_PAGE, 'promptfoo', 'record run-good.json --treatment good', 0, 'PROPOSED'),
+  example(SITUATIONS_PAGE, 'deepeval/exchange', 'check candidate.json --treatment swap', 1, ...exchange),
+  example(SITUATIONS_PAGE, 'promptfoo/exchange', 'check reference.json --treatment reference', 0, 'PASS (0)', `outstanding ${kenya}`),
+  example(SITUATIONS_PAGE, 'promptfoo', 'check run-worse.json --treatment worse', 1, 'REGRESSION (1)', ...losses(kenya)),
+  example(SITUATIONS_PAGE, 'deepeval', 'check run-good-again.json --treatment good-again --json', 0, clean),
+  example(SITUATIONS_PAGE, 'deepeval', 'check run-error-one.json --treatment error-one', 3, 'INCOMPLETE (3)',
+    `candidate ${peru} unscored`, `candidate ${ids['PE.fmt']} unscored`),
+  example(SITUATIONS_PAGE, 'promptfoo', 'check run-extra.json --treatment extra', 2, 'INVALID (2)', 'candidate - unexpected'),
+  example(SITUATIONS_PAGE, 'deepeval', 'check run-nometric.json --treatment nometric', 3, 'INCOMPLETE (3)',
+    ...['KE', 'FR', 'JP', 'PE'].map(country => `candidate ${ids[`${country}.fmt`]} missing`)),
+  example(SITUATIONS_PAGE, 'promptfoo', 'check missing.json --treatment worse', 3, 'INCOMPLETE (3)', 'candidate - missing'),
+  example(SITUATIONS_PAGE, 'deepeval', 'check run-worse.json --treatment other', 2, 'INVALID (2)', 'candidate - binding'),
+];
+
+function filesIn(cwd) {
+  return Object.fromEntries(readdirSync(cwd).map(name => [name, readFileSync(join(cwd, name), 'utf8')]));
+}
+
+const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+
+function proposedPolicy(files) {
+  const policy = {
+    schema: 'policy/2.0',
+    manifestSha256: digest(files['manifest.json']),
+    referenceSha256: digest(files['run-good.json']),
+    referenceTreatment: 'good',
+    rules: JSON.parse(files['rules.json']),
+    exceptions: [],
+  };
+  assert.deepEqual(policy, JSON.parse(files['policy.json']));
+  return `${JSON.stringify(policy)}\n`;
+}
+
+export function replay(t, { folder, command, exit, output }) {
+  const checkout = scratchDirectory(t, 'guide');
+  const cwd = join(checkout, folder);
+  mkdirSync(cwd, { recursive: true });
+  symlinkSync(join(ROOT, 'src'), join(checkout, 'src'), 'junction');
+  const [, script, verb, report, ...args] = command.split(' ');
+  const reference = folder.endsWith('/exchange') ? 'reference.json' : 'run-good.json';
+  const names = new Set(['evals-trust.json', 'manifest.json', 'rules.json', 'policy.json', reference, report]);
+  for (const name of names) {
+    if (name !== 'missing.json') copyFileSync(join(ROOT, folder, name), join(cwd, name));
+  }
+  const expected = filesIn(cwd);
+  if (verb === 'record') expected['policy.proposed.json'] = proposedPolicy(expected);
+  const result = runNode([script, verb, report, ...args], { cwd });
+  assert.equal(result.stderr, '');
+  assert.equal(result.code, exit, result.output);
+  assert.equal(result.stdout, `${output.join('\n')}\n`);
+  assert.deepEqual(filesIn(cwd), expected);
+}

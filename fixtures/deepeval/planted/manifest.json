@@ -1,0 +1,2157 @@
+{
+  "reader": "deepeval",
+  "scope": "Controlled test collections. Native means byte-identical to the named export, not proof of collection or approval.",
+  "derivations": "test/support/planted.mjs",
+  "cases": [
+    {
+      "name": "pass",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24",
+          "evidence": "native"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "d9c352d54cb2b235c012997e5e6ed045935d51806b33e7498f80a12a696f9904",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "reversed",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "a0490085b477ae6b434309bf3a5881eaff827cb583dc52300a74f899e55fd529",
+          "evidence": "controlled"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "e85a3bb21e186e26b6d2353694264553ffb62c59586853e8b20735ec6976acd6",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "loss",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-worse.json",
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3",
+          "evidence": "native"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "c4053df469de6e46a93f7cbbaeeae1746c61a4c2f11673c9447b8b30f7d200b5",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "noncritical-loss",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-worse.json",
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3",
+          "evidence": "native"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "cff75266ac50cb446f08a75a6bf22e571fc36209363d53bb332d54b1bf85c8ed",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "cb8be3fd43d4771321f11efd57db3fd5bf45796faa235ab0b1f9d6439dd76250",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "unscored",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-error-one.json",
+          "sha256": "848c744ea6d5ea740c3393447741bd7ec81ce4032fea32873c5f0d0567e73ae9"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "848c744ea6d5ea740c3393447741bd7ec81ce4032fea32873c5f0d0567e73ae9",
+          "evidence": "native"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "c397f8388d29f78185685d5743c3fb4c770cfb8c8d3a48a3cf4f3663685c53bd",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "gap",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-drop-one.json",
+          "sha256": "417fe3476fc88680cca251e1f285413ffe0728d27e577dfde7c1a54a98b192b9"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "417fe3476fc88680cca251e1f285413ffe0728d27e577dfde7c1a54a98b192b9",
+          "evidence": "native"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "49889c7845cab5a53773f5137c3d7330deee0d100d289dfa69f65c6c203e1fd2",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "replaced",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-swap.json",
+          "sha256": "76fa633772df2d710f24ec3db2cac4a02045c6d172b78ea76b0de66edc4f2a32"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "76fa633772df2d710f24ec3db2cac4a02045c6d172b78ea76b0de66edc4f2a32",
+          "evidence": "native"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "8e5eeb66356bd2ba1479303793f17946fb0c8b53d191e542debf74724f8b3780",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "extra",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-extra.json",
+          "sha256": "f13fb67f84f54abf8591065afca4125e68251122ee617a97ee3bacd7322f5db0"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "f13fb67f84f54abf8591065afca4125e68251122ee617a97ee3bacd7322f5db0",
+          "evidence": "native"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "62aafd72f2d74fdcd561a2b909c16d02c858777ec1650cbdb8a3d3f575ce1e1b",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "partial",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-nometric.json",
+          "sha256": "6e527c2ec4e6508a9490b3e59ef269466d2d18aa53547117b493232767670853"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "6e527c2ec4e6508a9490b3e59ef269466d2d18aa53547117b493232767670853",
+          "evidence": "native"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "90d48501301ff6a27771c8c8525b1c5ff28c7162244b0acb774f47fa64eb9bab",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "paired-omission",
+      "parents": {
+        "reference": {
+          "file": "run-nometric.json",
+          "sha256": "6e527c2ec4e6508a9490b3e59ef269466d2d18aa53547117b493232767670853"
+        },
+        "candidate": {
+          "file": "run-nometric.json",
+          "sha256": "6e527c2ec4e6508a9490b3e59ef269466d2d18aa53547117b493232767670853"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "6e527c2ec4e6508a9490b3e59ef269466d2d18aa53547117b493232767670853",
+          "evidence": "native"
+        },
+        "run-nometric.json": {
+          "sha256": "6e527c2ec4e6508a9490b3e59ef269466d2d18aa53547117b493232767670853",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "17a252c9e05f96a94e67c2a961d59fa73249451feaf8cab92358a7a6a12c4d11",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "c6ec8b317ac890894e7bfe5aa5a5b62dfa4a5e6952e5d9703ab3dec2c04e7a99",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "authorized-four",
+      "parents": {
+        "reference": {
+          "file": "run-nometric.json",
+          "sha256": "6e527c2ec4e6508a9490b3e59ef269466d2d18aa53547117b493232767670853"
+        },
+        "candidate": {
+          "file": "run-nometric.json",
+          "sha256": "6e527c2ec4e6508a9490b3e59ef269466d2d18aa53547117b493232767670853"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "6e527c2ec4e6508a9490b3e59ef269466d2d18aa53547117b493232767670853",
+          "evidence": "native"
+        },
+        "run-nometric.json": {
+          "sha256": "6e527c2ec4e6508a9490b3e59ef269466d2d18aa53547117b493232767670853",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "bc59c03e6e48db75004433ab2e29c48c11e69bec3c8643445936028d5d38ef27",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "410bc4d260c27163b86a6246af6e89ad140db031c0919f678d0ee779791ccf76",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "9dba72ec65a6ac934d89445bf102ff328e0c5890d3383b8a3fd941ac194996bf",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "missing-manifest",
+      "parents": {
+        "reference": {
+          "file": "run-nometric.json",
+          "sha256": "6e527c2ec4e6508a9490b3e59ef269466d2d18aa53547117b493232767670853"
+        },
+        "candidate": {
+          "file": "run-nometric.json",
+          "sha256": "6e527c2ec4e6508a9490b3e59ef269466d2d18aa53547117b493232767670853"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "6e527c2ec4e6508a9490b3e59ef269466d2d18aa53547117b493232767670853",
+          "evidence": "native"
+        },
+        "run-nometric.json": {
+          "sha256": "6e527c2ec4e6508a9490b3e59ef269466d2d18aa53547117b493232767670853",
+          "evidence": "native"
+        },
+        "policy.json": {
+          "sha256": "17a252c9e05f96a94e67c2a961d59fa73249451feaf8cab92358a7a6a12c4d11",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "980e3437be3de802c9eca4bc4f4cc2181b20858048fd8f3339c98dd5f3119299",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "absent",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "c7d48b79c05cb42d75a7185757142462f202806b89e0936a890f9ee75950ac50",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "both-absent",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "9d21110680e5ecedd0fa1004f1be06edc2df797e3ac93c047b5fba5d00b222bb",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "empty",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "evidence": "controlled"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "5f961dc0ed18e5e8c95d0f3fd57d0df7da0532c043e945ed705569d4040019f2",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "truncated",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "ad164f5ab694e5dea214b63de17034cac527cc7e501e10d3bab0088b9b7b0b3d",
+          "evidence": "controlled"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "188317bb741c6146abf10245cea334e943765a4f9539d91fb8932907307332a2",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "invalid-utf8",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "abdc786d637dc7b28eba6878b652c995990012b9355495785ae3e03cbecf4fe8",
+          "evidence": "controlled"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "a9decde6924539219b22c9729d219b0a4cc13b484dbdf349fbfb7fe900811c96",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "utf8-bom",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "bdde35ed154bb8f8b126e193de9b9d03f7b384f478cdeef78eb6a1e7d18653ed",
+          "evidence": "controlled"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "3cb646adb8e8cf2fe8ebf46edef05c38b0663098b109a247798fd0cd13346fe1",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "malformed-pair",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96",
+          "evidence": "controlled"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "8bad01d70be2cb2a3ec527d5412ca6bf6f8d4e4023331f9ecafe5cb682e33b94",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "9903c3bd2712c62a7862d1b70016cedeccecd0c0fb38ba4d5c4df7cd0f1b08de",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "decoded-duplicate",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "1a075106b60b35f56dde04624ecf7ca4dca126910115295f9c73dcb2b331862d",
+          "evidence": "controlled"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "5e7c4eebe14031f0d56b0f367d0ede9756fcb6739cb7f91f81d559dbf6337243",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "too-deep",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "5f1c7c34f174b0889660ba756f5576cd7451e54748c3025e32ed5d09444b00b9",
+          "evidence": "controlled"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "f78ea1fb20461a168f99faed7c8226281b7b772d7276aed315732eb509d68003",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "extreme-exponent",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "dab01e345af400ec922f1d38f3eb3d031a2996caae7f59dda6a772b7b0f7e134",
+          "evidence": "controlled"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "d75258dfb2938f06ccf4923091659381495a1817a1219951969f5f183b38fb29",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "aggregate-only",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "f69f2b4b96b289dad195252a017d75cc5100992a9aed62f99176198dedac357d",
+          "evidence": "controlled"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "45d55fec4b6cd35b980e57b17af909c0aa1e8011d826fe952f376adb67a35c4b",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "wrong-version-or-conversation",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "cc9d3610bbf206b85a738ef1f74d2fa80c1bad4d41f0a3d77b414cc662e56c2a",
+          "evidence": "controlled"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "9c1ba9d243901c01d88e20812b83ddd02d6b36a67475eb43422dea7ca5bed60b",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "both-shapes",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "2db140ca16f9d026429303bd6676dff64a2c2be3e1da225366e3cbc2ff4fac06",
+          "evidence": "controlled"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "3c59ffee4be7cb3135fcdd7803229422d417ba083c33a679d0e4849a7a2dd874",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "bad-count",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "790efb26f7d0833980459455d42671dd45c0b67c9f3cf6133f6f8dc7187947e7",
+          "evidence": "controlled"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "723b40c46c1cc2f21ed3e755c7fc2fba1ce90815820b58226cd6ae56e62b0dad",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "bad-count-and-loss",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-worse.json",
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "39395d97d57e864efd6da7cafccaa4031dac118c25e2b25d80042c1aa16d6e01",
+          "evidence": "controlled"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "ab5f5a6d8832067cc8f549d9844298267efd2a334df068d289a214da243b68f7",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "two-totals-and-loss",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-worse.json",
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "df1a3fddb86c6dbb87ea0914aa08d661a88d2897ac5f3c8f5884a7aeb6c237ae",
+          "evidence": "controlled"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "1228d7d34ec0dd144d1723ebbcaac13a04812b8d7fbc47debc3d287d3a94a4a6",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "missing-and-loss",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-worse.json",
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "4ec3f346e0b7e12c2c864509cbcb65364bcf33e593d19262f95cb555ad7231e0",
+          "evidence": "controlled"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "132595b3433f9b18f4187e07ef473a45ec8e0c9c276ea685b0abb6f81458650b",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "duplicate-and-loss",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-worse.json",
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "9cb9d30440aaf5edb1e81a006d57d9d14a7afe2b95af367b49018615f5210366",
+          "evidence": "controlled"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "ffd0e220c3cf2d00bf394cabfed200412a536d3a4f8065275c789aa587f02500",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "duplicate-loss-and-totals",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-worse.json",
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "7ecfb318c172db29d67005041c9c655daeca70b83e98a342a5a4df11a61fc75a",
+          "evidence": "controlled"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "aa01d53dacab7ce9d5f4a8f78ca7baf652902c62cf1a30517e9a539f92604563",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "invalid-score",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "252e15569af017a97ef0f25d1115b6f5526238b43414a6f6b797bc74b01ffb35",
+          "evidence": "controlled"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "1d1d064c8583ad2b9f3d665b900423738ac11535e6ef47f2dfc173459aa0c2ec",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "exact-tie",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "8d28904f4af939cf96c7f7da0b3dc5b76442492f54b9e3f18c0220e6d426862f",
+          "evidence": "controlled"
+        },
+        "run-good.json": {
+          "sha256": "649ad1b06a18c138345546a450c4d1cea1fcc3aa92ffb79a26063dd2d0ef7a2c",
+          "evidence": "controlled"
+        },
+        "manifest.json": {
+          "sha256": "181baf7ffb11cf6edfd93c9e966d6894b3d78fc57318ca646e6b8f3726cb5c6d",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "fbfd7cfa42116af85f52741b14a9f0cca2e34910cfaef17cf0edcfe610cc2535",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "2dbfed139cd5b1488306d71f5c75d2b57106aa18ff12a5c995189fc097d72b40",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "below-tie",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "d250025826d75e015f394940a291960b38270b057cf2507b55b88b9fd09315a4",
+          "evidence": "controlled"
+        },
+        "run-good.json": {
+          "sha256": "649ad1b06a18c138345546a450c4d1cea1fcc3aa92ffb79a26063dd2d0ef7a2c",
+          "evidence": "controlled"
+        },
+        "manifest.json": {
+          "sha256": "181baf7ffb11cf6edfd93c9e966d6894b3d78fc57318ca646e6b8f3726cb5c6d",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "fbfd7cfa42116af85f52741b14a9f0cca2e34910cfaef17cf0edcfe610cc2535",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "7c2d9cdc312fae488bc1799c7ee4223e3d6784f85aebaaa66c9f593184655085",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "duplicate-id",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24",
+          "evidence": "native"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "4694bed5a102c3fead1819f5d7ba2551e3638d264dfa5fc458dec946c50fac78",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "5b3b97000a0e1305344a2e0f75c31bb50a8c5ca22d26be9351c97304368acf5c",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "3d95bcafac16046f84c44329c46b7371595d9a7be0d8e47e8d1374630a0d5e09",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "duplicate-selector",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24",
+          "evidence": "native"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "d13056d6486bcec266104fc5d90e9a62de5ba7d9437223744d3633e272d28724",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "9e76617f5371f95b0d44133ebd0714070f41572f862d88c2edad6c317a1fc426",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "fb66b262e3a40024ea246219c623d80317a671d4d75dd520f60af244867e5825",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "duplicate-tuple",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24",
+          "evidence": "native"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "152e99d8f53ca8f2eafb74727a79021af231da85907b114cea002503abb7ef9b",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "091e296290d177ee32853ad5e9d2257893f6a9eed4b4100eefe766a43515938f",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "78cb7af9bd06c489ebf818105bdac977ddeb4252fe47a9a02fc350d0c3c89699",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "delimiter-pair",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24",
+          "evidence": "native"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "6090013f850a9b4d7d4c07d8a8caf986017029ef89e26126e080b1148cd6ba60",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "25a5021df801ae7ce1358fdf3d6e3f47a200046c16178ada26802f4bbeb3e8e8",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "884e5e4f6beb1e2f6c2c8b0eea313f9f9bce23d6137a192185ffa854d55599d6",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "structural-match",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "1bfa24e7be477ce882efdcd880e0150223565fa2a9e80e531e70f89dc1c0ef9d",
+          "evidence": "controlled"
+        },
+        "run-good.json": {
+          "sha256": "c9e7d9adadbe7a05833a5c1937af0fbc0e9136df8d8cb6ae19df12c39a6f6fbf",
+          "evidence": "controlled"
+        },
+        "manifest.json": {
+          "sha256": "d2e1d364f0052d025c0a66f830ff3e33756663d389ff4d47f785f83377780d10",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "bcc163c715ab9e96ad0667586c0fe54cffe4631014db0cedda61266796be6f86",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "30840b33f414c86ac038161646396a6651d5392fe44dc7bd1e461b324f096c12",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "structural-change",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "b4a15960c8b5455e71307acc9878f73894bd1eda4a20c608ba4e31cdef790245",
+          "evidence": "controlled"
+        },
+        "run-good.json": {
+          "sha256": "c9e7d9adadbe7a05833a5c1937af0fbc0e9136df8d8cb6ae19df12c39a6f6fbf",
+          "evidence": "controlled"
+        },
+        "manifest.json": {
+          "sha256": "d2e1d364f0052d025c0a66f830ff3e33756663d389ff4d47f785f83377780d10",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "bcc163c715ab9e96ad0667586c0fe54cffe4631014db0cedda61266796be6f86",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "9aa7f847d63504ec15e1c1109aa7ec8c3c444a824a0a62b1a32df9ca749f1a8f",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "missing-proof",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24",
+          "evidence": "native"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "c635c9f31f243a523ce67ed9f21fc81a2c410ef27627a32bd8fed66bb6f952e7",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "duplicate-proof",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24",
+          "evidence": "native"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "0a79f10b9aaa5011cb6137a8d814a22ef0c0c5ce1b2daad36cf1a7cde95a128e",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "profile-drift",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24",
+          "evidence": "native"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "50259affb9bd2c321f29f0efbbef5ad2c426e70d395343b7c7a8798f290a2904",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "two-proof-defects",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24",
+          "evidence": "native"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "71b81154951995b22c1c5c2d90889a41b054c8530909401275860d49ad176374",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "changed-scorer",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24",
+          "evidence": "native"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "76647e6cbcfa4f11d1fc019d2dccb58db6baf68421e8ff1716c89908a7f9ab32",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "changed-predicate",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24",
+          "evidence": "native"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "68616152b15ab6bafa46988270321bce7bb43dbe6306582ae4470a15b9403cea",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "changed-revision",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24",
+          "evidence": "native"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "50c558c7c972e24e23ec6597b5bd2dad6c93768cedac2a99b142367d6d2b0c76",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "proof-and-loss",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-worse.json",
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3",
+          "evidence": "native"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "116a9c88540a9a361af838e9b0d9aaec02d73b3d662cc9aa8ae4673b5b44bce2",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "unknown-treatment",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24",
+          "evidence": "native"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "00c08daeac0c39b459270a8d9717fa810349da4c3feb0273ab32a9392c55371f",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "duplicate-treatment",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24",
+          "evidence": "native"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "254ebc31ec533d0fc87a394657079de0659cac3dbc47a1e2892b025031760ac3",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "candidate-whitespace",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "0cb778d17fb6bb16c9c27972d4f82b40875e13aaa983343a8588e6a680683bf5",
+          "evidence": "controlled"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "f3c6b06718742491f9c98cddb9f6fbc054dcbba815402b388d7bd79c1be64f31",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "19a5d3b063f06ead652eb922de6e71f6aaf7efaad2cb4fdbbaa35a0fd241afa1",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "policy-whitespace",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24",
+          "evidence": "native"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "9a0eaad5a11b55d885ced15e9ca9cc498df3015bf9d224451d54c487a6db74a5",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "664f9d739b70cddea61f5df07817f62d2c8fdfbe054ea942168aa21d546f39ac",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "invalid-policy",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24",
+          "evidence": "native"
+        },
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "77b3f6efc37cfc8cb0ed9f31ea6c6114ce853139155b12a2bd9a0751b6f6cf92",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "5871dce1e54cb5354a3975d8227060051fd26c3b41abba87b218080c42f57cb0",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "invalid-and-absent",
+      "parents": {
+        "reference": {
+          "file": "run-good.json",
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "run-good.json": {
+          "sha256": "2230ce777fcd6abc26fef6d9f6967f7786d511ffdf7d0f288edec9401212eeab",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "e4f86ffa1735ed904832284872f358f90698b2154bff87ee3bed57b9ef905ba3",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "hard-reference",
+      "parents": {
+        "reference": {
+          "file": "run-worse.json",
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3"
+        },
+        "candidate": {
+          "file": "run-worse.json",
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3",
+          "evidence": "native"
+        },
+        "run-worse.json": {
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "1d152e386358a63c9d8b8b0e7cc3198c1699cbbd21d0eb32a3571e3d69d2b28e",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "57484f3b321404db2d2923d95003285fc55cc6be9658d44a1c7df66c0a1bf2b0",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "incomplete-reference",
+      "parents": {
+        "reference": {
+          "file": "run-error-one.json",
+          "sha256": "848c744ea6d5ea740c3393447741bd7ec81ce4032fea32873c5f0d0567e73ae9"
+        },
+        "candidate": {
+          "file": "run-worse.json",
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3",
+          "evidence": "native"
+        },
+        "run-error-one.json": {
+          "sha256": "848c744ea6d5ea740c3393447741bd7ec81ce4032fea32873c5f0d0567e73ae9",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "c558f68716e6bb5a33e149f6d671198976c05a3843f6093ec5be00cd1af91b87",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "bf7541140424d3370e721dddbd14d6dfa51f60c8f23a9cc30020a5497c39d098",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "reference-and-duplicates",
+      "parents": {
+        "reference": {
+          "file": "run-error-one.json",
+          "sha256": "848c744ea6d5ea740c3393447741bd7ec81ce4032fea32873c5f0d0567e73ae9"
+        },
+        "candidate": {
+          "file": "run-worse.json",
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "9cb9d30440aaf5edb1e81a006d57d9d14a7afe2b95af367b49018615f5210366",
+          "evidence": "controlled"
+        },
+        "run-error-one.json": {
+          "sha256": "848c744ea6d5ea740c3393447741bd7ec81ce4032fea32873c5f0d0567e73ae9",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "c558f68716e6bb5a33e149f6d671198976c05a3843f6093ec5be00cd1af91b87",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "98ced81b73ceaeebf53f4074196c6ff13064d6c184f61fcafba36a8bd3178d3a",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "unapproved",
+      "parents": {
+        "reference": {
+          "file": "run-worse.json",
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3"
+        },
+        "candidate": {
+          "file": "run-worse.json",
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3",
+          "evidence": "native"
+        },
+        "run-worse.json": {
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "ae150f111d2ff236d583d49057b69afcd6e60f186a77be2b90c6030eed2916c0",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "0a696dde328cf9adeb78d8adec66f9dc9796ff5ccf176e931bab220c96e8d2d3",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "outstanding",
+      "parents": {
+        "reference": {
+          "file": "run-worse.json",
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3"
+        },
+        "candidate": {
+          "file": "run-worse.json",
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3",
+          "evidence": "native"
+        },
+        "run-worse.json": {
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "9b46010629f6f0e71791c0ad260d832de8be975fd1ca22455dca654a27e3c316",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "3932382a4d7c903defb7100d5308d9d4812643fb4e463c073f31556bbacca035",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "gain",
+      "parents": {
+        "reference": {
+          "file": "run-worse.json",
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3"
+        },
+        "candidate": {
+          "file": "run-good-again.json",
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "020508b26772bb29f6915f4b02de4cd45116cdfead6ffc8b2f7f1bc01ac15a24",
+          "evidence": "native"
+        },
+        "run-worse.json": {
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "9b46010629f6f0e71791c0ad260d832de8be975fd1ca22455dca654a27e3c316",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "70177fbc55bcb94bc5ae8070cf1fd3bd2fa8e93432cb35ef24eaf207b66341ec",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "unverified",
+      "parents": {
+        "reference": {
+          "file": "run-worse.json",
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3"
+        },
+        "candidate": {
+          "file": "run-worse.json",
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3",
+          "evidence": "native"
+        },
+        "run-worse.json": {
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "9b46010629f6f0e71791c0ad260d832de8be975fd1ca22455dca654a27e3c316",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "418666067ff8bac4f128764e822274625a2835b3d919ad8986199a578d2da32c",
+          "evidence": "controlled"
+        }
+      }
+    },
+    {
+      "name": "stale",
+      "parents": {
+        "reference": {
+          "file": "run-worse.json",
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3"
+        },
+        "candidate": {
+          "file": "run-worse.json",
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3"
+        }
+      },
+      "inputs": {
+        "candidate.json": {
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3",
+          "evidence": "native"
+        },
+        "run-worse.json": {
+          "sha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3",
+          "evidence": "native"
+        },
+        "manifest.json": {
+          "sha256": "34c7d9326d031a1e0931ec9bc643bcf12d9b994e7681908c780aae61c3017601",
+          "evidence": "controlled"
+        },
+        "policy.json": {
+          "sha256": "9b46010629f6f0e71791c0ad260d832de8be975fd1ca22455dca654a27e3c316",
+          "evidence": "controlled"
+        },
+        "evals-trust.json": {
+          "sha256": "c868aa794581078fc8557ae560b15b496d450801226cb6f26db4f7080d1cb00f",
+          "evidence": "controlled"
+        }
+      }
+    }
+  ]
+}

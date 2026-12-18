@@ -1,19 +1,17 @@
+import { isBuiltin } from 'node:module';
+
 export const NETWORK_NAMES = ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'WebTransport', 'sendBeacon'];
 export const NETWORK_MODULES = ['http', 'https', 'http2', 'net', 'tls', 'dgram', 'dns', 'dns/promises', 'quic'];
 export const DYNAMIC_CODE_NAMES = ['eval', 'Function'];
 export const DYNAMIC_CODE_MODULES = ['vm'];
 
 const LITERAL_SPECIFIERS = [
-  /^import\s*(['"])([^'"\n]+)\1/gm,
-  /^(?:import|export)\b[^'";]*?\bfrom\s*(['"])([^'"\n]+)\1/gm,
-  /\bimport\s*\(\s*(['"])([^'"\n]+)\1/g,
-  /\brequire\s*\(\s*(['"])([^'"\n]+)\1/g,
+  /^[ \t]*import\s*(['"])([^'"\n]*)\1/gm,
+  /^[ \t]*(?:import|export)\b[^'";]*?\bfrom\s*(['"])([^'"\n]*)\1/gm,
+  /\b(?:import|require|getBuiltinModule)\s*\(\s*(['"])([^'"\n]*)\1/g,
 ];
 
-const COMPUTED_SPECIFIERS = [
-  { form: 'dynamic import', pattern: /\bimport\s*\(\s*(?![\s'"])/g },
-  { form: 'require', pattern: /\brequire\s*\(\s*(?![\s'"])/g },
-];
+const COMPUTED_SPECIFIERS = /\b(import|require|getBuiltinModule)\s*\((?!\s*(['"])[^'"\n]*\2\s*(?:,|\)))/g;
 
 const lineAt = (text, index) => text.slice(0, index).split('\n').length;
 const withoutNodePrefix = (specifier) => specifier.replace(/^node:/, '');
@@ -30,18 +28,24 @@ function namesIn(text, names) {
   );
 }
 
-function importViolations(text) {
-  const prefixed = specifiersIn(text)
-    .filter(({ specifier }) => !specifier.startsWith('node:'))
-    .map(({ specifier, line }) => ({ line, message: `import of '${specifier}' is not node:-prefixed` }));
-  const computed = COMPUTED_SPECIFIERS.flatMap(({ form, pattern }) =>
-    [...text.matchAll(pattern)].map((match) => ({ line: lineAt(text, match.index), message: `${form} with a computed specifier` })),
-  );
-  return [...prefixed, ...computed];
+function importViolations(text, specifiers) {
+  const violations = [];
+  for (const { specifier, line } of specifiers) {
+    if (!specifier.startsWith('node:')) {
+      violations.push({ line, message: `import of '${specifier}' is not node:-prefixed` });
+    } else if (!isBuiltin(specifier)) {
+      violations.push({ line, message: `import of '${specifier}' is not a Node built-in` });
+    }
+  }
+  for (const match of text.matchAll(COMPUTED_SPECIFIERS)) {
+    const form = match[1] === 'import' ? 'dynamic import' : match[1];
+    violations.push({ line: lineAt(text, match.index), message: `${form} with a computed specifier` });
+  }
+  return violations;
 }
 
-const moduleViolations = (text, modules, label) =>
-  specifiersIn(text)
+const moduleViolations = (specifiers, modules, label) =>
+  specifiers
     .filter(({ specifier }) => modules.includes(withoutNodePrefix(specifier)))
     .map(({ specifier, line }) => ({ line, message: `${label} module "${withoutNodePrefix(specifier)}"` }));
 
@@ -52,16 +56,16 @@ const GUARDS = [
   { guard: 'imports', violations: importViolations },
   {
     guard: 'network',
-    violations: (text) => [
+    violations: (text, specifiers) => [
       ...nameViolations(text, NETWORK_NAMES, 'network API'),
-      ...moduleViolations(text, NETWORK_MODULES, 'network'),
+      ...moduleViolations(specifiers, NETWORK_MODULES, 'network'),
     ],
   },
   {
     guard: 'dynamic-code',
-    violations: (text) => [
+    violations: (text, specifiers) => [
       ...nameViolations(text, DYNAMIC_CODE_NAMES, 'dynamic code'),
-      ...moduleViolations(text, DYNAMIC_CODE_MODULES, 'dynamic code'),
+      ...moduleViolations(specifiers, DYNAMIC_CODE_MODULES, 'dynamic code'),
     ],
   },
 ];
@@ -69,8 +73,9 @@ const GUARDS = [
 export const GUARD_COUNT = GUARDS.length;
 
 export function scanText(text) {
+  const specifiers = specifiersIn(text);
   return GUARDS.flatMap(({ guard, violations }) =>
-    violations(text)
+    violations(text, specifiers)
       .sort((a, b) => a.line - b.line)
       .map((violation) => ({ guard, ...violation })),
   );

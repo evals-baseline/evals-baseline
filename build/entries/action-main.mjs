@@ -1,23 +1,31 @@
-import { randomUUID } from 'node:crypto';
 import { appendFileSync } from 'node:fs';
-import { cli } from '../../src/command.mjs';
-import { actionArgv, annotations, readInputs } from './action-lib.mjs';
+import { check } from '../../src/command.mjs';
+import { actionOutput } from './action-lib.mjs';
 
 {
-  const usageErrorCode = 2;
-  const inputs = readInputs(process.env);
-  const outcome = cli(actionArgv(inputs));
-  if (outcome.stdout.length > 0) {
-    const token = randomUUID();
-    process.stdout.write(`::stop-commands::${token}\n`);
-    for (const line of outcome.stdout) process.stdout.write(`${line}\n`);
-    process.stdout.write(`::${token}::\n`);
+  function actionDecision() {
+    const candidate = process.env.INPUT_CANDIDATE;
+    const treatment = process.env.INPUT_TREATMENT;
+    if (!candidate?.trim() || !treatment?.trim()) return null;
+    const result = check(candidate, treatment);
+    return actionOutput(result, result?.exit);
   }
-  for (const line of outcome.stderr) process.stderr.write(`${line}\n`);
-  const commands = annotations({ findings: outcome.findings, failing: outcome.failing, code: outcome.code });
-  for (const command of commands) process.stdout.write(`${command}\n`);
-  if (process.env.GITHUB_OUTPUT && outcome.code !== usageErrorCode) {
-    appendFileSync(process.env.GITHUB_OUTPUT, `findings=${outcome.findings.length}\n`);
+
+  const decision = actionDecision();
+  if (!decision) {
+    process.stdout.write('::error::Invalid Action input or result.\n');
+    process.exitCode = 2;
+  } else {
+    process.exitCode = decision.exit;
+    if (decision.stdout) process.stdout.write(decision.stdout);
+    const destination = process.env.GITHUB_OUTPUT;
+    if (destination) {
+      try {
+        appendFileSync(destination, decision.output);
+      } catch {
+        process.stderr.write('evals-baseline: cannot write Action outputs\n');
+        process.exitCode = 2;
+      }
+    }
   }
-  process.exitCode = outcome.code;
 }

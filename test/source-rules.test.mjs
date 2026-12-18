@@ -4,7 +4,6 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { CONCATENATED_MODULES, SOURCE_SET } from '../build/lib/layout.mjs';
 import { repositoryRoot } from './support/fixtures.mjs';
-import { findingFields } from './support/model.mjs';
 import { concatenatedModules, importsOf, namesForbiddenInPureModules, readSource, topLevelNames } from './support/source.mjs';
 
 const sources = new Map(concatenatedModules.map((name) => [name, readSource(name)]));
@@ -34,7 +33,29 @@ test('every name imported from a node: module is imported by exactly one module'
   }
   const duplicated = [...owners].filter(([, modules]) => modules.length > 1).map(([binding, modules]) => `${binding}: ${modules.join(', ')}`);
   assert.deepEqual(duplicated, []);
-  assert.deepEqual([...owners.keys()].sort(), ['createHash', 'readFileSync', 'renameSync', 'rmSync', 'writeFileSync']);
+  const allowed = {
+    digest: ['node:crypto', ['createHash']],
+    files: ['node:fs', ['closeSync', 'constants', 'fstatSync', 'linkSync', 'lstatSync', 'mkdtempSync', 'openSync', 'readSync', 'rmSync', 'writeFileSync']],
+    result: ['node:util', ['types']],
+  };
+  for (const [name, source] of sources) {
+    const imports = importsOf(source).filter(({ specifier }) => specifier.startsWith('node:'));
+    const [specifier, bindings] = allowed[name] ?? [];
+    assert.deepEqual(imports.map((entry) => [entry.specifier, entry.bindings.sort()]), specifier ? [[specifier, bindings]] : [], name);
+  }
+});
+
+test('a hidden dependency cannot evade the source import checks by changing the import form', () => {
+  for (const line of [
+    "import fs from 'node:fs';",
+    "import { types as inspect } from 'node:util';",
+    "import './unknown.mjs';",
+    'import { types } from "node:util";',
+    " import { types } from 'node:util';",
+    "import {\n  types\n} from 'node:util';",
+  ]) {
+    assert.throws(() => importsOf(line), /unsupported source import/);
+  }
 });
 
 test('every import specifier is a node: module or a sibling named ./name.mjs that comes earlier in the concatenation order', () => {
@@ -76,10 +97,13 @@ test('no module names a network, dynamic-code or evaluation facility', () => {
   }
 });
 
-test('the modules that compute a result name no clock, no random source, no process and no performance timer', () => {
-  const pure = concatenatedModules.filter((name) => name !== 'command');
-  for (const name of pure) {
-    assert.deepEqual(namesForbiddenInPureModules(sources.get(name)), [], name);
+function forbiddenInSource(name, source) {
+  return namesForbiddenInPureModules(name === 'files' ? source.replace(/\bprocess\.platform\b/g, '') : source);
+}
+
+test('the engine reads no clock, random source, locale or process state except the file system platform', () => {
+  for (const name of concatenatedModules) {
+    assert.deepEqual(forbiddenInSource(name, sources.get(name)), [], name);
   }
 });
 
@@ -90,13 +114,13 @@ test('the source guard for the pure modules reports a clock read, a random read,
   assert.deepEqual(namesForbiddenInPureModules('const a = process.env.HOME;'), ['\\bprocess\\b']);
   assert.deepEqual(namesForbiddenInPureModules('const a = performance.now();'), ['\\bperformance\\b']);
   assert.deepEqual(namesForbiddenInPureModules('const a = Intl.DateTimeFormat();'), ['\\bIntl\\b']);
+  assert.deepEqual(namesForbiddenInPureModules('a.localeCompare(b);'), ['\\blocaleCompare\\b']);
+  assert.deepEqual(namesForbiddenInPureModules('a.toLocaleString();'), ['\\btoLocale\\w+\\b']);
+  assert.deepEqual(namesForbiddenInPureModules('Temporal.Now.instant();'), ['\\bTemporal\\b']);
+  assert.deepEqual(forbiddenInSource('files', 'process.platform; process.env;'), ['\\bprocess\\b']);
+  assert.deepEqual(forbiddenInSource('compare', 'process.platform;'), ['\\bprocess\\b']);
+  assert.deepEqual(forbiddenInSource('files', 'process.platform;'), []);
   assert.deepEqual(namesForbiddenInPureModules('const a = 1;'), []);
-});
-
-test('the command module reads the clock through its io, and its default io is the only place that builds a Date', () => {
-  const lines = sources.get('command').split('\n');
-  const clockLines = lines.filter((line) => /\bDate\b/.test(line));
-  assert.deepEqual(clockLines, ['  now: () => new Date(),']);
 });
 
 test('src/cli.mjs imports the command module and nothing else', () => {
@@ -114,50 +138,27 @@ test('the order of modules this file reads is the order the generator joins them
   assert.deepEqual(concatenatedModules, CONCATENATED_MODULES);
 });
 
-test('the module that decides what a comparison found composes no string and imports nothing that quotes, and the module that words one imports nothing that decides', () => {
-  const specifiersOf = (name) => importsOf(sources.get(name)).map(({ specifier }) => specifier).sort();
-  assert.deepEqual(specifiersOf('compare'), ['./quantise.mjs', './unreadable.mjs']);
-  assert.deepEqual(specifiersOf('describe'), ['./printable.mjs', './quantise.mjs', './unreadable.mjs']);
+test('comparison depends only on matching, numeric operations, controls and results, not on presentation or I/O', () => {
+  const allowed = new Set(['./match.mjs', './decimal.mjs', './controls.mjs', './result.mjs']);
+  const dependencies = importsOf(sources.get('compare')).map(({ specifier }) => specifier);
+  assert.ok(dependencies.includes('./match.mjs'));
+  assert.ok(dependencies.includes('./result.mjs'));
+  assert.deepEqual(dependencies.filter((name) => !allowed.has(name)), []);
   assert.equal(sources.get('compare').includes('`'), false);
 });
 
-const findingIds = [...new Set(Object.keys(findingFields).map((variant) => variant.split('/')[0]))];
-
-const fixedWording = [
-  'and this run has no such metric',
-  'is below the baseline',
-  'more than the tolerance',
-  'and this run holds',
-  'the baseline was recorded from',
-  'this run was written by',
-  'nothing was compared',
-  're-record if the change is intended',
-  'only in this run, not compared',
-  'are never a finding',
-  'cannot be read:',
-  'cannot read ',
-];
-
-test('a finding or a note is worded in describe and nowhere else: no other module names a finding id except as the quoted id, and none repeats a piece of the wording', () => {
-  assert.equal(findingIds.length, 9);
-  for (const wording of fixedWording) {
-    assert.equal(sources.get('describe').includes(wording), true, `describe no longer words ${JSON.stringify(wording)}`);
-  }
-  for (const [name, source] of sources) {
-    if (name === 'describe') {
-      continue;
-    }
-    for (const id of findingIds) {
-      assert.equal(source.replaceAll(`'${id}'`, '').includes(id), false, `${name} names ${id} other than as the quoted id of a record`);
-    }
-    for (const wording of fixedWording) {
-      assert.equal(source.includes(wording), false, `${name} words ${JSON.stringify(wording)}`);
-    }
-  }
+test('presentation does not import a reader, decision, control or file access module', () => {
+  const imports = importsOf(sources.get('render'));
+  assert.deepEqual(imports.filter(({ specifier }) => specifier !== './result.mjs'), []);
 });
 
-test('the guard above tells a legitimate use from a leak: the advisory id is a quoted literal in render, and the record advice in command says cannot be read with a comma', () => {
-  assert.equal(sources.get('render').includes("'cases-changed'"), true);
-  assert.equal(sources.get('command').includes('cannot be read,'), true);
-  assert.equal(fixedWording.includes('cannot be read'), false);
+test('the renderer refuses additional native values in the result or a finding', async () => {
+  const { render } = await import('../src/render.mjs');
+  const privateValue = '::notice::not for publication';
+  const slot = '0123456789abcdef0123456789abcdef';
+  const finding = { side: 'candidate', slot, code: 'hard-breach' };
+  const result = { schema: 'result/2.0', status: 'REGRESSION', exit: 1, findings: [finding], gains: [], outstanding: [] };
+  assert.equal(render(result), `REGRESSION (1)\ncandidate ${slot} hard-breach`);
+  assert.equal(render({ ...result, output: privateValue }), 'INVALID (2)\ncontrol - invalid');
+  assert.equal(render({ ...result, findings: [{ ...finding, message: privateValue }] }), 'INVALID (2)\ncontrol - invalid');
 });

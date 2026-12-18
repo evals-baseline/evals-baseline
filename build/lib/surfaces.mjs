@@ -8,8 +8,11 @@ const SCRIPT_TIMEOUT_MS = 30_000;
 function invocation({ script, args = [], cwd, instant, env = {} }) {
   return {
     command: process.execPath,
-    argv: ['--import', PRELOAD_CLOCK, script, ...args],
-    options: { cwd, env: { TZ: 'UTC', [FROZEN_INSTANT_VARIABLE]: instant, ...env }, timeout: SCRIPT_TIMEOUT_MS },
+    argv: ['--import', PRELOAD_CLOCK, '--', script, ...args],
+    options: {
+      cwd, env: { TZ: 'UTC', ...env, [FROZEN_INSTANT_VARIABLE]: instant },
+      timeout: SCRIPT_TIMEOUT_MS, killSignal: 'SIGKILL',
+    },
   };
 }
 

@@ -2,66 +2,65 @@
 
 ## What is welcome
 
-- A bug report, as an [issue](https://github.com/evals-baseline/evals-baseline/issues). Say what you ran, what it printed and what you expected. `npx evals-baseline --version` prints the package version and the specification version to quote.
-- A conformance vector for a case the existing ones miss. `fixtures/vectors.json` holds them, and `test/vectors.test.mjs` fails when that file differs from what `node fixtures/suites/derive-vectors.mjs` writes.
-- A fix to a reader when a new promptfoo or DeepEval version changes its file. A new output shape is a MINOR version of the specification: older baselines are still read, and nothing already readable changes meaning.
-- A fix to the documentation.
+Small fixes, clearer examples and counterexamples that make a wrong decision reproducible are
+welcome. Start with the [README](README.md) and [examples by situation](docs/situations.md).
+For security problems, use the [private reporting channel](SECURITY.md).
 
-A security flaw does not go to the issue tracker. [SECURITY.md](SECURITY.md) says where it goes. This is a one-person project and nobody is on call for it.
+Include the exact commit, Node version, entry point, expected status, exit code and findings.
+Use a minimal **synthetic** example, never a private run or credentials. Distinguish a native
+export from an intentionally edited example. Say which facts the collector independently observed.
 
 ## What this repository refuses, permanently
 
-A one-person artefact does not die of one big mistake. It dies of reasonable-looking requests, each cheap alone, that turn it into a service the owner is on call for. So the list below is fixed, and an entry leaves the list only by a new major version of the specification, never by a pull request. The [specification 1.0](https://meshin.co/spec/evals-baseline/1.0) holds the list in its table of permanent refusals. One row, the one about Action tags, is a rule of this repository and is not in the specification; it leaves the list in the same way.
+Within 2.x: three entry points, two readers, two verbs and four check statuses. The package and
+single file support `record` and `check`. The GitHub Action only checks. The two profiles are
+`promptfoo@0.125.1` and `deepeval@4.3.3`.
 
-Counts that will not grow within 1.x: three surfaces, two readers, three verbs and one version flag, four rules, one binding check, and nine finding ids.
+The rule is fixed: an entry leaves the list only by a new major version of the specification, never by a pull request.
 
 | Refused | Why |
 | --- | --- |
-| A hosted service, dashboard, account, database, or any network access | A hosted part is how a one-person artefact acquires an operational duty. `check`, `record` and `show` open no connection |
-| A neutral run format, or a third reader | A format that no tool writes has no files to read, and each reader is code tied to another project's file format, which changes on that project's release schedule, not this one's. There are two readers, and a third leaves the list only by a new major version of the specification, like every other entry |
-| A request to read another tool's output (Inspect, Ragas, LangSmith, Braintrust and the rest) | A reader for another tool is code tied to that tool's file format, which changes on that tool's release schedule, not this one's. Each reader added is one more format to keep current |
-| Statistical significance, confidence intervals, retries, flaky-test handling | The baseline keeps no per-case data, and a reviewer can read a number in a diff but not a p-value |
-| Relative, global or auto-adjusting tolerance, or a tolerance given at check time | The tolerance is absolute, per metric, and stored in the baseline file next to the value it relaxes. A relative tolerance of 5% permits a drop from 0.2 to 0.19 and from 0.95 to 0.9025, so one number means different things on different metrics. A tolerance given at check time would sit in a workflow line, where the package, the copied file and the Action could be given different numbers. `check` has no tolerance flag |
-| Updating the baseline automatically, on a pass or on a fail | An automatic update makes the baseline whatever the last run was, and so makes the check meaningless. The baseline changes only when a person runs `record` and commits the result |
-| Calling a model, a judge or any paid API | A judge call needs a key and a network, so the check could fail for reasons that have nothing to do with your evals, and could cost money on every pull request |
-| Telemetry, an update check, any outbound request | A request is a failure that depends on a network and a day, so the check could go red when nothing in your repository changed. Telemetry would also tell a third party that your repository ran the check |
-| Pull-request comments, bots, chat messages, badges, status APIs | Each needs a token and a service. The Action takes no token, and its only writes are one workflow annotation per finding and the `findings` output |
-| Failing on a date, on baseline age, or on expiry | A clock fact is printed as a dated line and never failed on: the build would go red on a day nothing in the repository changed |
-| Lower-is-better metrics, or a per-metric polarity setting, in 1.x | DeepEval metrics are read as higher-is-better only, and a metric whose own verdicts contradict that is refused |
-| A configuration file or environment variables | The baseline is the only configuration, and a second place is a second place for the surfaces to disagree |
-| JSON, SARIF or JUnit output of the report | Each format is another contract to keep. The report is line-oriented so `grep` and the exit code are the interface, and the baseline is JSON for anyone who needs structure |
-| More than one run or suite in a baseline, merging baselines, per-branch baselines | One baseline holds one run of one suite, so each has one `source` and one `cases` digest |
-| Saying which case regressed | It needs per-case data, and the baseline keeps one value and one sample count for each metric, not one result for each case |
-| A second moving alias for the Action beyond `v1`, such as `latest` or a floating minor | The Action is addressed by an immutable commit and by one moving tag, `v1`. A second moving alias would be one more name whose target its author can change |
-| A `--ci`, `--fail`, `--exit-code` or similar flag that makes failure the default | Failure is opt-in. `--strict` is the only flag that makes `check` exit 1 |
+| Hosted services, accounts or network access | The comparison runs locally on saved files. |
+| Models, judges or paid APIs | Evaluation and collection happen upstream. |
+| Telemetry, update checks or status APIs | No report data or usage signals leave the checker. |
+| A third reader or neutral run format | Verify the evidence the two native profiles actually supply. |
+| Statistical tests, retries or best-of selection | Each planned trial must stand on its own. |
+| Global, relative or check-time allowances | Review one explicit absolute allowance per required slot. |
+| Automatic promotion or approval | A new reference or exception needs a human decision. |
+| Candidate-selected controls or proof | An exporter cannot vouch for its own execution. |
+| Aggregate fallback or migration by inference | An average cannot reconstruct individual checks. |
+| Multiple suites or merged references | One comparison has one manifest and one reference. |
+| Time-based verdicts | The same evidence must not age into a different decision. |
+| Advisory mode or failure switches | No flag, environment variable or configuration bypasses a non-pass. |
+| Bots, comments or repository writes | The Action reports through the runner, not pull-request comments. |
+| Additional report formats or a library API | Use the documented text or JSON command output, not another integration surface. |
+| Moving aliases for the breaking change | Pin reviewed immutable bytes instead of silently changing behavior. |
 
-The answer to a request for any of these is one line:
+For requests on this list, the one-line answer is:
 
-This is on the refusal list, which the specification fixes; changing it is a new major version of the specification, not a pull request.
+> This is on the refusal list, which the specification fixes; changing it is a new major version of the specification, not a pull request.
 
 ## Changing the code
 
-`src/` is the one source. `dist/action.mjs` and `dist/evals-baseline.mjs` are generated from it, and `dist/manifest.json` lists the SHA-256 of each of them and of the source set. Do not edit the generated files by hand. Change `src/`, run `npm run build`, and commit `src/` and `dist/` together.
+Use Node.js 22 or later. The comparator uses built-ins. You don't need model credentials,
+Promptfoo or DeepEval to replay the saved corpus.
 
-`npm test` runs every test. It needs Node.js 22 or later and nothing else: the package has no dependencies, so there is nothing to install first.
-
-CI runs on every push and every pull request, needs no secret and no key, and runs in this order:
-
-1. `npm test`
-2. `node build/build.mjs --check` rebuilds into a scratch folder and fails when a generated file or the manifest differs from the committed one by one byte.
-3. `node build/parity.mjs` runs every conformance vector in `fixtures/vectors.json` through real processes: the file that `package.json` names under `bin`, `dist/evals-baseline.mjs` and, for the `check` vectors that the Action's inputs can express, `dist/action.mjs`. Each process runs in a fresh directory with the clock fixed at the instant of the vector, and parity fails unless it prints that vector's stdout and stderr, exits with that vector's code and writes exactly the files that the vector lists. For the Action it also compares the annotations and the `findings` output with the report. Each surface is compared with the vector and never with another surface.
-4. `node build/guards.mjs` fails on an import without the `node:` prefix, a network API name, `eval` or `Function` in a generated file.
-
-Each of the last three is also an npm script: `npm run build -- --check`, `npm run parity` and `npm run guards`.
-
-A change starts with a test that fails. Source and tests carry no comments. A new guard comes with a planted violating specimen and a test that shows the guard going red on it.
+1. Write a failing test that changes an observable decision. Include a nearby case that should still pass. Check the exact status, exit, findings, gains and outstanding IDs, not just whether the process ran.
+2. For a reader change, preserve the original export bytes. Keep edited negatives separate. Isolate the defect under test so an unrelated hash mismatch cannot hide it.
+3. Test the smallest relevant cases first. `node --test test/examples-v2.test.mjs` covers the documented examples. Run `npm test` for the repository tests before proposing the change.
+4. Change source, not generated files. The build uses `src/`, `build/entries/` and `build/lib/layout.mjs`. Run `npm run build` and keep `dist/action.mjs`, `dist/evals-baseline.mjs` and `dist/manifest.json` together.
+5. Run `npm run build -- --check` to compare a fresh build with the checked-in artifacts. Run `npm run parity` to compare applicable package, standalone and local Action results with the saved expectations. Agreement among implementations alone is not enough.
+6. Run `npm run guards` for repository safeguards. Never supply secrets or invoke live evaluators to make a saved-file test pass. Local Action tests do not prove a hosted runner is secure.
 
 ## Changing the documentation
 
-`npm test` also executes the documents. The tests in `test/surfaces/` read `README.md`, `CONTRIBUTING.md`, `SECURITY.md` and every page under `docs/`, and fail on any of these:
+Keep [the README](README.md) short enough to scan. Show a reader what to run, the expected
+result and the next action. Mark intentional nonzero exits before the command. Use public repository
+links from the README so npm readers can open guides that aren't part of the package.
 
-- A transcript that is not what the tool prints. Every command under a `$` prompt that starts with `npx evals-baseline` is run through the real code with a fixed clock, and the document must show exactly the output it printed. The failure message prints the lines the tool printed: put those in the document, never lines from an older draft. A new transcript needs an entry in `test/surfaces/transcript-specimens.mjs`.
-- A link or an `#anchor` that does not resolve, or a page under `docs/` that the README does not link.
-- A command with a verb or a flag the tool does not have, an Action input, default or output that differs from `action.yml`, a finding id that differs from the ones the source prints, a Node.js minimum that differs from `engines.node`, or pins that name more than one commit. `test/surfaces/doc-rules.mjs` holds these rules.
+Use the registered fixture files, exact treatment and working directory. Keep transcript cases,
+link checks, pin templates and finding tables aligned with `test/surfaces/`. Keep count denominators
+explicit. Don't claim a published version, a real collection, hosted execution or measured performance
+on the strength of a local fixture.
 
 When a guard goes red, fix the document. Extend a guard when the documents change shape; do not relax one to get a change through.

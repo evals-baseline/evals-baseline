@@ -1,0 +1,134 @@
+{
+  "schema": "policy/2.0",
+  "manifestSha256": "475c52a44e5d4cf0201bdebcafee870c28d8b93fa4d09e03443d6e0010474f4e",
+  "referenceSha256": "f20553af175033d79b949a119033a42ec8b1203dc09dd69832fd2d6954435ea3",
+  "referenceTreatment": "reference",
+  "rules": [
+    {
+      "id": "00000000000000000000000000000001",
+      "class": "noncritical",
+      "predicate": "boolean",
+      "unit": "bit",
+      "range": [
+        0,
+        1
+      ],
+      "direction": "higher",
+      "bound": {
+        "min": 0
+      },
+      "allowedLoss": 0
+    },
+    {
+      "id": "00000000000000000000000000000002",
+      "class": "hard",
+      "predicate": "boolean",
+      "unit": "bit",
+      "range": [
+        0,
+        1
+      ],
+      "direction": "higher",
+      "bound": {
+        "min": 1
+      },
+      "allowedLoss": 0
+    },
+    {
+      "id": "00000000000000000000000000000003",
+      "class": "hard",
+      "predicate": "boolean",
+      "unit": "bit",
+      "range": [
+        0,
+        1
+      ],
+      "direction": "higher",
+      "bound": {
+        "min": 1
+      },
+      "allowedLoss": 0
+    },
+    {
+      "id": "00000000000000000000000000000004",
+      "class": "hard",
+      "predicate": "boolean",
+      "unit": "bit",
+      "range": [
+        0,
+        1
+      ],
+      "direction": "higher",
+      "bound": {
+        "min": 1
+      },
+      "allowedLoss": 0
+    },
+    {
+      "id": "00000000000000000000000000000005",
+      "class": "hard",
+      "predicate": "boolean",
+      "unit": "bit",
+      "range": [
+        0,
+        1
+      ],
+      "direction": "higher",
+      "bound": {
+        "min": 1
+      },
+      "allowedLoss": 0
+    },
+    {
+      "id": "00000000000000000000000000000006",
+      "class": "hard",
+      "predicate": "boolean",
+      "unit": "bit",
+      "range": [
+        0,
+        1
+      ],
+      "direction": "higher",
+      "bound": {
+        "min": 1
+      },
+      "allowedLoss": 0
+    },
+    {
+      "id": "00000000000000000000000000000007",
+      "class": "hard",
+      "predicate": "boolean",
+      "unit": "bit",
+      "range": [
+        0,
+        1
+      ],
+      "direction": "higher",
+      "bound": {
+        "min": 1
+      },
+      "allowedLoss": 0
+    },
+    {
+      "id": "00000000000000000000000000000008",
+      "class": "hard",
+      "predicate": "boolean",
+      "unit": "bit",
+      "range": [
+        0,
+        1
+      ],
+      "direction": "higher",
+      "bound": {
+        "min": 1
+      },
+      "allowedLoss": 0
+    }
+  ],
+  "exceptions": [
+    {
+      "id": "00000000000000000000000000000001",
+      "reviewId": "deepeval-kenya-review-1"
+    }
+  ]
+}

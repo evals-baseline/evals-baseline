@@ -1,92 +1,38 @@
-import { readFileSync } from 'node:fs';
-import { isDeepStrictEqual } from 'node:util';
+import assert from 'node:assert/strict';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { repositoryRoot } from './fixtures.mjs';
 
-export const checkDay = new Date('2026-11-11T12:00:00.000Z');
-export const checkDayAYearLater = new Date('2027-11-11T12:00:00.000Z');
-
-export function overlayIo(directory, now = checkDay) {
-  const overlay = new Map();
-  const writes = [];
-  return {
-    writes,
-    readFile(path) {
-      return overlay.has(path) ? overlay.get(path) : readFileSync(join(repositoryRoot, directory, path), 'utf8');
-    },
-    writeFile(path, text) {
-      overlay.set(path, text);
-      writes.push([path, text]);
-    },
-    now: () => now,
-  };
-}
-
-const regressionIds = new Set(['missing-metric', 'below-baseline', 'sample-count']);
-
-const idOf = (findingLine) => findingLine.split(/[ :]/)[0];
-
-export const strictCodeOf = (failing) => {
-  if (failing.some((line) => regressionIds.has(idOf(line)))) {
-    return 1;
-  }
-  return failing.length > 0 ? 3 : 0;
-};
-
-const summaryFor = (findingCount, failing, strict) => {
-  if (findingCount === 0) {
-    return 'evals-baseline: no findings';
-  }
-  const counted = `evals-baseline: ${findingCount} ${findingCount === 1 ? 'finding' : 'findings'}`;
-  if (failing.length === 0) {
-    return `${counted}; warning only, exit 0 (cases-changed never fails --strict)`;
-  }
-  const code = strictCodeOf(failing);
-  return strict ? `${counted}; exit ${code} (--strict)` : `${counted}; warning only, exit 0 (pass --strict to exit ${code})`;
-};
-
-export function expectedFor(specimen, strict) {
-  if (specimen.kind === 'command') {
-    return { stdout: specimen.stdout, stderr: specimen.stderr ?? [], code: specimen.code, findings: [], failing: [], writes: specimen.writes };
-  }
-  const { head, findings, notes, failing } = specimen;
-  return {
-    stdout: [...head, ...findings, ...notes, summaryFor(findings.length, failing, strict)],
-    stderr: [],
-    code: strict ? strictCodeOf(failing) : 0,
-    findings,
-    failing,
-    writes: [],
-  };
-}
-
-export function rowsOf(specimen) {
-  if (specimen.kind === 'command') {
-    return [{ id: specimen.id, dir: specimen.dir, argv: specimen.argv }];
-  }
-  return [
-    { id: specimen.id, dir: specimen.dir, argv: specimen.argv },
-    { id: `${specimen.id}-strict`, dir: specimen.dir, argv: [...specimen.argv, '--strict'] },
-  ];
-}
-
-export function runRow(cli, row, now = checkDay) {
-  const io = overlayIo(row.dir, now);
-  const { stdout, stderr, code, findings, failing } = cli(row.argv, io);
-  return { stdout, stderr, code, findings, failing, writes: io.writes };
-}
-
-export const givesExpected = (actual, expected) => isDeepStrictEqual(actual, expected);
-
-export function specimenGivesExpected(cli, specimen) {
-  return rowsOf(specimen).every((row, index) => {
-    const strict = index === 1;
-    try {
-      return givesExpected(runRow(cli, row), expectedFor(specimen, strict));
-    } catch {
-      return false;
+export function inWorkspace(files, exercise, writes) {
+  const previous = process.cwd();
+  const directory = mkdtempSync(join(tmpdir(), 'evals-specimen-'));
+  try {
+    process.chdir(directory);
+    for (const [path, bytes] of Object.entries(files)) writeFileSync(path, bytes);
+    exercise();
+    const final = writes ? { ...files, ...writes } : files;
+    assert.deepEqual(readdirSync(directory).sort(), Object.keys(final).sort());
+    for (const [path, bytes] of Object.entries(final)) {
+      assert.deepEqual(readFileSync(path), Buffer.isBuffer(bytes) ? bytes : Buffer.from(bytes), path);
     }
-  });
+  } finally {
+    process.chdir(previous);
+    rmSync(directory, { recursive: true, force: true });
+  }
 }
 
-export const specimenIndexText = (specimens) => `[\n${specimens.flatMap(rowsOf).map((row) => `  ${JSON.stringify(row)}`).join(',\n')}\n]\n`;
+export function expectCheck(command, argv, expected) {
+  const { status, exit, findings, gains, outstanding } = expected;
+  const lines = [
+    `${status} (${exit})`,
+    ...findings.map(({ side, slot, code }) => `${side} ${slot ?? '-'} ${code}`),
+    ...gains.map(id => `gain ${id}`),
+    ...outstanding.map(id => `outstanding ${id}`),
+  ];
+  assert.deepEqual(command(argv), { stdout: `${lines.join('\n')}\n`, stderr: '', exit });
+  assert.deepEqual(command([...argv, '--json']), { stdout: `${JSON.stringify(expected)}\n`, stderr: '', exit });
+}
+
+export function specimenIndexText(rows) {
+  return `[\n${rows.map(row => `  ${JSON.stringify(row)}`).join(',\n')}\n]\n`;
+}

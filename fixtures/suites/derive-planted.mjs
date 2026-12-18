@@ -1,10 +1,9 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { dirname } from 'node:path';
-import { fixturePath, readFixtureText } from '../../test/support/fixtures.mjs';
-import { planted } from '../../test/support/planted.mjs';
+import { fixturePath } from '../../test/support/fixtures.mjs';
+import { plantedIndexText } from '../../test/support/planted.mjs';
 
-for (const { tool, file, source, derive } of planted) {
-  const target = fixturePath(tool, 'planted', file);
-  mkdirSync(dirname(target), { recursive: true });
-  writeFileSync(target, derive(source === null ? '' : readFixtureText(tool, source)), 'utf8');
+for (const reader of ['promptfoo', 'deepeval']) {
+  const text = plantedIndexText(reader);
+  mkdirSync(fixturePath(reader, 'planted'), { recursive: true });
+  writeFileSync(fixturePath(reader, 'planted', 'manifest.json'), text);
 }

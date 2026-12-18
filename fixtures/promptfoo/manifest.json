@@ -1,0 +1,217 @@
+{
+  "schema": "manifest/2.0",
+  "suite": "capitals",
+  "revision": "1",
+  "profile": "promptfoo@0.125.1",
+  "required": [
+    {
+      "id": "00000000000000000000000000000001",
+      "caseId": "KE",
+      "caseRevision": "1",
+      "subject": "agent",
+      "metric": "accuracy",
+      "assertionId": "cap",
+      "predicateSha256": "dbea24e56c44ca49aa8d6fe2bf5cc77640e3152872ff11d04d7df3d65ae9ccc6",
+      "trial": "t1",
+      "scorer": "capital",
+      "version": "1",
+      "selector": {
+        "provider": {
+          "id": "file://agent.mjs",
+          "label": "agent"
+        },
+        "vars": {
+          "country": "Kenya"
+        },
+        "assertion": {
+          "type": "contains",
+          "value": "Nairobi",
+          "metric": "accuracy"
+        }
+      }
+    },
+    {
+      "id": "00000000000000000000000000000002",
+      "caseId": "KE",
+      "caseRevision": "1",
+      "subject": "agent",
+      "metric": "format",
+      "assertionId": "fmt",
+      "predicateSha256": "143219e994dcb001eff23b29be17373d49bf0345a8ca1364ad6629a91b7bda8f",
+      "trial": "t1",
+      "scorer": "format",
+      "version": "1",
+      "selector": {
+        "provider": {
+          "id": "file://agent.mjs",
+          "label": "agent"
+        },
+        "vars": {
+          "country": "Kenya"
+        },
+        "assertion": {
+          "type": "regex",
+          "value": "^[A-Z][a-z]+$",
+          "metric": "format"
+        }
+      }
+    },
+    {
+      "id": "00000000000000000000000000000003",
+      "caseId": "FR",
+      "caseRevision": "1",
+      "subject": "agent",
+      "metric": "accuracy",
+      "assertionId": "cap",
+      "predicateSha256": "64303956478aef51c5a5492a5ed1ef92c7851ae5134738f1069ef61251398662",
+      "trial": "t1",
+      "scorer": "capital",
+      "version": "1",
+      "selector": {
+        "provider": {
+          "id": "file://agent.mjs",
+          "label": "agent"
+        },
+        "vars": {
+          "country": "France"
+        },
+        "assertion": {
+          "type": "contains",
+          "value": "Paris",
+          "metric": "accuracy"
+        }
+      }
+    },
+    {
+      "id": "00000000000000000000000000000004",
+      "caseId": "FR",
+      "caseRevision": "1",
+      "subject": "agent",
+      "metric": "format",
+      "assertionId": "fmt",
+      "predicateSha256": "143219e994dcb001eff23b29be17373d49bf0345a8ca1364ad6629a91b7bda8f",
+      "trial": "t1",
+      "scorer": "format",
+      "version": "1",
+      "selector": {
+        "provider": {
+          "id": "file://agent.mjs",
+          "label": "agent"
+        },
+        "vars": {
+          "country": "France"
+        },
+        "assertion": {
+          "type": "regex",
+          "value": "^[A-Z][a-z]+$",
+          "metric": "format"
+        }
+      }
+    },
+    {
+      "id": "00000000000000000000000000000005",
+      "caseId": "JP",
+      "caseRevision": "1",
+      "subject": "agent",
+      "metric": "accuracy",
+      "assertionId": "cap",
+      "predicateSha256": "46e06382a62dfa72336a14c73d96a8ebb2d980544e5a9da1fda062ea2cc1cb56",
+      "trial": "t1",
+      "scorer": "capital",
+      "version": "1",
+      "selector": {
+        "provider": {
+          "id": "file://agent.mjs",
+          "label": "agent"
+        },
+        "vars": {
+          "country": "Japan"
+        },
+        "assertion": {
+          "type": "contains",
+          "value": "Tokyo",
+          "metric": "accuracy"
+        }
+      }
+    },
+    {
+      "id": "00000000000000000000000000000006",
+      "caseId": "JP",
+      "caseRevision": "1",
+      "subject": "agent",
+      "metric": "format",
+      "assertionId": "fmt",
+      "predicateSha256": "143219e994dcb001eff23b29be17373d49bf0345a8ca1364ad6629a91b7bda8f",
+      "trial": "t1",
+      "scorer": "format",
+      "version": "1",
+      "selector": {
+        "provider": {
+          "id": "file://agent.mjs",
+          "label": "agent"
+        },
+        "vars": {
+          "country": "Japan"
+        },
+        "assertion": {
+          "type": "regex",
+          "value": "^[A-Z][a-z]+$",
+          "metric": "format"
+        }
+      }
+    },
+    {
+      "id": "00000000000000000000000000000007",
+      "caseId": "PE",
+      "caseRevision": "1",
+      "subject": "agent",
+      "metric": "accuracy",
+      "assertionId": "cap",
+      "predicateSha256": "e5d126e5fee0c8279c4ec225547c9b9d62d00f08dc41d59b96723186b0292166",
+      "trial": "t1",
+      "scorer": "capital",
+      "version": "1",
+      "selector": {
+        "provider": {
+          "id": "file://agent.mjs",
+          "label": "agent"
+        },
+        "vars": {
+          "country": "Peru"
+        },
+        "assertion": {
+          "type": "contains",
+          "value": "Lima",
+          "metric": "accuracy"
+        }
+      }
+    },
+    {
+      "id": "00000000000000000000000000000008",
+      "caseId": "PE",
+      "caseRevision": "1",
+      "subject": "agent",
+      "metric": "format",
+      "assertionId": "fmt",
+      "predicateSha256": "143219e994dcb001eff23b29be17373d49bf0345a8ca1364ad6629a91b7bda8f",
+      "trial": "t1",
+      "scorer": "format",
+      "version": "1",
+      "selector": {
+        "provider": {
+          "id": "file://agent.mjs",
+          "label": "agent"
+        },
+        "vars": {
+          "country": "Peru"
+        },
+        "assertion": {
+          "type": "regex",
+          "value": "^[A-Z][a-z]+$",
+          "metric": "format"
+        }
+      }
+    }
+  ],
+  "diagnostic": []
+}

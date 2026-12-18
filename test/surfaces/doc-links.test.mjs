@@ -1,26 +1,29 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { anchorsOf, linkProblems, orphanProblems, slugOf } from './doc-links.mjs';
+import { anchorsOf, linkProblems, orphanProblems, publicReadmeProblems, slugOf } from './doc-links.mjs';
 import { real } from './doc-fixtures.mjs';
 
 const ROOT_URL = 'https://github.com/evals-baseline/evals-baseline/blob/HEAD';
 const missingOnDisk = () => false;
 const onDisk = (...paths) => (path) => paths.includes(path);
 
-const NOTES = ['# Notes', '', '## Setting up', '', '## What `--strict` changes', '', '## Example', '', '## Example', ''].join('\n');
+const NOTES = ['# Notes', '', '## Setting up', '', '## What `--json` changes', '', '## Example', '', '## Example', ''].join('\n');
 const documents = (readme, others = {}) => ({ 'README.md': readme, 'docs/notes.md': NOTES, ...others });
 const problemsIn = (readme, others, exists = missingOnDisk) => linkProblems(documents(readme, others), exists);
 
 test('finds no problem in the links of the documents of this repository, and finds links to check', () => {
   assert.deepEqual(linkProblems(real.documents), []);
   assert.deepEqual(orphanProblems(real.documents), []);
-  const checked = Object.values(real.documents).join('\n').match(/\]\(|\]\[|^\[[^\]]+\]: /gm).length;
-  assert.ok(checked > 30, `only ${checked} links were found, and a check on so few proves nothing`);
+  assert.deepEqual(publicReadmeProblems(real.documents), []);
+  for (const name of ['docs/baseline.md', 'docs/github-action.md', 'docs/situations.md', 'docs/exit-codes.md',
+    'docs/reading-a-report.md', 'docs/why-a-baseline.md', 'SECURITY.md', 'CONTRIBUTING.md']) {
+    assert.ok(Object.hasOwn(real.documents, name), name);
+  }
 });
 
 test('makes the anchor the way GitHub does: lower case, punctuation dropped, hyphens kept, one hyphen per space', () => {
-  assert.equal(slugOf('Choosing a tolerance from your own noise'), 'choosing-a-tolerance-from-your-own-noise');
-  assert.equal(slugOf('What `--strict` changes'), 'what---strict-changes');
+  assert.equal(slugOf('Same average, different failure'), 'same-average-different-failure');
+  assert.equal(slugOf('What `--json` changes'), 'what---json-changes');
   assert.equal(slugOf('A record: would it change? (no)'), 'a-record-would-it-change-no');
   assert.equal(slugOf('See [the page](x.md) now'), 'see-the-page-now');
 });
@@ -76,7 +79,7 @@ test('reads a link whose text runs over two lines', () => {
 for (const [name, link] of [
   ['a relative link to a page', '[x](docs/notes.md)'],
   ['an anchor of a page', '[x](docs/notes.md#setting-up)'],
-  ['an anchor made from a heading with code in it', '[x](docs/notes.md#what---strict-changes)'],
+  ['an anchor made from a heading with code in it', '[x](docs/notes.md#what---json-changes)'],
   ['the numbered anchor of a repeated heading', '[x](docs/notes.md#example-1)'],
   ['an absolute link to a page and an anchor', `[x](${ROOT_URL}/docs/notes.md#setting-up)`],
   ['an anchor of the same page', '# Top\n\n[x](#top)'],
@@ -111,3 +114,25 @@ test('does not count a link from another page, because a stranger starts at the 
 test('counts an absolute link to the page, which is how the README reaches it on npm', () => {
   assert.deepEqual(orphanProblems(documents(`[x](${ROOT_URL}/docs/notes.md)`)), []);
 });
+
+test('a relative guide link breaks on npm even beside a second correct link to the same page', () => {
+  const links = documents(`[x](${ROOT_URL}/docs/notes.md)\n[x][guide]\n\n[guide]: docs/notes.md#setting-up`);
+  assert.deepEqual(publicReadmeProblems(links), ['README.md needs a public repository link for docs/notes.md#setting-up']);
+});
+
+test('a code sample or text resembling an address cannot replace a public link', () => {
+  const links = documents(`\`[x](${ROOT_URL}/docs/notes.md)\` ${ROOT_URL}/docs/notes.md`);
+  assert.deepEqual(orphanProblems(links), ['docs/notes.md is not linked from README.md']);
+});
+
+test('a missing security or contributing link leaves the corresponding policy unreachable on npm', () => {
+  const links = documents(`[x](${ROOT_URL}/docs/notes.md)`, { 'SECURITY.md': 's', 'CONTRIBUTING.md': 'c' });
+  assert.deepEqual(orphanProblems(links), ['SECURITY.md is not linked from README.md', 'CONTRIBUTING.md is not linked from README.md']);
+});
+
+for (const path of ['HANDOFF.md', 'docs/assertion-level-comparison.md', '.agents/openspec/specs/reporting/spec.md']) {
+  test(`a local ${path} does not make a new public dependency on it valid`, () => {
+    assert.deepEqual(problemsIn(`[x](${ROOT_URL}/${path})`, {}, onDisk(path)),
+      [`README.md links to ${ROOT_URL}/${path}, and ${path} is not a public file`]);
+  });
+}

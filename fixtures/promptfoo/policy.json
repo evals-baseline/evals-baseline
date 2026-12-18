@@ -1,0 +1,129 @@
+{
+  "schema": "policy/2.0",
+  "manifestSha256": "5fd902761d06fc4ce3f95c592b84fd2b157b355958cfc5828b91af2b90773523",
+  "referenceSha256": "24e82ad295d5ca7c8190c66c0b24cc69cb45f1b85e9c04d14536153c5934608d",
+  "referenceTreatment": "good",
+  "rules": [
+    {
+      "id": "00000000000000000000000000000001",
+      "class": "hard",
+      "predicate": "boolean",
+      "unit": "bit",
+      "range": [
+        0,
+        1
+      ],
+      "direction": "higher",
+      "bound": {
+        "min": 1
+      },
+      "allowedLoss": 0
+    },
+    {
+      "id": "00000000000000000000000000000002",
+      "class": "hard",
+      "predicate": "boolean",
+      "unit": "bit",
+      "range": [
+        0,
+        1
+      ],
+      "direction": "higher",
+      "bound": {
+        "min": 1
+      },
+      "allowedLoss": 0
+    },
+    {
+      "id": "00000000000000000000000000000003",
+      "class": "hard",
+      "predicate": "boolean",
+      "unit": "bit",
+      "range": [
+        0,
+        1
+      ],
+      "direction": "higher",
+      "bound": {
+        "min": 1
+      },
+      "allowedLoss": 0
+    },
+    {
+      "id": "00000000000000000000000000000004",
+      "class": "hard",
+      "predicate": "boolean",
+      "unit": "bit",
+      "range": [
+        0,
+        1
+      ],
+      "direction": "higher",
+      "bound": {
+        "min": 1
+      },
+      "allowedLoss": 0
+    },
+    {
+      "id": "00000000000000000000000000000005",
+      "class": "hard",
+      "predicate": "boolean",
+      "unit": "bit",
+      "range": [
+        0,
+        1
+      ],
+      "direction": "higher",
+      "bound": {
+        "min": 1
+      },
+      "allowedLoss": 0
+    },
+    {
+      "id": "00000000000000000000000000000006",
+      "class": "hard",
+      "predicate": "boolean",
+      "unit": "bit",
+      "range": [
+        0,
+        1
+      ],
+      "direction": "higher",
+      "bound": {
+        "min": 1
+      },
+      "allowedLoss": 0
+    },
+    {
+      "id": "00000000000000000000000000000007",
+      "class": "hard",
+      "predicate": "boolean",
+      "unit": "bit",
+      "range": [
+        0,
+        1
+      ],
+      "direction": "higher",
+      "bound": {
+        "min": 1
+      },
+      "allowedLoss": 0
+    },
+    {
+      "id": "00000000000000000000000000000008",
+      "class": "hard",
+      "predicate": "boolean",
+      "unit": "bit",
+      "range": [
+        0,
+        1
+      ],
+      "direction": "higher",
+      "bound": {
+        "min": 1
+      },
+      "allowedLoss": 0
+    }
+  ],
+  "exceptions": []
+}

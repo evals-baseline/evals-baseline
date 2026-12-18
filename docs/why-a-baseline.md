@@ -2,47 +2,78 @@
 
 Part of the [evals-baseline documentation](../README.md#documentation).
 
-promptfoo can already fail a run below a pass rate. Its command-line page describes
-`PROMPTFOO_PASS_RATE_THRESHOLD` as "Set a minimum pass rate threshold (as a percentage). If not
-set, defaults to 100% (no failures allowed)" ([promptfoo command
-line](https://www.promptfoo.dev/docs/usage/command-line/), read 2026-11-12).
+**Keep the threshold.** It answers “Is this good enough?” A baseline also asks “What got worse?”
+The two questions disagree even when the evaluator and its arithmetic are correct.
 
-A threshold and a baseline differ in three ways. A threshold is one percentage for the whole run,
-where a baseline holds a value and a tolerance per metric. A threshold lives in a workflow line, so
-the repository records nothing about when it was last true, where a baseline is a committed file
-whose recording date is printed on every check. And a bar of 80 lets a metric fall from 0.98 to
-0.81 and still pass.
+## One fix hides a different failure
 
-That third point is measured, not argued. promptfoo 0.125.1 ran 100 synthetic cases with one
-metric, `accuracy`, against a local provider that answers wrong for a fixed number of cases. The
-baseline was recorded from a run scoring 0.98.
+Two saved references each cover France, Japan, Kenya and Peru. The controlled candidates
+change two answers. They fix Kenya and break Peru. The other two capitals still pass.
 
-| Cases failing | `PROMPTFOO_PASS_RATE_THRESHOLD` | promptfoo exits | `check --strict` on the same run |
-| --- | --- | --- | --- |
-| 2 of 100 | not set | 100 | no findings, exit 0 |
-| 2 of 100 | 80 | 0 | no findings, exit 0 |
-| 19 of 100 | not set | 100 | exit 1: 0.81 over 100 samples is below the baseline 0.98 by 0.17 |
-| 19 of 100 | 80 | 0 | exit 1: 0.81 over 100 samples is below the baseline 0.98 by 0.17 |
-| 21 of 100 | 80 | 100 | exit 1: 0.79 over 100 samples is below the baseline 0.98 by 0.19 |
+| Question | Reference | Candidate |
+| --- | --- | --- |
+| Kenya: does the answer match Nairobi? | No · approved exception | Yes |
+| Peru: does the answer match Lima? | Yes | No · new failure |
+| Is the accuracy average at least 75%? | Yes | Yes |
+| Did every passing capital still pass? | Yes, against itself | **No** |
 
-With the default of 100, promptfoo exits non-zero on any failing case, including the 2 in the first
-row — so an evaluation with a handful of permanently failing cases needs a lower bar. The lower bar is
-exactly what hides the drop: in row four, promptfoo printed `✗ 19 failed (19.00%)` and exited 0.
+**Promptfoo 0.125.1:** the [native reference](../fixtures/promptfoo/exchange/reference.json)
+and [edited candidate](../fixtures/promptfoo/exchange/candidate.json) each have **12 checks**.
+Four capital assertions have weight 1. Four initial-letter assertions have weight 3 and share
+the `accuracy` name. All four initials pass, so each run earns `3 + 4 × 3 = 15` out of
+`4 + 4 × 3 = 16`. That's **93.75%** on both sides. The denominator is weight, not the eight
+accuracy assertions. Four separate format assertions do not enter this calculation.
 
-## A file, not a service
+**DeepEval 4.3.3:** the [native reference](../fixtures/deepeval/exchange/reference.json)
+and [edited candidate](../fixtures/deepeval/exchange/candidate.json) each have **8 checks**.
+Three `Accuracy` scores are 1 and one is 0. The mean is **3/4 = 75%** in each run. The four
+`Format` scores are separate. These profiles test different things; don't rank the tools by these numbers.
 
-The baseline lives in your repository. There is no account to create, no quota to exceed, and
-nothing to lose when a vendor changes plans. Three hosted evaluation products published the
-following on their own pages, read on 2026-11-12:
+The checker reconciles the summaries, then compares slots. In both examples, Peru triggers
+`new-failure`, `hard-breach` and `excess-loss`. Kenya appears once as a gain.
+[Run the exchange](situations.md#same-average-different-failure) and look up the IDs in each manifest.
 
-- OpenAI: "Evals will become read-only for existing users on October 31, 2026, and the platform is
-  scheduled to shut down on November 30, 2026." ([Working with
-  evals](https://developers.openai.com/api/docs/guides/evals))
-- Braintrust: the Starter plan, "$0 / month", lists "14-day retention."
-  ([pricing](https://www.braintrust.dev/pricing))
-- Confident AI: the Free plan lists "5 test runs per week."
-  ([pricing](https://www.confident-ai.com/pricing))
+## A passing score can still fall too far
 
-This tool has no retention period and no run limit, because it reads two files and prints. A
-baseline of two metrics is 439 bytes. Reading a 100-case run file of 289 kB took at most 0.19 s over
-five runs on Node 26, Apple silicon.
+Suppose higher is better, the pass mark is `0.80`, the absolute minimum is `0.60` and the
+permitted loss is `0.02`. The rule is noncritical. Change only this slot:
+
+| Reference → candidate | Check | Why |
+| --- | --- | --- |
+| 0.90 → 0.88 | PASS | The loss equals the allowance. |
+| 0.90 → 0.879999 | REGRESSION | Both pass, but the loss is 20,001 millionths, not 20,000. |
+| 0.80 → 0.79 | REGRESSION | The loss fits, but a pass became a failure. |
+| 0.80 → 0.7999996 | REGRESSION | The trend rounds to zero loss. The raw value still fails. |
+
+[Write a rule](baseline.md#write-the-rules) for each trial. A better second trial cannot erase
+a worse first trial. This is a policy decision, not a statistical significance test.
+
+## Replay four decisions
+
+From this 2.0.0 checkout, `node build/parity.mjs` runs the saved [case corpus](../fixtures/vectors.json).
+The local replay matched all 59 vectors across 159 executions: 59 package, 59 standalone and 41 Action.
+These vectors cover 23 distinct reader cases: 11 Promptfoo and 12 DeepEval. Multiple formats and
+entry points exercise the same cases. An Action run here means the local adapter, not a hosted job.
+
+For the [README comparison](../README.md#reproduce-the-comparison), use these four distinct
+cases for **each** profile above. Expected results come from the cases, not a vote among implementations.
+
+| Case | Expected result | Expected candidate findings |
+| --- | --- | --- |
+| `good` | PASS (0) | None |
+| `worse` | REGRESSION (1) | Kenya capital: `excess-loss`, `hard-breach`, `new-failure` |
+| `absent` | INCOMPLETE (3) | No slot: `missing` |
+| `extra` | INVALID (2) | No slot: `unexpected` |
+
+The vector names join the reader, case and format, for example `promptfoo-worse-json` and
+`deepeval-worse-human`. Kenya's full slot ID is `00000000000000000000000000000001`.
+All four cases expect empty gains and outstanding lists. These are **not** the exchange examples.
+
+Both readers matched **4/4 statuses and 4/4 exact results** on that subset. Count one status
+match when the decision and exit agree. Count one exact match only if all applicable local programs
+and formats also report the specified findings and lists, with no extras. A missing or skipped
+observation doesn't count as a match. The denominator stays four per reader.
+
+Replay checks saved examples and local Action wiring. It cannot show how often real agents regress,
+how a hosted runner is secured or whether a collector told the truth. Protect those inputs
+[before treating an exit code as a release decision](github-action.md#running-it-in-a-workflow).

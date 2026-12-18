@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { SPECIFICATION_ADDRESS } from './doc-constants.mjs';
 import { docProblems } from './doc-rules.mjs';
 import { appended, real } from './doc-fixtures.mjs';
 
@@ -16,16 +15,15 @@ for (const page of pages) {
     assert.deepEqual(docProblems(appended(page, 'Left over: TODO')), [`${page} holds a leftover marker: TODO`]);
   });
 
-  test(`goes red on an address of meshin.co in ${page} that is not the specification's, and accepts the specification's`, () => {
-    assert.deepEqual(docProblems(appended(page, `See ${STRAY_ADDRESS}.`)), [`${page} holds an address on meshin.co that is not the specification's: ${STRAY_ADDRESS}`]);
-    assert.deepEqual(docProblems(appended(page, `See ${SPECIFICATION_ADDRESS}.`)), []);
+  test(`goes red on an invented specification address in ${page}`, () => {
+    assert.deepEqual(docProblems(appended(page, `See ${STRAY_ADDRESS}.`)), [`${page} holds an unsupported address: ${STRAY_ADDRESS}`]);
   });
 
   test(`goes red on a command in ${page} that is not run through npx, and on one with a flag its verb does not take`, () => {
-    const bare = docProblems(appended(page, '```text\nevals-baseline show x.json\n```'));
-    assert.deepEqual(bare, [`${page} shows evals-baseline without npx, which is not on the PATH after npm install --save-dev: evals-baseline show x.json`]);
-    const flagged = docProblems(appended(page, '`npx evals-baseline show x.json --strict`'));
-    assert.deepEqual(flagged, [`${page} shows a command with a flag its verb does not take: npx evals-baseline show x.json --strict`]);
+    const bare = 'evals-baseline check x.json --treatment good';
+    assert.deepEqual(docProblems(appended(page, `\`\`\`text\n${bare}\n\`\`\``)), [`${page} shows a local package command without a launcher: ${bare}`]);
+    const flagged = 'npx evals-baseline record x.json --treatment good --json';
+    assert.deepEqual(docProblems(appended(page, `\`${flagged}\``)), [`${page} shows an unsupported invocation: ${flagged}`]);
   });
 
   test(`goes red on an npm script in ${page} that does not exist`, () => {

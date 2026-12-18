@@ -2,142 +2,155 @@
 
 Part of the [evals-baseline documentation](../README.md#documentation).
 
+**Start with the checks you expect, not the rows that happened to run.** Otherwise a missing
+check on both sides looks like success. Use one reviewed suite, one native profile and one reference.
+
+[Choose an export](#producing-a-run-file) · [Write rules](#write-the-rules) · [Record](#propose-a-reference) · [Approve](#review-and-promote) · [Replace](#recording-again)
+
+## Who supplies what
+
+A **slot** is one planned assertion for one case, subject and trial. A **receipt** ties an exact
+export to the execution a trusted collector observed. The **treatment** names which variant ran.
+It can change between runs. It does not change which slots must match.
+
+| Owner | File | Purpose |
+| --- | --- | --- |
+| Suite owner | [manifest.json](../fixtures/promptfoo/manifest.json) | List the slots before collection. |
+| Reviewer | [rules.json](../fixtures/promptfoo/rules.json) | Decide what each required slot must satisfy. Only `record` reads this file. |
+| Collector | [run-good.json](../fixtures/promptfoo/run-good.json) | Preserve the exact native reference, including its final newline if any. |
+| Reviewer | [policy.json](../fixtures/promptfoo/policy.json) | Bind that manifest and reference to the reviewed rules and exceptions. |
+| Trusted launcher | [evals-trust.json](../fixtures/promptfoo/evals-trust.json) | Assemble protected file hashes, receipts and independent approvals. |
+| Launcher | [run-good-again.json](../fixtures/promptfoo/run-good-again.json) | Stage candidate bytes at a path it controls. |
+
+These links show a complete **local example**. Its reusable receipts are for replay, not evidence
+about your runs. The tool does not run evaluations, verify a signer's identity or provision a collector.
+If you cannot observe and protect collection independently, don't use the result as a release gate.
+
+## Plan the slots
+
+Use the [Promptfoo manifest](../fixtures/promptfoo/manifest.json) or the
+[DeepEval manifest](../fixtures/deepeval/manifest.json) as the shape, not a source of trusted IDs.
+The root keys are `schema` (`manifest/2.0`), `suite`, `revision`, `profile`, `required` and `diagnostic`.
+
+- Give each slot an opaque, unique `id` of 32 lowercase hexadecimal characters. The tool prints it, so keep the mapping private.
+- Identify the work with `caseId`, `caseRevision`, `subject`, `metric`, `assertionId`, `predicateSha256`, `trial`, `scorer` and `version`. Keep the subject stable across treatments. The predicate digest identifies the exact reviewed scoring definition, including settings that change its meaning.
+- Add a native `selector` as described below. The identity tuple, selector and ID must each be unique. Match by meaning, never by position, generated run ID or output text.
+- Plan at least one required slot. Each must appear once on each side. A diagnostic slot can appear once or not at all. It has no rule but still participates in native consistency checks. No undeclared slots.
+
+Control objects accept only their defined keys. Use nonblank strings and 64 lowercase hexadecimal
+characters for SHA-256 values. In selectors, object key order and equivalent decimal spellings don't
+matter. Array order and the exact strings do. **File hashes are different:** they cover the original
+bytes, so even reformatting an export breaks its receipt.
+
 ## Producing a run file
 
-**promptfoo.** `promptfoo eval --output results.json` writes a results file whose format follows
-the extension; give the tool the JSON. Only assertions carrying `metric: <name>` produce a named
-score, so only those can be guarded. An evaluation with none has nothing to guard: `record` refuses it, and `show`
-says what to add.
+Use the same reader profile on both sides. These are upstream commands for a trusted evaluation
+environment, **not** offline checker commands. Audit the evaluator, configuration, providers,
+credentials, caching and upload settings separately. Preserve the original JSON securely.
 
-**DeepEval.** DeepEval writes the rolling file `.latest_run_full.json` inside `.deepeval`. When
-`DEEPEVAL_RESULTS_FOLDER` names a folder, it also writes `test_run_<YYYYMMDD_HHMMSS>.json` there
-with the same content. Either file works. The other rolling file, `.latest_test_run.json`, wraps
-its run in a `testRunData` key and is refused — the message names the file to use instead. DeepEval
-stores runs as JSON by default; under `DEEPEVAL_LOCAL_STORE=sqlite` the file is not JSON and is
-refused.
+### Promptfoo
 
-A DeepEval project is a Python project, and this tool runs on Node.js, which a Python-only
-environment may lack. On GitHub Actions, add this before the step that runs the package or the
-copied file. The Action itself runs on the runner's `node24` runtime and needs no such step.
+For `promptfoo@0.125.1`, run `promptfoo eval --output results.json` in a configured project.
+Choose [full JSON output](https://www.promptfoo.dev/docs/configuration/outputs/#json-output),
+not a table or summary. Expect `metadata.promptfooVersion`, `results.version` 3 and rows under
+`results.results`. See a [native report](../fixtures/promptfoo/run-good.json).
 
-```yaml
-- uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-  with:
-    node-version: 22
-```
+- Use `selector: {provider, vars, assertion}`. The provider contains `id` and `label` (null if absent). Include the complete `testCase.vars`, including a distinct `trial` for repeated trials. Don't reuse a provider identity across indistinguishable prompts.
+- Include the exact assertion object, including `type`, named `metric` and any weight. Each `gradingResult.componentResults` entry supplies its own `assertion`, `score` and `pass`. Match the declared assertions with their multiplicities, not by array index.
+- Use positive weights (default 1). Keep the component results, case grades, prompt totals and run counts intact. Don't use nested assertions or [case score overrides](https://www.promptfoo.dev/docs/configuration/expected-outputs/#setting-a-score-requirement) to substitute a different pass rule.
 
-## Recording again
+### DeepEval
 
-`record` writes the baseline and nothing else. Nothing updates it automatically, not a pass and not
-a failure. It changes when a person runs `record` and commits, which is the point: the baseline is
-a deliberate statement about what good looks like, not a running average that drifts.
+For `deepeval@4.3.3`, use [local JSON storage](https://deepeval.com/docs/evaluation-local-backend-storage#json-default).
+For example, in a configured project, `DEEPEVAL_RESULTS_FOLDER=./runs deepeval test run test_eval.py`
+sets the results directory. With Python, set `DisplayConfig(results_folder="./runs")` on the evaluation.
+Keep the new `test_run_<timestamp>.json`, not a stale file from the same directory.
 
-When no baseline exists, `record` writes one. When one exists, `record` replaces it only with
-`--replace`. Without `--replace` it refuses, writes nothing and lists what would change, so you
-cannot overwrite a baseline by accident. [A record that would change the baseline](situations.md#a-record-that-would-change-the-baseline)
-shows the refusal and then `--replace`. If the old baseline would have reported findings against the
-new run, they are listed under `replaced:` so you can see what you are accepting. If the new
-baseline would be identical but for the timestamp and tool version, `record` prints `unchanged` and
-leaves the file alone, and needs no `--replace`.
+- Use `selector: {input, expectedOutput, metric}`. The expectation is null when absent. Include `name`, `threshold` and `strictMode` in `metric`. For repeated trials, include a distinct literal suffix such as ` [trial=t2]` in the collected input and selector.
+- Use an [unwrapped, single-turn report](../fixtures/deepeval/run-good.json) with `testCases[].metricsData`. Each measured metric needs its own `score` and Boolean `success`. A number alone does not establish a pass.
+- Keep `metricsScores` with its scores, passes, failures and errors, the case verdicts and `testPassed`/`testFailed`. A wrapper, summary, conversation, cache or SQLite database isn't this profile. The collector identifies the version; the checker cannot infer it from a filename.
 
-For a metric the baseline has not seen, `record` needs `--tolerance <n>` and stores that number.
-For a metric it already holds, `record` keeps the stored tolerance, and `--tolerance` must either
-be omitted or name that same number. [A tolerance that disagrees with the one the baseline
-holds](situations.md#a-tolerance-that-disagrees-with-the-one-the-baseline-holds) shows the refusal.
+## Write the rules
 
-`record` refuses, exits 3 and writes nothing when the run file cannot be read, has errored samples,
-holds no cases, or holds no guardable metric; when an existing baseline cannot be read, because
-recording over it would discard its tolerances; when no tolerance was given and a metric has none;
-when `--tolerance` disagrees with a tolerance already held; when the new run would change an
-existing baseline and `--replace` was not given; or when the baseline cannot be written.
-
-Each refusal ends with `nothing written`. A refused `record` never leaves a partly-written file
-behind, including when the disk fills mid-write: the baseline is written to a temporary file and
-moved into place in one step, so you keep either the old file entire or the new one entire.
-
-## Choosing a tolerance from your own noise
-
-You do not need this to start. [Step 3](../README.md#set-it-up-on-your-own-tests) records at a tolerance of 0,
-and the check only warns. Come here when the check already runs and some of its warnings look like
-noise.
-
-A tolerance of 0 reports a drop of any size, and when the model or the judge in your evaluation is
-non-deterministic, some identical runs will report findings. A gate that fires on that noise gets
-switched off within a week, which is what a tolerance prevents. How much spread your evaluation has
-depends on your model, your judge and your cases, so this project refuses to suggest a starting
-number. Measure it instead.
-
-Your pipeline is already measuring it. A `below-baseline` line that a warning-only check prints on a
-change that cannot have touched the score, such as an edit to the documentation, is noise by
-construction, and its size is a number to start from. That costs nothing extra, because the pipeline
-was going to run anyway. While the tolerance is 0, a very small fall carries that advice in the line
-itself: it says that the tolerance is probably unset and the model is probably not worse. The
-deliberate way, which gives a number with a known rate of false alarms, takes five runs.
-
-Run your evaluation five times with nothing changed, and keep all five run files. If your tool caches
-model answers, turn the cache off first — a cached rerun replays the earlier answers and shows a
-spread of zero that is not real. promptfoo caches by default; `promptfoo eval --no-cache` turns it
-off ([promptfoo caching](https://www.promptfoo.dev/docs/configuration/caching/), read 2026-11-15).
-
-Run `show` on each file and note each metric's value. It prints what the tool read, and writes
-nothing. Here it is on the packaged example `run-good.json`, copied into a folder of your project as
-[Examples by situation](situations.md) describes:
-
-```text
-$ cp -R node_modules/evals-baseline/fixtures/promptfoo evals-baseline-examples
-$ cd evals-baseline-examples
-$ npx evals-baseline show run-good.json
-evals-baseline 1.0.0 (specification 1.0) show "run-good.json": promptfoo "0.125.1" (promptfoo-results-3), 2 metrics, 4 cases (digest e6c6ecf167ab)
-metric "agent :: accuracy"  1  4 samples
-metric "agent :: format"  1  4 samples
-```
-
-For each metric, take the standard deviation of its five values and multiply by 3. Use the standard
-deviation that divides by four, the number of runs less one: `STDEV.S` in a spreadsheet,
-`statistics.stdev` in Python. `STDEV.P`, `statistics.pstdev` and `numpy.std` divide by five by
-default and give a tolerance that is too tight.
-
-Then open `evals-baseline.json` and set each metric's `tolerance` to its number. `record` keeps what
-a metric already holds and refuses a `--tolerance` that disagrees, so the file is the place to
-change it. Commit the result. With no baseline yet, one number that suits every metric can go
-straight in: `npx evals-baseline record results-1.json --tolerance 0.04`.
-
-The spread belongs to the model, judge and cases that produced it. Measure again when any of them
-changes.
-
-Where the 3 comes from: five values have four degrees of freedom, and the one-sided 95% value of
-the t distribution for four is 2.13. A later run is compared against a baseline that is itself one
-run, and the difference between two runs varies √2 times as much as one run does, so the multiplier
-is 2.13 × √2 = 3.01. In simulations of unchanged evaluations, a tolerance of 3 standard deviations
-reported a finding on 4 to 6 of every 100 later runs, and 4 standard deviations on 1.5 to 3 of
-every 100. Those simulations used pass-or-fail samples, 30 to 250 per run, pass rates from 0.5 to
-0.98, with normally distributed scores and a baseline drawn from the five runs. A tolerance set to
-the largest observed difference between two runs — which needs only two runs, and is therefore
-tempting — reported a finding on 18 to 25 of every 100. Five runs cost five times the tokens of
-one, and two and a half times the tokens of two.
-
-Five runs can agree exactly. The standard deviation is then 0, and so is the tolerance. With 50
-samples and a pass rate of 0.98 that happens to about 1.4 of every 100 sets of five runs — and a
-cache that served the reruns produces it too. Check the cache before trusting a spread of zero: it
-means five runs showed none, not that there is none.
-
-Setting a tolerance is choosing the smallest regression you want to catch. Where each sample
-passes or fails, one sample moves a metric by one divided by the sample count: a fall of 0.25 over
-4 samples is a single case, and a tolerance of 0.03 over 100 samples permits up to 3 cases to fall.
-Where samples carry weights or continuous scores, a tolerance is still a number in the metric's
-unit and does not count samples.
-
-If a later check reports a drop you judge to be noise, widen that metric's tolerance by hand, in the
-same place:
+`rules.json` is an array. Include exactly one rule per required slot and none for diagnostics.
+This is **one element** for a numeric slot, not a replacement for the example's Boolean capital check:
 
 ```json
-"agent :: accuracy": {
-  "value": 1,
-  "samples": 4,
-  "tolerance": 0.3
+{
+  "id": "00000000000000000000000000000010",
+  "class": "noncritical",
+  "predicate": {"min": 0.80},
+  "unit": "ratio",
+  "range": [0, 1],
+  "direction": "higher",
+  "bound": {"min": 0.60},
+  "allowedLoss": 20000
 }
 ```
 
-A key the baseline does not allow — a misspelt `tolerance`, say — makes `check` print
-`bad-baseline` and makes `record` refuse to overwrite the file, so a typo cannot silently reset
-your tolerances.
+| Decision | Meaning |
+| --- | --- |
+| `predicate` | The evaluator must report a pass exactly when the score meets this test. A new failure always blocks. |
+| `class` | A `hard` failure can never be approved. A failing `noncritical` reference needs independent approval. |
+| `bound` | Absolute floor or ceiling. Even an approval cannot excuse a breach. |
+| `allowedLoss` | Nonnegative integer in **millionths of the named unit**, not percent. Here 20,000 means 0.02. |
+
+Use `min` with `higher` and `max` with `lower`. For latency in milliseconds, a predicate of at most
+110, a ceiling of 120 and `allowedLoss` of 10000000 allow 90 → 100 ms, not 90 → 100.000001 ms.
+A 110 → 111 ms change still starts failing, even though the increase fits the allowance.
+
+For a Boolean check use `predicate: "boolean"`, `unit: "bit"`, `range: [0,1]`, `direction: "higher"`
+and `allowedLoss: 0`. The [hard rules](../fixtures/deepeval/rules.json) require a minimum of 1.
+The [noncritical Kenya exception](../fixtures/deepeval/exchange/rules.json) has a minimum of 0.
+A missing grade or a contradictory verdict is not an ordinary failure.
+
+**Precision:** check range, predicate and inclusive bound on the original decimals. For trend only,
+round each score separately to the nearest millionth, ties toward positive infinity. Subtract candidate
+from reference for `higher`, and reference from candidate for `lower`. Only a loss **above** the
+allowance counts as `excess-loss`. [See boundary cases](why-a-baseline.md#a-passing-score-can-still-fall-too-far).
+
+## Propose a reference
+
+Use a fresh, disposable v2 checkout for this transcript. From its root, type the lines after `$`.
+The command writes **one new file** in `fixtures/promptfoo`. It refuses to overwrite it.
+
+```text
+$ cd fixtures/promptfoo
+$ node ../../src/cli.mjs record run-good.json --treatment good
+PROPOSED
+```
+
+`record` reads the manifest, explicit rules and reference. It writes `policy.proposed.json`, not
+`policy.json` or `evals-trust.json`. `PROPOSED` means the file was created, **not** that the reference
+passed review. For another attempt, use a fresh staging directory. Keep old proposals for review.
+
+## Review and promote
+
+1. **Check the proposal.** Review the `policy/2.0` schema, `manifestSha256`, `referenceSha256`, `referenceTreatment`, every rule and the initially empty `exceptions`. Match the exact reference to the trusted collection. Reject missing, unscored, contradictory or hard-failing reference checks.
+2. **Resolve known failures.** If you accept a failing noncritical slot within bounds, add `{id, reviewId}` to `exceptions`. Separately, the reviewer records `{reviewId, manifestSha256, referenceSha256, id, predicateSha256}` in protected approval history. Preserve old decisions. A copied review ID is not approval. Compare [the policy](../fixtures/promptfoo/exchange/policy.json) with [the independent record](../fixtures/promptfoo/exchange/evals-trust.json).
+3. **Install the exact reviewed policy** as `policy.json` outside the checker. Compute SHA-256 over final bytes, for example `shasum -a 256 manifest.json policy.json run-good.json`. Don't replace independent evidence with hashes supplied by the candidate.
+4. **Stage `evals-trust.json`** with `schema: "trust/2.0"`, `manifestSha256`, `policySha256`, `referenceFile`, `reference`, `candidates` and `approvals`. Use a plain filename in the same directory for `referenceFile`, not a path. `reference` is one protected receipt. In CI put just the intended collection's receipt in the `candidates` array. The examples list several distinct treatments for local replay.
+5. **Run in the protected directory.** Keep the launcher, expected treatment, program, controls, reference, candidate path and output channels beyond the candidate's reach. Pass only the candidate bytes across the boundary. [Run a check](situations.md#a-clean-run) or [stage CI](github-action.md#running-it-in-a-workflow).
+
+### What a receipt proves
+
+Each receipt contains `sha256` of the exact export, `treatment`, `profile`, `scorers` and `errors`.
+For every planned slot, including diagnostics, `scorers` records `id`, `scorer`, `version`,
+`caseRevision` and `predicateSha256` from independent execution evidence. The collector must
+observe which implementation and definition ran. Copying the expected values from the manifest
+or believing labels inside a submitted file defeats the check.
+
+Supply `errors: []` when there are no hidden scoring errors. If a scorer throw looks like an ordinary
+false verdict with zero score, record the affected slot ID. Don't guess from zero alone. A receipt
+can bind bytes to a protected observation. It cannot make a dishonest observation true.
+
+## Recording again
+
+An approved failure has **zero** permitted additional loss. With the numeric rule above and an
+approved 0.70 reference, 0.69 regresses. A 0.75 candidate is both a gain and outstanding. A 0.85
+candidate fixes the failure. The checker never retires the exception or advances the reference.
+
+Promote that fix explicitly: collect and review the new reference, record a fresh proposal,
+remove the resolved exception, renew any still-needed approvals and install the matching protected
+set together. Until then, 0.70 can return as an approved failure. Once promoted, that relapse blocks.
+A changed suite, predicate or 1.x aggregate baseline also needs a fresh review, not a file conversion.

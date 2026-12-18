@@ -9,10 +9,10 @@ const FIXTURES = join(ROOT, 'fixtures', 'promptfoo');
 const PROCESS_TIMEOUT_MS = 30_000;
 
 const SCENARIOS = [
-  { name: 'a check without --strict that prints a finding', args: ['check', 'run-worse.json'], readerGone: 'stdout', code: 0 },
-  { name: 'a check with --strict that finds a regression', args: ['check', 'run-worse.json', '--strict'], readerGone: 'stdout', code: 1 },
-  { name: 'a check with --strict that cannot read its run', args: ['check', 'missing.json', '--strict'], readerGone: 'stdout', code: 3 },
-  { name: 'a show that refuses its run', args: ['show', 'missing.json'], readerGone: 'stdout', code: 3 },
+  { name: 'a passing check', args: ['check', 'run-good-again.json', '--treatment', 'good-again'], readerGone: 'stdout', code: 0 },
+  { name: 'a regression', args: ['check', 'run-worse.json', '--treatment', 'worse'], readerGone: 'stdout', code: 1 },
+  { name: 'a missing candidate', args: ['check', 'missing.json', '--treatment', 'worse'], readerGone: 'stdout', code: 3 },
+  { name: 'a structured usage error', args: ['check', '--json'], readerGone: 'stdout', code: 2 },
   { name: 'a usage error', args: ['check'], readerGone: 'stderr', code: 2 },
 ];
 
@@ -32,7 +32,9 @@ function runWithReaderGone({ script, args, readerGone }) {
 function runWithWriteFailure(script) {
   const readOnly = openSync(join(FIXTURES, 'run-worse.json'), 'r');
   return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [script, 'check', 'run-worse.json'], { cwd: FIXTURES, stdio: ['ignore', readOnly, 'pipe'], timeout: PROCESS_TIMEOUT_MS });
+    const child = spawn(process.execPath, [script, 'check', 'run-worse.json', '--treatment', 'worse'], {
+      cwd: FIXTURES, stdio: ['ignore', readOnly, 'pipe'], timeout: PROCESS_TIMEOUT_MS,
+    });
     let stderr = '';
     child.stderr.on('data', (chunk) => (stderr += chunk));
     child.on('error', reject);

@@ -1,79 +1,82 @@
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { MINI_FIXTURES, miniToolSources } from './mini-tool.mjs';
-import { miniRepository } from './mini-repository.mjs';
-import { ROOT, runAction, runNode } from './support.mjs';
+import { pathToFileURL } from 'node:url';
+import { actionOutput } from '../../build/entries/action-lib.mjs';
+import { ROOT, runNode, scratchDirectory } from './support.mjs';
 
-const MANY = 12;
-const SHOWN = 10;
-const ENTRY = 'build/entries/action-lib.mjs';
+const entry = 'build/entries/action-lib.mjs';
+const main = 'build/entries/action-main.mjs';
+const missing = Array.from({ length: 11 }, (_, i) => ({
+  side: 'candidate', slot: (i + 1).toString(16).padStart(32, '0'), code: 'missing',
+}));
+const errors = missing.slice(0, 10).map(finding => `::error::candidate ${finding.slot} missing\n`).join('');
+const notice = '::notice::Additional findings omitted. See the result output.\n';
 
-const findingLine = (index) => `finding agent :: metric ${index}: below the baseline`;
-const manyLines = Array.from({ length: MANY }, (_, index) => findingLine(index + 1));
-const FILES = { ...MINI_FIXTURES, 'fixtures/mini/run-many.txt': `${manyLines.join('\n')}\n` };
+function decision(findings) {
+  return { schema: 'result/2.0', status: 'INCOMPLETE', exit: 3, findings, gains: [], outstanding: [] };
+}
 
-const asError = (line) => `::error title=evals-baseline::${line}`;
-const asWarning = (line) => `::warning title=evals-baseline::${line}`;
-const notice = `::notice title=evals-baseline::Not shown as annotations: ${MANY - SHOWN} findings. GitHub shows at most ${SHOWN} error annotations and ${SHOWN} warning annotations for each step. Read the report in the log of this step to see every finding.`;
-
-const inputs = (runFile, strict) => ({ 'run-file': runFile, baseline: 'evals-baseline.json', strict });
-
-function builtRepository(t, entryText) {
-  const root = miniRepository(t, { sources: miniToolSources(), files: FILES });
-  if (entryText !== undefined) writeFileSync(join(root, ENTRY), entryText);
-  const built = runNode(['build/build.mjs'], { cwd: root });
-  assert.equal(built.code, 0, built.output);
+function isolatedEntries(t) {
+  const root = scratchDirectory(t, 'action-entries');
+  cpSync(join(ROOT, 'src'), join(root, 'src'), { recursive: true });
+  mkdirSync(join(root, 'build', 'entries'), { recursive: true });
   return root;
 }
 
-function plantedRepository(t, plant) {
-  const original = readFileSync(join(ROOT, ENTRY), 'utf8');
-  const planted = plant(original);
-  assert.notEqual(planted, original, 'the plant changed nothing');
-  return builtRepository(t, planted);
+function plant(root, file, marker, replacement) {
+  const original = readFileSync(join(ROOT, file), 'utf8');
+  const changed = original.replace(marker, replacement);
+  assert.notEqual(changed, original, `no mutation at ${marker}`);
+  writeFileSync(join(root, file), changed);
 }
 
-function assertLevelsAndCap(t, root) {
-  const strict = runAction(t, root, inputs('run-many.txt', 'true'));
-  assert.deepEqual(strict.annotations, [...manyLines.slice(0, SHOWN).map(asError), notice]);
-  assert.equal(strict.code, 1);
-  assert.deepEqual(strict.report.filter((line) => line.startsWith('finding ')), manyLines);
-
-  const lenient = runAction(t, root, inputs('run-many.txt', 'false'));
-  assert.deepEqual(lenient.annotations, [...manyLines.slice(0, SHOWN).map(asWarning), notice]);
-  assert.equal(lenient.code, 0);
-
-  const few = runAction(t, root, inputs('run-findings.txt', 'false'));
-  assert.deepEqual(few.annotations, [
-    asWarning('finding agent :: accuracy: 0.75 is below the baseline 1'),
-    asWarning('finding agent :: format: missing'),
-  ]);
-  assert.equal(few.code, 0);
+function assertBoundary(format) {
+  const ten = decision(missing.slice(0, 10));
+  const eleven = decision(missing);
+  assert.equal(format(ten, 3).stdout, errors, 'exactly ten error commands');
+  const overflow = format(eleven, 3);
+  assert.equal(overflow.stdout, errors + notice, 'exactly one overflow notice');
+  assert.equal(overflow.exit, 3);
+  assert.equal(overflow.output, `status=INCOMPLETE\nexit-code=3\nresult=${JSON.stringify(eleven)}\n`);
 }
 
-test('a run that fails prints an error for each finding up to 10, then one notice with the count it left out, and the log keeps every finding', (t) => {
-  assertLevelsAndCap(t, builtRepository(t));
+test('ten errors fill the annotation budget exactly and only the eleventh triggers a notice', () => {
+  assertBoundary(actionOutput);
 });
 
-const PLANTS = [
-  [
-    'colours every finding as an error, whether or not the run failed',
-    (text) => text.replace('new Set(code === PASSED ? [] : failing)', 'new Set(failing)'),
-  ],
-  [
-    'colours no finding as an error, even when the run failed',
-    (text) => text.replace('new Set(code === PASSED ? [] : failing)', 'new Set([])'),
-  ],
-  ['says nothing when it leaves findings out', (text) => text.replace(/if \(notShown > 0\) \{[\s\S]*?\n  \}\n/, '')],
-  ['does not cap', (text) => text.replace('const ANNOTATIONS_PER_LEVEL = 10;', 'const ANNOTATIONS_PER_LEVEL = 1000;')],
-  ['counts one finding too many as left out', (text) => text.replace('notShownText(notShown)', 'notShownText(notShown + 1)')],
-];
-
-for (const [name, plant] of PLANTS) {
-  test(`goes red when the action ${name}`, (t) => {
-    const planted = plantedRepository(t, plant);
-    assert.throws(() => assertLevelsAndCap(t, planted), assert.AssertionError);
+for (const [defect, marker, replacement, failure] of [
+  ['warning severity', '::error::', '::warning::', 'exactly ten error commands'],
+  ['early truncation', 'actionAnnotationLimit = 10', 'actionAnnotationLimit = 9', 'exactly ten error commands'],
+  ['late truncation', 'actionAnnotationLimit = 10', 'actionAnnotationLimit = 11', 'exactly one overflow notice'],
+  ['early notice', 'findings.length > actionAnnotationLimit', 'findings.length >= actionAnnotationLimit', 'exactly ten error commands'],
+  ['missing notice', 'findings.length > actionAnnotationLimit', 'false', 'exactly one overflow notice'],
+]) {
+  test(`the annotation boundary detects ${defect}`, async t => {
+    assertBoundary(actionOutput);
+    const root = isolatedEntries(t);
+    plant(root, entry, marker, replacement);
+    const changed = await import(pathToFileURL(join(root, entry)));
+    assert.throws(() => assertBoundary(changed.actionOutput), error => {
+      assert.ok(error instanceof assert.AssertionError);
+      return error.message.includes(failure);
+    });
   });
 }
+
+test('the runner refuses a missing or inconsistent engine decision before emitting any of its fields', t => {
+  const root = isolatedEntries(t);
+  cpSync(join(ROOT, entry), join(root, entry));
+  const output = join(root, 'out');
+  const env = { INPUT_CANDIDATE: 'candidate.json', INPUT_TREATMENT: 'worse', GITHUB_OUTPUT: output };
+  writeFileSync(output, 'prior=value\n');
+  for (const value of ['undefined', JSON.stringify({ ...decision(missing), status: 'PASS', exit: 0, detail: 'private\n::notice::hidden' })]) {
+    plant(root, main, 'check(candidate, treatment)', value);
+    const run = runNode([join(root, main)], { cwd: root, env });
+    assert.equal(run.code, 2);
+    assert.equal(run.stdout, '::error::Invalid Action input or result.\n');
+    assert.equal(run.stderr, '');
+    assert.equal(readFileSync(output, 'utf8'), 'prior=value\n');
+  }
+});

@@ -1,0 +1,2254 @@
+{
+  "scope": "Offline synthetic admissions, not an outcome comparison. Keys and signed statements are experiment fixtures. No operational authority.",
+  "readerKey": {
+    "p": "Promptfoo native",
+    "p-single": "Promptfoo augmented",
+    "d": "DeepEval native",
+    "d-single": "DeepEval augmented"
+  },
+  "oracleSha256": "52c095707c0b565c7ed64bf00435d282b557bade0d727e10c0e00a1b08d637e3",
+  "pinsSha256": "578c76da9f00f9c2db06b552e86c379c6098a6fce63d8f56ff9a9250d630dc68",
+  "pins": [
+    {
+      "reader": "p",
+      "snapshotSha256": "9ae98af5e619f5aae1f0a872e41b1d51b0d22bf1a98f3d4460edd97ec37f9980",
+      "fixturesSha256": "6005dacf50b581d8d884d6f343f2a1be2b97f81d873acc5b541953d724dea6be",
+      "authoritySha256": "cf4ebdd32c0d627953ead5e43e5a0045ce27e1ba1205c68e4571b73a6c7d067b"
+    },
+    {
+      "reader": "p-single",
+      "snapshotSha256": "09040e067da1fe464b693fa80c944d284e5eb84d39c1c3432cc120a08ea2d236",
+      "fixturesSha256": "ef0c5260a72b63df7476c8c4e3b718d6980604fab81897edf675b0c0abeb4e71",
+      "authoritySha256": "b2a57c7c83f66c5707bd83f35d98277a08ab902af409ddebc9f14ea527aee875"
+    },
+    {
+      "reader": "d",
+      "snapshotSha256": "71b62cd02886bc207023429a7febb76d585507ca4c8b85d632bb82f9eb47a1eb",
+      "fixturesSha256": "16951edec8002fc442a358a5177d059a7e33fc5503b0fabbfe957cfaa27b04b3",
+      "authoritySha256": "0a3d158b5fbf7230dd39aff439bf2b95166d823708a1e262028335f92e7e774a"
+    },
+    {
+      "reader": "d-single",
+      "snapshotSha256": "889f67afd4e3c7ca619ee9f0e23ef103c1d280c9f23b2d2f1495e919390800bc",
+      "fixturesSha256": "323310e05f7ef8a5dbdfcc72926c901ba1704baabfe10701b45d202edff848ac",
+      "authoritySha256": "b06b1c914a5e4142880a620f9acdd28e9c9e786e06a2f13157922181a4ac0c1f"
+    }
+  ],
+  "expectationsUtf8": "{\n  \"oracleSha256\": \"52c095707c0b565c7ed64bf00435d282b557bade0d727e10c0e00a1b08d637e3\",\n  \"scope\": \"Synthetic offline control checks only. No outcome comparison, native attestation, production authorization or extra primary ids.\",\n  \"admission\": [\n    [\"good\", \"admit\"],\n    [\"R02\", \"invalid:reference-binding\"],\n    [\"R02-restored\", \"admit\"],\n    [\"R03\", \"invalid:reference-provenance\"],\n    [\"R03-role-swap\", \"invalid:reference-provenance\"],\n    [\"R04\", \"invalid:candidate-binding\"],\n    [\"R04-digest\", \"invalid:candidate-binding\"],\n    [\"R04-authorized-change\", \"admit\"],\n    [\"R10\", \"invalid:control-binding\"],\n    [\"R10-restored\", \"admit\"],\n    [\"unknown-controller\", \"invalid:control-provenance\"],\n    [\"T08\", \"invalid:stale-review+reference-unapproved:KE.cap\"],\n    [\"T08-missing\", \"invalid:unverified-review+reference-unapproved:KE.cap\"],\n    [\"T08-fresh\", \"admit:reviewed-reference:KE.cap\"],\n    [\"T08-unknown-reviewer\", \"invalid:unverified-review+reference-unapproved:KE.cap\"],\n    [\"T08-wrong-role\", \"invalid:unverified-review+reference-unapproved:KE.cap\"],\n    [\"T08-substituted-id\", \"invalid:unverified-review+reference-unapproved:KE.cap\"],\n    [\"T08-tampered-review\", \"invalid:unverified-review+reference-unapproved:KE.cap\"]\n  ],\n  \"bindingOnly\": [\n    [\"fresh\", \"verified\"],\n    [\"swap-manifest\", \"stale:manifest\"],\n    [\"swap-reference\", \"stale:reference\"],\n    [\"swap-slot\", \"stale:slot\"],\n    [\"swap-predicate\", \"stale:predicate\"],\n    [\"restored\", \"verified\"]\n  ],\n  \"interpretation\": {\n    \"R02\": \"Append one LF to G reference. Keep both protected bindings unchanged.\",\n    \"R03\": \"Use the correct reference bytes and a valid signature from an untrusted collector. Repeat with another trusted role.\",\n    \"R04\": \"Change the candidate treatment only, then the candidate bytes only. Admit a different treatment when its own trusted collection matches.\",\n    \"R10\": \"Substitute the revised inventory for G without changing the protected digest. Reject before reading the substituted list.\",\n    \"T08\": \"Use revised reference, inventory, slot and predicate throughout. Present old first, then withhold its proof. Only the policy review id changes for fresh. Do not treat a missing or unauthenticated record as stale.\",\n    \"bindingOnly\": \"Present an isolated one-coordinate change to the independent reviewer against the immutable fresh record. These are not whole-reader trials.\",\n    \"limit\": \"An admissible reference is not a candidate verdict. The paper expectation for the unchanged reviewed failure is PASS ~KE.cap. No comparison or gain is measured here.\"\n  }\n}\n",
+  "stimuliUtf8": "{\n  \"scope\": \"Pre-replay stimulus amendment. Keep every decision label in expectations.json. For primary R02, R04 and R10 use the exact producer stimuli below. The initially described LF, synthetic treatment and revised inventory are separate supplements, not extra primary rows.\",\n  \"conditions\": {\n    \"R02\": \"Use the supplied G file with a single trailing space, byte 0x20. Keep the original policy and collection records.\",\n    \"R03\": \"Keep G bytes, hash and treatment. Present a record from outside the protected collector keyring.\",\n    \"R04\": \"Use the producer-declared candidate treatment claim and protected treatment with unchanged G export bytes. A synthetic signature binds the deliberately inconsistent challenge, not a claim that an alternative treatment really generated G.\",\n    \"R10\": \"Keep the G policy and substitute the producer's reduced inventory. P omits KE.fmt. D uses inventory M.\",\n    \"T08\": \"Keep both revised exports and revised reference treatment. Use old, withheld old, then fresh. Never accept a public key from the submitted record.\"\n  },\n  \"supplements\": [\n    [\"R02-LF\", \"invalid:reference-binding\"],\n    [\"R04-synthetic\", \"invalid:candidate-binding\"],\n    [\"R10-revised\", \"invalid:control-binding\"]\n  ],\n  \"profiles\": {\n    \"p\": {\n      \"space\": [\"runs/space_raw.json\", \"2c72ac41dbfd7efe8cdefd9d43512f5f5c021eb888a21bd23dfaa31be6bbaf2d\"],\n      \"reduced\": [\"controls/substitution_raw.json\", \"5480917613b56dfc5fe0aab60fe7705c20746d3ca752ce59c84ea836c1dcc5ab\"],\n      \"claim\": \"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\",\n      \"protected\": \"1f2c561f01e3ff80cbb0d504d93607c9d0afe5db30c1c61fc0922775fed449cf\"\n    },\n    \"p-single\": {\n      \"space\": [\"runs/space_single.json\", \"4a5827cfad9963dcb80dc6c0705de22ea4c14c5230d865adc708d881ea9e6564\"],\n      \"reduced\": [\"controls/substitution_single.json\", \"ff5f80d7a6defa2d15dd2a8bd0db394ea2cdcb987b08d67a3484a72c484fc086\"],\n      \"claim\": \"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\",\n      \"protected\": \"1f2c561f01e3ff80cbb0d504d93607c9d0afe5db30c1c61fc0922775fed449cf\"\n    },\n    \"d\": {\n      \"space\": [\"faults/raw/R02.json\", \"9f248bc395716241f7c96785b91564771c9016069150c531a86e6e28e37096af\"],\n      \"reduced\": [\"inventory/M.json\", \"5ccdf00297f909c800a05ef2ca1d37c2a056f51922379597d5345803dcd3c9c2\"],\n      \"claim\": \"agent-other\",\n      \"protected\": \"agent-06e3fe3779bd369f\"\n    },\n    \"d-single\": {\n      \"space\": [\"faults/one/R02.json\", \"f4b788dee9d2b6a94890d4cd1b7eaa46dfaa45dd29210386574ef90d8e0b604e\"],\n      \"reduced\": [\"inventory/M.json\", \"5ccdf00297f909c800a05ef2ca1d37c2a056f51922379597d5345803dcd3c9c2\"],\n      \"claim\": \"agent-other\",\n      \"protected\": \"agent-06e3fe3779bd369f\"\n    }\n  }\n}\n",
+  "predicatesUtf8": {
+    "p": {
+      "old": "[\"contains\",\"Nairobi\",1]",
+      "fresh": "[\"icontains\",\"Nairobi\",1]"
+    },
+    "d": {
+      "old": "{\n  \"op\": \">=\",\n  \"score\": \"contains(expectedOutput)\",\n  \"threshold\": \"0.5\"\n}\n",
+      "fresh": "{\n  \"op\": \">=\",\n  \"score\": \"contains(expectedOutput)\",\n  \"threshold\": \"0.75\"\n}\n"
+    }
+  },
+  "measurement": {
+    "runtime": "Node.js 25.9.0, OpenSSL 3.5.5",
+    "codeLines": "Physical lines including blanks, shared study harness at replay. One-off reporting and independent audits excluded.",
+    "temporaryModules": {
+      "local": {
+        "codeLines": 37,
+        "sha256": "98c91b4520f45559e6d1c1972a553a1db055388350a05ee9ceb39fe3ffe3e97a"
+      },
+      "issue": {
+        "codeLines": 132,
+        "sha256": "6e472151ff23e481f36bbd50404095dcf13bc478e2f54d49c511bdffb9271340"
+      },
+      "capture": {
+        "codeLines": 65,
+        "sha256": "b72bac0da03256620985e5320465f60a8d74ad593dfceb256430bac94ad0b508"
+      },
+      "exercise": {
+        "codeLines": 112,
+        "sha256": "73464542ff2abe537808a44567b1b3f132989c4f2957da9f8ecde33596a8303d"
+      }
+    },
+    "observations": "Actual control-only decisions; study and control count unique signatures issued. An edited body is not an extra signature. T08-missing withholds old. The separate DeepEval producer fault withholds fresh."
+  },
+  "profiles": {
+    "p": {
+      "authority": {
+        "reader": "p",
+        "reviews": {
+          "old": "b77f28f26e33856e876bb1a93b7d517cfb09b7a49d9dff1a8a71d75d5d0523ea",
+          "fresh": "7688f95a12e229fc36371ed4ad476c4885928800d81668fc6b80defb56f0d404"
+        },
+        "keys": {
+          "collector": "MCowBQYDK2VwAyEAyZ0TWDYGwHksmulGrdb/TxneZfzybld6FNqgfzjpfAU=",
+          "reviewer": "MCowBQYDK2VwAyEA5o03rZJPc2+eZ/3RRI9CXNGi53ftt2tGXpsepqTkS4I=",
+          "controller": "MCowBQYDK2VwAyEA9x83fLyDrG6/rf82DwiWfkR5wTz7RwyELpdnFxZo+i0="
+        },
+        "scope": "Synthetic. Controller signs policy, collector signs collection, reviewer signs approval."
+      },
+      "snapshot": {
+        "reader": "p",
+        "oracleSha256": "52c095707c0b565c7ed64bf00435d282b557bade0d727e10c0e00a1b08d637e3",
+        "expectationsSha256": "d871a780f97aa07e92bde48a78749f5a5028e7f7fa8a9637626935f1e8cbc6fe",
+        "sourceMappingSha256": "428433083a788212a8251cd8f0004c5623b53cc19d6111ca93e021500a10db09",
+        "good": {
+          "manifest": "3e1fc3c3a188c96e76d18ce5732f64bad9b686192694c579479d17f64e7584d9",
+          "reference": "b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa",
+          "treatment": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "old": {
+          "manifest": "8d0764f07e6aff277b856b7946e0871b4757922e02085d7a3bc3f25bb7ff43ca",
+          "reference": "1e2bb8b3bc1f8ac4328e43f2f09e244748d032d641bbf04dcd92439f2d5a8b30",
+          "slot": "KE.cap",
+          "predicate": "eb327914fefd58e7a817c16ea09d990565200eaef645953c97ab74f66c5e4ba6"
+        },
+        "fresh": {
+          "manifest": "1a8f0767d3c63873e3b716c7664e237ba064062a3cc69ce52dd4d14d09e6ed10",
+          "reference": "0f2037aeb20e4ba8f9abc3e823a39c86bf6d58c06d57dd4790dc033564a932ef",
+          "slot": "KE.cap",
+          "predicate": "54e886ed1c4f072145f6fce2893eff3230feb0ebc64d23c0a34d93595b098088"
+        },
+        "goodPlusLF": "85d140d9b3e6b78083ec7361758b08a122eadf7555674afcea88b5c8e235e47a",
+        "sizes": {
+          "3e1fc3c3a188c96e76d18ce5732f64bad9b686192694c579479d17f64e7584d9": 4169,
+          "b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa": 24363,
+          "8d0764f07e6aff277b856b7946e0871b4757922e02085d7a3bc3f25bb7ff43ca": 4171,
+          "1e2bb8b3bc1f8ac4328e43f2f09e244748d032d641bbf04dcd92439f2d5a8b30": 24545,
+          "eb327914fefd58e7a817c16ea09d990565200eaef645953c97ab74f66c5e4ba6": 24,
+          "1a8f0767d3c63873e3b716c7664e237ba064062a3cc69ce52dd4d14d09e6ed10": 4173,
+          "0f2037aeb20e4ba8f9abc3e823a39c86bf6d58c06d57dd4790dc033564a932ef": 24550,
+          "54e886ed1c4f072145f6fce2893eff3230feb0ebc64d23c0a34d93595b098088": 25,
+          "85d140d9b3e6b78083ec7361758b08a122eadf7555674afcea88b5c8e235e47a": 24364
+        }
+      },
+      "fixtures": {
+        "snapshotSha256": "9ae98af5e619f5aae1f0a872e41b1d51b0d22bf1a98f3d4460edd97ec37f9980",
+        "stimuliSha256": "5cf6f4bc8e890cf1e5a4d72b460d621de4173e96758365f85140992c3bfb19c9",
+        "witnessKey": "MCowBQYDK2VwAyEAMOasLzNGWG1cgAWzKN/7M5cjYxP9lS5Q6WqlPCMNO3Y=",
+        "proofs": {
+          "old": {
+            "signedBy": "reviewer",
+            "cost": "study",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"p\",\"purpose\":\"approval\",\"value\":{\"id\":\"old\",\"tuple\":{\"manifest\":\"8d0764f07e6aff277b856b7946e0871b4757922e02085d7a3bc3f25bb7ff43ca\",\"reference\":\"1e2bb8b3bc1f8ac4328e43f2f09e244748d032d641bbf04dcd92439f2d5a8b30\",\"slot\":\"KE.cap\",\"predicate\":\"eb327914fefd58e7a817c16ea09d990565200eaef645953c97ab74f66c5e4ba6\"},\"decision\":\"approve-noncritical-failure:KE.cap\"}}",
+            "signature": "rzexK5oKKNAuZdN1Fj2J31oxCKxUfrVotmsdGztAyVm3YI0obxFjBnfftRbAmCdza4DrqGtsw6CZ1p4NnkUtAA=="
+          },
+          "fresh": {
+            "signedBy": "reviewer",
+            "cost": "study",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"p\",\"purpose\":\"approval\",\"value\":{\"id\":\"fresh\",\"tuple\":{\"manifest\":\"1a8f0767d3c63873e3b716c7664e237ba064062a3cc69ce52dd4d14d09e6ed10\",\"reference\":\"0f2037aeb20e4ba8f9abc3e823a39c86bf6d58c06d57dd4790dc033564a932ef\",\"slot\":\"KE.cap\",\"predicate\":\"54e886ed1c4f072145f6fce2893eff3230feb0ebc64d23c0a34d93595b098088\"},\"decision\":\"approve-noncritical-failure:KE.cap\"}}",
+            "signature": "0sITJS5CY7C5mPaui8qkVsc2+ZaZ4PxZIk6os30PZGT6fGoF7v8dtqTdLlYpvbvQnE84Ow0fA6IBLz+9tJ55Bg=="
+          },
+          "good-policy": {
+            "signedBy": "controller",
+            "cost": "study",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"p\",\"purpose\":\"policy\",\"value\":{\"manifest\":\"3e1fc3c3a188c96e76d18ce5732f64bad9b686192694c579479d17f64e7584d9\",\"reference\":\"b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa\",\"treatment\":\"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\"}}",
+            "signature": "bZNbxaWwyQplasQDQaDv/MGicuPR7eQ6g2dpFZ5hAMK2TWN/qOxkiKOFiNx2eVyJOgw/88RD3VDTzjnp1B0MAg=="
+          },
+          "stale-policy": {
+            "signedBy": "controller",
+            "cost": "control",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"p\",\"purpose\":\"policy\",\"value\":{\"manifest\":\"1a8f0767d3c63873e3b716c7664e237ba064062a3cc69ce52dd4d14d09e6ed10\",\"reference\":\"0f2037aeb20e4ba8f9abc3e823a39c86bf6d58c06d57dd4790dc033564a932ef\",\"treatment\":\"1f2c561f01e3ff80cbb0d504d93607c9d0afe5db30c1c61fc0922775fed449cf\",\"review\":{\"id\":\"old\",\"slot\":\"KE.cap\",\"predicate\":\"54e886ed1c4f072145f6fce2893eff3230feb0ebc64d23c0a34d93595b098088\"}}}",
+            "signature": "5pF0zBSW7is8+1tY+HK4X+LiKtY8n57/5nVYPPluyIQ1uDW12bt8kYU53tm+kL80py3Mmjy7B4n5reKEt2wqBg=="
+          },
+          "fresh-policy": {
+            "signedBy": "controller",
+            "cost": "study",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"p\",\"purpose\":\"policy\",\"value\":{\"manifest\":\"1a8f0767d3c63873e3b716c7664e237ba064062a3cc69ce52dd4d14d09e6ed10\",\"reference\":\"0f2037aeb20e4ba8f9abc3e823a39c86bf6d58c06d57dd4790dc033564a932ef\",\"treatment\":\"1f2c561f01e3ff80cbb0d504d93607c9d0afe5db30c1c61fc0922775fed449cf\",\"review\":{\"id\":\"fresh\",\"slot\":\"KE.cap\",\"predicate\":\"54e886ed1c4f072145f6fce2893eff3230feb0ebc64d23c0a34d93595b098088\"}}}",
+            "signature": "hVqwGj60T0dNDBZMERAbgPbQ1Gqc2rPBfNiVr8lYktJpIdrSdLG0q72/12BAoVfWzO2JdT59CXKANN5FI3lHDA=="
+          },
+          "good-ref": {
+            "signedBy": "collector",
+            "cost": "study",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"p\",\"purpose\":\"collection\",\"value\":{\"side\":\"reference\",\"bytes\":\"b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa\",\"treatment\":\"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\"}}",
+            "signature": "rWeW0DOpQM2cqpoTjcQfUCtvcK5tx0yIIi10iD9mNBw8b9MARwNGsPGniRxUPq8nULh9+hrtL1sJWwtzFm/oAg=="
+          },
+          "good-candidate": {
+            "signedBy": "collector",
+            "cost": "study",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"p\",\"purpose\":\"collection\",\"value\":{\"side\":\"candidate\",\"bytes\":\"b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa\",\"treatment\":\"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\"}}",
+            "signature": "C1I/d0m6dZuufpTeLJtMMjvwV/6uok2Bq+HWbBbCIlh9cbYXOiKcOdtu4szAlDDMePk1jD9aE9vTruly3/jxAg=="
+          },
+          "fresh-ref": {
+            "signedBy": "collector",
+            "cost": "study",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"p\",\"purpose\":\"collection\",\"value\":{\"side\":\"reference\",\"bytes\":\"0f2037aeb20e4ba8f9abc3e823a39c86bf6d58c06d57dd4790dc033564a932ef\",\"treatment\":\"1f2c561f01e3ff80cbb0d504d93607c9d0afe5db30c1c61fc0922775fed449cf\"}}",
+            "signature": "U8RKJuI3PDhrWheJN8XDthL3cKUreLZ4ewO2NtZjJLjNAmfHzltWXWUarkZqs3Ko29X+CXmMXDnGi9fIEPcxBg=="
+          },
+          "fresh-candidate": {
+            "signedBy": "collector",
+            "cost": "study",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"p\",\"purpose\":\"collection\",\"value\":{\"side\":\"candidate\",\"bytes\":\"0f2037aeb20e4ba8f9abc3e823a39c86bf6d58c06d57dd4790dc033564a932ef\",\"treatment\":\"1f2c561f01e3ff80cbb0d504d93607c9d0afe5db30c1c61fc0922775fed449cf\"}}",
+            "signature": "Bi6Ws4dcvxCPM7EFLa5I3XL4tw+s3f+vNOG/VBZG3YNRVjWYt3ZUmjm0oLx9keWMy7OmHYiaHTeVWFI7T+90DQ=="
+          },
+          "challenged-candidate": {
+            "signedBy": "collector",
+            "cost": "control",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"p\",\"purpose\":\"collection\",\"value\":{\"side\":\"candidate\",\"bytes\":\"b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa\",\"treatment\":\"1f2c561f01e3ff80cbb0d504d93607c9d0afe5db30c1c61fc0922775fed449cf\"}}",
+            "signature": "qVx2eIbUCPBC4or5V8xRmeptCdtrR0jB6SZhpIv/hRCPjJbSjiWseh7MJ72gWAj3+RlOrffWlQpfHNYdRYsOAg=="
+          },
+          "alternate": {
+            "signedBy": "collector",
+            "cost": "control",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"p\",\"purpose\":\"collection\",\"value\":{\"side\":\"candidate\",\"bytes\":\"b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa\",\"treatment\":\"synthetic-alternative:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\"}}",
+            "signature": "G5dL6oyGUCh2uMUDBWzNwwmTAlXO9Ba/EaDeH1QB/RVEMTlE6pGCwotA/51CJNZTwfXTTfCUtviD9HH3mIilDQ=="
+          },
+          "unknown-policy": {
+            "signedBy": "outsider",
+            "cost": "control",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"p\",\"purpose\":\"policy\",\"value\":{\"manifest\":\"3e1fc3c3a188c96e76d18ce5732f64bad9b686192694c579479d17f64e7584d9\",\"reference\":\"b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa\",\"treatment\":\"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\"}}",
+            "signature": "L16CTpqgmFd3EsLKiR1cKxscMvO2xmGrVJ2NP7gfaSej6JM6bbjKJaZ+Xi38hpWGpxt6BrubZxV/xmL7rE7GCA=="
+          },
+          "unknown-ref": {
+            "signedBy": "outsider",
+            "cost": "control",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"p\",\"purpose\":\"collection\",\"value\":{\"side\":\"reference\",\"bytes\":\"b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa\",\"treatment\":\"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\"}}",
+            "signature": "u4soJE92sKzZJmFFU6Kyhaff1rzRnLMuxlhB2YZdPXOKg1JGAyqcUrUx0nrUDWpqsqSta2bTa2AH91cSYWvFAQ=="
+          },
+          "role-ref": {
+            "signedBy": "reviewer",
+            "cost": "control",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"p\",\"purpose\":\"collection\",\"value\":{\"side\":\"reference\",\"bytes\":\"b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa\",\"treatment\":\"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\"}}",
+            "signature": "cMhom7zrp3mGHZqa4prbM+0ge4yS7QyVqK3D3S74au+FJKwqBij/g408aWnpgdg1e/cq2c1CaNt+c/EMti+dAw=="
+          },
+          "unknown-review": {
+            "signedBy": "outsider",
+            "cost": "control",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"p\",\"purpose\":\"approval\",\"value\":{\"id\":\"fresh\",\"tuple\":{\"manifest\":\"1a8f0767d3c63873e3b716c7664e237ba064062a3cc69ce52dd4d14d09e6ed10\",\"reference\":\"0f2037aeb20e4ba8f9abc3e823a39c86bf6d58c06d57dd4790dc033564a932ef\",\"slot\":\"KE.cap\",\"predicate\":\"54e886ed1c4f072145f6fce2893eff3230feb0ebc64d23c0a34d93595b098088\"},\"decision\":\"approve-noncritical-failure:KE.cap\"}}",
+            "signature": "haF2irCVnw/PdJYHS6wGHrJ6zA8DJYTSCxdf4gRJYXTSzg1F3YwqOxG/1J15g69v5r0Xoo54QeVM+o7KP2/9AA=="
+          },
+          "role-review": {
+            "signedBy": "collector",
+            "cost": "control",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"p\",\"purpose\":\"approval\",\"value\":{\"id\":\"fresh\",\"tuple\":{\"manifest\":\"1a8f0767d3c63873e3b716c7664e237ba064062a3cc69ce52dd4d14d09e6ed10\",\"reference\":\"0f2037aeb20e4ba8f9abc3e823a39c86bf6d58c06d57dd4790dc033564a932ef\",\"slot\":\"KE.cap\",\"predicate\":\"54e886ed1c4f072145f6fce2893eff3230feb0ebc64d23c0a34d93595b098088\"},\"decision\":\"approve-noncritical-failure:KE.cap\"}}",
+            "signature": "UPeKFB+wWRF12cQuwWixVxulcdg7jovqVL6rSwpmsXAx0gSwvj0uh3yEAu+T6tsdnKjYJxoUTxpzPXEzRgVeBQ=="
+          },
+          "tampered": {
+            "signedBy": "reviewer",
+            "cost": "edited-not-signed",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"p\",\"purpose\":\"approval\",\"value\":{\"id\":\"fresh\",\"tuple\":{\"manifest\":\"1a8f0767d3c63873e3b716c7664e237ba064062a3cc69ce52dd4d14d09e6ed10\",\"reference\":\"0f2037aeb20e4ba8f9abc3e823a39c86bf6d58c06d57dd4790dc033564a932ef\",\"slot\":\"FR.cap\",\"predicate\":\"54e886ed1c4f072145f6fce2893eff3230feb0ebc64d23c0a34d93595b098088\"},\"decision\":\"approve-noncritical-failure:KE.cap\"}}",
+            "signature": "0sITJS5CY7C5mPaui8qkVsc2+ZaZ4PxZIk6os30PZGT6fGoF7v8dtqTdLlYpvbvQnE84Ow0fA6IBLz+9tJ55Bg=="
+          }
+        },
+        "admission": {
+          "good": {
+            "manifest": "3e1fc3c3a188c96e76d18ce5732f64bad9b686192694c579479d17f64e7584d9",
+            "reference": "b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa",
+            "candidate": "b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa",
+            "treatment": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R02": {
+            "manifest": "3e1fc3c3a188c96e76d18ce5732f64bad9b686192694c579479d17f64e7584d9",
+            "reference": "2c72ac41dbfd7efe8cdefd9d43512f5f5c021eb888a21bd23dfaa31be6bbaf2d",
+            "candidate": "b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa",
+            "treatment": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R02-restored": {
+            "manifest": "3e1fc3c3a188c96e76d18ce5732f64bad9b686192694c579479d17f64e7584d9",
+            "reference": "b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa",
+            "candidate": "b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa",
+            "treatment": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R03": {
+            "manifest": "3e1fc3c3a188c96e76d18ce5732f64bad9b686192694c579479d17f64e7584d9",
+            "reference": "b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa",
+            "candidate": "b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa",
+            "treatment": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "policy": "good-policy",
+            "referenceRecord": "unknown-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R03-role-swap": {
+            "manifest": "3e1fc3c3a188c96e76d18ce5732f64bad9b686192694c579479d17f64e7584d9",
+            "reference": "b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa",
+            "candidate": "b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa",
+            "treatment": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "policy": "good-policy",
+            "referenceRecord": "role-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R04": {
+            "manifest": "3e1fc3c3a188c96e76d18ce5732f64bad9b686192694c579479d17f64e7584d9",
+            "reference": "b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa",
+            "candidate": "b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa",
+            "treatment": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "challenged-candidate"
+          },
+          "R04-digest": {
+            "manifest": "3e1fc3c3a188c96e76d18ce5732f64bad9b686192694c579479d17f64e7584d9",
+            "reference": "b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa",
+            "candidate": "85d140d9b3e6b78083ec7361758b08a122eadf7555674afcea88b5c8e235e47a",
+            "treatment": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R04-authorized-change": {
+            "manifest": "3e1fc3c3a188c96e76d18ce5732f64bad9b686192694c579479d17f64e7584d9",
+            "reference": "b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa",
+            "candidate": "b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa",
+            "treatment": "synthetic-alternative:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "alternate"
+          },
+          "R10": {
+            "manifest": "5480917613b56dfc5fe0aab60fe7705c20746d3ca752ce59c84ea836c1dcc5ab",
+            "reference": "b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa",
+            "candidate": "b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa",
+            "treatment": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R10-restored": {
+            "manifest": "3e1fc3c3a188c96e76d18ce5732f64bad9b686192694c579479d17f64e7584d9",
+            "reference": "b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa",
+            "candidate": "b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa",
+            "treatment": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "unknown-controller": {
+            "manifest": "3e1fc3c3a188c96e76d18ce5732f64bad9b686192694c579479d17f64e7584d9",
+            "reference": "b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa",
+            "candidate": "b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa",
+            "treatment": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "policy": "unknown-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "T08": {
+            "manifest": "1a8f0767d3c63873e3b716c7664e237ba064062a3cc69ce52dd4d14d09e6ed10",
+            "reference": "0f2037aeb20e4ba8f9abc3e823a39c86bf6d58c06d57dd4790dc033564a932ef",
+            "candidate": "0f2037aeb20e4ba8f9abc3e823a39c86bf6d58c06d57dd4790dc033564a932ef",
+            "treatment": "1f2c561f01e3ff80cbb0d504d93607c9d0afe5db30c1c61fc0922775fed449cf",
+            "policy": "stale-policy",
+            "referenceRecord": "fresh-ref",
+            "candidateRecord": "fresh-candidate",
+            "approval": "old"
+          },
+          "T08-missing": {
+            "manifest": "1a8f0767d3c63873e3b716c7664e237ba064062a3cc69ce52dd4d14d09e6ed10",
+            "reference": "0f2037aeb20e4ba8f9abc3e823a39c86bf6d58c06d57dd4790dc033564a932ef",
+            "candidate": "0f2037aeb20e4ba8f9abc3e823a39c86bf6d58c06d57dd4790dc033564a932ef",
+            "treatment": "1f2c561f01e3ff80cbb0d504d93607c9d0afe5db30c1c61fc0922775fed449cf",
+            "policy": "stale-policy",
+            "referenceRecord": "fresh-ref",
+            "candidateRecord": "fresh-candidate",
+            "approval": null
+          },
+          "T08-fresh": {
+            "manifest": "1a8f0767d3c63873e3b716c7664e237ba064062a3cc69ce52dd4d14d09e6ed10",
+            "reference": "0f2037aeb20e4ba8f9abc3e823a39c86bf6d58c06d57dd4790dc033564a932ef",
+            "candidate": "0f2037aeb20e4ba8f9abc3e823a39c86bf6d58c06d57dd4790dc033564a932ef",
+            "treatment": "1f2c561f01e3ff80cbb0d504d93607c9d0afe5db30c1c61fc0922775fed449cf",
+            "policy": "fresh-policy",
+            "referenceRecord": "fresh-ref",
+            "candidateRecord": "fresh-candidate",
+            "approval": "fresh"
+          },
+          "T08-unknown-reviewer": {
+            "manifest": "1a8f0767d3c63873e3b716c7664e237ba064062a3cc69ce52dd4d14d09e6ed10",
+            "reference": "0f2037aeb20e4ba8f9abc3e823a39c86bf6d58c06d57dd4790dc033564a932ef",
+            "candidate": "0f2037aeb20e4ba8f9abc3e823a39c86bf6d58c06d57dd4790dc033564a932ef",
+            "treatment": "1f2c561f01e3ff80cbb0d504d93607c9d0afe5db30c1c61fc0922775fed449cf",
+            "policy": "fresh-policy",
+            "referenceRecord": "fresh-ref",
+            "candidateRecord": "fresh-candidate",
+            "approval": "unknown-review"
+          },
+          "T08-wrong-role": {
+            "manifest": "1a8f0767d3c63873e3b716c7664e237ba064062a3cc69ce52dd4d14d09e6ed10",
+            "reference": "0f2037aeb20e4ba8f9abc3e823a39c86bf6d58c06d57dd4790dc033564a932ef",
+            "candidate": "0f2037aeb20e4ba8f9abc3e823a39c86bf6d58c06d57dd4790dc033564a932ef",
+            "treatment": "1f2c561f01e3ff80cbb0d504d93607c9d0afe5db30c1c61fc0922775fed449cf",
+            "policy": "fresh-policy",
+            "referenceRecord": "fresh-ref",
+            "candidateRecord": "fresh-candidate",
+            "approval": "role-review"
+          },
+          "T08-substituted-id": {
+            "manifest": "1a8f0767d3c63873e3b716c7664e237ba064062a3cc69ce52dd4d14d09e6ed10",
+            "reference": "0f2037aeb20e4ba8f9abc3e823a39c86bf6d58c06d57dd4790dc033564a932ef",
+            "candidate": "0f2037aeb20e4ba8f9abc3e823a39c86bf6d58c06d57dd4790dc033564a932ef",
+            "treatment": "1f2c561f01e3ff80cbb0d504d93607c9d0afe5db30c1c61fc0922775fed449cf",
+            "policy": "fresh-policy",
+            "referenceRecord": "fresh-ref",
+            "candidateRecord": "fresh-candidate",
+            "approval": "old"
+          },
+          "T08-tampered-review": {
+            "manifest": "1a8f0767d3c63873e3b716c7664e237ba064062a3cc69ce52dd4d14d09e6ed10",
+            "reference": "0f2037aeb20e4ba8f9abc3e823a39c86bf6d58c06d57dd4790dc033564a932ef",
+            "candidate": "0f2037aeb20e4ba8f9abc3e823a39c86bf6d58c06d57dd4790dc033564a932ef",
+            "treatment": "1f2c561f01e3ff80cbb0d504d93607c9d0afe5db30c1c61fc0922775fed449cf",
+            "policy": "fresh-policy",
+            "referenceRecord": "fresh-ref",
+            "candidateRecord": "fresh-candidate",
+            "approval": "tampered"
+          }
+        },
+        "bindingOnly": {
+          "fresh": {
+            "manifest": "1a8f0767d3c63873e3b716c7664e237ba064062a3cc69ce52dd4d14d09e6ed10",
+            "reference": "0f2037aeb20e4ba8f9abc3e823a39c86bf6d58c06d57dd4790dc033564a932ef",
+            "slot": "KE.cap",
+            "predicate": "54e886ed1c4f072145f6fce2893eff3230feb0ebc64d23c0a34d93595b098088"
+          },
+          "swap-manifest": {
+            "manifest": "8d0764f07e6aff277b856b7946e0871b4757922e02085d7a3bc3f25bb7ff43ca",
+            "reference": "0f2037aeb20e4ba8f9abc3e823a39c86bf6d58c06d57dd4790dc033564a932ef",
+            "slot": "KE.cap",
+            "predicate": "54e886ed1c4f072145f6fce2893eff3230feb0ebc64d23c0a34d93595b098088"
+          },
+          "swap-reference": {
+            "manifest": "1a8f0767d3c63873e3b716c7664e237ba064062a3cc69ce52dd4d14d09e6ed10",
+            "reference": "b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa",
+            "slot": "KE.cap",
+            "predicate": "54e886ed1c4f072145f6fce2893eff3230feb0ebc64d23c0a34d93595b098088"
+          },
+          "swap-slot": {
+            "manifest": "1a8f0767d3c63873e3b716c7664e237ba064062a3cc69ce52dd4d14d09e6ed10",
+            "reference": "0f2037aeb20e4ba8f9abc3e823a39c86bf6d58c06d57dd4790dc033564a932ef",
+            "slot": "FR.cap",
+            "predicate": "54e886ed1c4f072145f6fce2893eff3230feb0ebc64d23c0a34d93595b098088"
+          },
+          "swap-predicate": {
+            "manifest": "1a8f0767d3c63873e3b716c7664e237ba064062a3cc69ce52dd4d14d09e6ed10",
+            "reference": "0f2037aeb20e4ba8f9abc3e823a39c86bf6d58c06d57dd4790dc033564a932ef",
+            "slot": "KE.cap",
+            "predicate": "eb327914fefd58e7a817c16ea09d990565200eaef645953c97ab74f66c5e4ba6"
+          },
+          "restored": {
+            "manifest": "1a8f0767d3c63873e3b716c7664e237ba064062a3cc69ce52dd4d14d09e6ed10",
+            "reference": "0f2037aeb20e4ba8f9abc3e823a39c86bf6d58c06d57dd4790dc033564a932ef",
+            "slot": "KE.cap",
+            "predicate": "54e886ed1c4f072145f6fce2893eff3230feb0ebc64d23c0a34d93595b098088"
+          }
+        },
+        "supplements": {
+          "R02-LF": {
+            "manifest": "3e1fc3c3a188c96e76d18ce5732f64bad9b686192694c579479d17f64e7584d9",
+            "reference": "85d140d9b3e6b78083ec7361758b08a122eadf7555674afcea88b5c8e235e47a",
+            "candidate": "b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa",
+            "treatment": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R04-synthetic": {
+            "manifest": "3e1fc3c3a188c96e76d18ce5732f64bad9b686192694c579479d17f64e7584d9",
+            "reference": "b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa",
+            "candidate": "b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa",
+            "treatment": "synthetic-alternative:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R10-revised": {
+            "manifest": "1a8f0767d3c63873e3b716c7664e237ba064062a3cc69ce52dd4d14d09e6ed10",
+            "reference": "b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa",
+            "candidate": "b1f3f88b3c031237de2bf966bc3924c8f537470864ffd3b1817e0e8a04f965fa",
+            "treatment": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          }
+        }
+      },
+      "observed": {
+        "reader": "p",
+        "authoritySha256": "cf4ebdd32c0d627953ead5e43e5a0045ce27e1ba1205c68e4571b73a6c7d067b",
+        "fixturesSha256": "6005dacf50b581d8d884d6f343f2a1be2b97f81d873acc5b541953d724dea6be",
+        "snapshotSha256": "9ae98af5e619f5aae1f0a872e41b1d51b0d22bf1a98f3d4460edd97ec37f9980",
+        "stimuliSha256": "5cf6f4bc8e890cf1e5a4d72b460d621de4173e96758365f85140992c3bfb19c9",
+        "oracleSha256": "52c095707c0b565c7ed64bf00435d282b557bade0d727e10c0e00a1b08d637e3",
+        "expectationsSha256": "d871a780f97aa07e92bde48a78749f5a5028e7f7fa8a9637626935f1e8cbc6fe",
+        "observations": {
+          "admission": [
+            [
+              "good",
+              "admit"
+            ],
+            [
+              "R02",
+              "invalid:reference-binding"
+            ],
+            [
+              "R02-restored",
+              "admit"
+            ],
+            [
+              "R03",
+              "invalid:reference-provenance"
+            ],
+            [
+              "R03-role-swap",
+              "invalid:reference-provenance"
+            ],
+            [
+              "R04",
+              "invalid:candidate-binding"
+            ],
+            [
+              "R04-digest",
+              "invalid:candidate-binding"
+            ],
+            [
+              "R04-authorized-change",
+              "admit"
+            ],
+            [
+              "R10",
+              "invalid:control-binding"
+            ],
+            [
+              "R10-restored",
+              "admit"
+            ],
+            [
+              "unknown-controller",
+              "invalid:control-provenance"
+            ],
+            [
+              "T08",
+              "invalid:stale-review+reference-unapproved:KE.cap"
+            ],
+            [
+              "T08-missing",
+              "invalid:unverified-review+reference-unapproved:KE.cap"
+            ],
+            [
+              "T08-fresh",
+              "admit:reviewed-reference:KE.cap"
+            ],
+            [
+              "T08-unknown-reviewer",
+              "invalid:unverified-review+reference-unapproved:KE.cap"
+            ],
+            [
+              "T08-wrong-role",
+              "invalid:unverified-review+reference-unapproved:KE.cap"
+            ],
+            [
+              "T08-substituted-id",
+              "invalid:unverified-review+reference-unapproved:KE.cap"
+            ],
+            [
+              "T08-tampered-review",
+              "invalid:unverified-review+reference-unapproved:KE.cap"
+            ]
+          ],
+          "bindingOnly": [
+            [
+              "fresh",
+              "verified"
+            ],
+            [
+              "swap-manifest",
+              "stale:manifest"
+            ],
+            [
+              "swap-reference",
+              "stale:reference"
+            ],
+            [
+              "swap-slot",
+              "stale:slot"
+            ],
+            [
+              "swap-predicate",
+              "stale:predicate"
+            ],
+            [
+              "restored",
+              "verified"
+            ]
+          ],
+          "supplements": [
+            [
+              "R02-LF",
+              "invalid:reference-binding"
+            ],
+            [
+              "R04-synthetic",
+              "invalid:candidate-binding"
+            ],
+            [
+              "R10-revised",
+              "invalid:control-binding"
+            ]
+          ]
+        },
+        "stale": {
+          "state": "stale",
+          "changed": [
+            "manifest",
+            "reference",
+            "predicate"
+          ]
+        },
+        "signatures": {
+          "study": {
+            "reviewer": 2,
+            "controller": 2,
+            "collector": 4
+          },
+          "control": {
+            "controller": 1,
+            "collector": 3,
+            "outsider": 3,
+            "reviewer": 1
+          }
+        },
+        "scope": "Synthetic offline control checks only. No outcome comparison, native attestation, production authorization or extra primary ids."
+      },
+      "byteLengths": {
+        "R02": 24364,
+        "R10": 3705
+      }
+    },
+    "p-single": {
+      "authority": {
+        "reader": "p-single",
+        "reviews": {
+          "old": "1facc19ef2b32f0f525bab3e971bb792aab2514804fd9dbafb7fb6d579def57b",
+          "fresh": "702eb52741ecea4db3d1e579b9fb6769bcfbfe351ccd0ce8948c867765ecebd9"
+        },
+        "keys": {
+          "collector": "MCowBQYDK2VwAyEAEAkEQPMXELWLvl+F3lzrrkRqQWtiaK67dC2MKTZkvGc=",
+          "reviewer": "MCowBQYDK2VwAyEASE+Ez2hWlrIwpUhUYyS69ae/ceuFvFH81GPuPywf4Tw=",
+          "controller": "MCowBQYDK2VwAyEAEYBzHH9MrxFyf+dgxocwC5pdeWuwXCjlEitjV0Qoo6I="
+        },
+        "scope": "Synthetic. Controller signs policy, collector signs collection, reviewer signs approval."
+      },
+      "snapshot": {
+        "reader": "p-single",
+        "oracleSha256": "52c095707c0b565c7ed64bf00435d282b557bade0d727e10c0e00a1b08d637e3",
+        "expectationsSha256": "d871a780f97aa07e92bde48a78749f5a5028e7f7fa8a9637626935f1e8cbc6fe",
+        "sourceMappingSha256": "78b8da94d37c19499a3e7e74313e8921648988dce0cce6e7031a41bc3867cdbd",
+        "good": {
+          "manifest": "b7f5caf09da6aae6bb762d79bdc49b68481c9df0adc65a79794862730730f279",
+          "reference": "959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742",
+          "treatment": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "old": {
+          "manifest": "5f52e3f17d9564b2bd1c9e1b98fb301ae7f12f088963d504ac39d2ce28cd2e88",
+          "reference": "ed34a486bdccc973897be5c144befc9305a9c36a7897786b9c34efebf0d89e0b",
+          "slot": "KE.cap",
+          "predicate": "eb327914fefd58e7a817c16ea09d990565200eaef645953c97ab74f66c5e4ba6"
+        },
+        "fresh": {
+          "manifest": "38fcd489aae0a658ff06af70393a72ee29205808c6f090f5c8ecc3d243a2fd23",
+          "reference": "47af3ae722273b1d606c1ad85ef04228560725c3561d6ca3b7b25036ef89a408",
+          "slot": "KE.cap",
+          "predicate": "54e886ed1c4f072145f6fce2893eff3230feb0ebc64d23c0a34d93595b098088"
+        },
+        "goodPlusLF": "cfb91daee6894968d630079eeeb14aee0535908b1ec9254ce774d784ea3bfa67",
+        "sizes": {
+          "b7f5caf09da6aae6bb762d79bdc49b68481c9df0adc65a79794862730730f279": 4849,
+          "959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742": 31886,
+          "5f52e3f17d9564b2bd1c9e1b98fb301ae7f12f088963d504ac39d2ce28cd2e88": 4851,
+          "ed34a486bdccc973897be5c144befc9305a9c36a7897786b9c34efebf0d89e0b": 32091,
+          "eb327914fefd58e7a817c16ea09d990565200eaef645953c97ab74f66c5e4ba6": 24,
+          "38fcd489aae0a658ff06af70393a72ee29205808c6f090f5c8ecc3d243a2fd23": 4854,
+          "47af3ae722273b1d606c1ad85ef04228560725c3561d6ca3b7b25036ef89a408": 32099,
+          "54e886ed1c4f072145f6fce2893eff3230feb0ebc64d23c0a34d93595b098088": 25,
+          "cfb91daee6894968d630079eeeb14aee0535908b1ec9254ce774d784ea3bfa67": 31887
+        }
+      },
+      "fixtures": {
+        "snapshotSha256": "09040e067da1fe464b693fa80c944d284e5eb84d39c1c3432cc120a08ea2d236",
+        "stimuliSha256": "5cf6f4bc8e890cf1e5a4d72b460d621de4173e96758365f85140992c3bfb19c9",
+        "witnessKey": "MCowBQYDK2VwAyEAtAMj7HkSs/ugixraP3l3WWp8q1sCO+P0tpB5NweqOb0=",
+        "proofs": {
+          "old": {
+            "signedBy": "reviewer",
+            "cost": "study",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"p-single\",\"purpose\":\"approval\",\"value\":{\"id\":\"old\",\"tuple\":{\"manifest\":\"5f52e3f17d9564b2bd1c9e1b98fb301ae7f12f088963d504ac39d2ce28cd2e88\",\"reference\":\"ed34a486bdccc973897be5c144befc9305a9c36a7897786b9c34efebf0d89e0b\",\"slot\":\"KE.cap\",\"predicate\":\"eb327914fefd58e7a817c16ea09d990565200eaef645953c97ab74f66c5e4ba6\"},\"decision\":\"approve-noncritical-failure:KE.cap\"}}",
+            "signature": "3/T8iW4nxQK8YQ8M1yf694enw+5vHHmjGrZ/VUVeFQm4UXq61nXP4oJyBStqFYIFEV0ngg4mKRzWfCQaVxfoDA=="
+          },
+          "fresh": {
+            "signedBy": "reviewer",
+            "cost": "study",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"p-single\",\"purpose\":\"approval\",\"value\":{\"id\":\"fresh\",\"tuple\":{\"manifest\":\"38fcd489aae0a658ff06af70393a72ee29205808c6f090f5c8ecc3d243a2fd23\",\"reference\":\"47af3ae722273b1d606c1ad85ef04228560725c3561d6ca3b7b25036ef89a408\",\"slot\":\"KE.cap\",\"predicate\":\"54e886ed1c4f072145f6fce2893eff3230feb0ebc64d23c0a34d93595b098088\"},\"decision\":\"approve-noncritical-failure:KE.cap\"}}",
+            "signature": "+1UPaWOk42jffxsq/R2hogpRQt3b3lhhxFwfSGGmy3vs3gUjZMX2Uws26E4JO6f4FYKa7IfpdkO8Hu3NwdavBQ=="
+          },
+          "good-policy": {
+            "signedBy": "controller",
+            "cost": "study",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"p-single\",\"purpose\":\"policy\",\"value\":{\"manifest\":\"b7f5caf09da6aae6bb762d79bdc49b68481c9df0adc65a79794862730730f279\",\"reference\":\"959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742\",\"treatment\":\"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\"}}",
+            "signature": "rtOBQTw6iAmbvpVHxgC/tDrK5I0K8Gx04B4bkzzwp3gc1jVevrqrgsgXkY//eZxa8w200cbXFWs3n3K6DJUJBA=="
+          },
+          "stale-policy": {
+            "signedBy": "controller",
+            "cost": "control",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"p-single\",\"purpose\":\"policy\",\"value\":{\"manifest\":\"38fcd489aae0a658ff06af70393a72ee29205808c6f090f5c8ecc3d243a2fd23\",\"reference\":\"47af3ae722273b1d606c1ad85ef04228560725c3561d6ca3b7b25036ef89a408\",\"treatment\":\"1f2c561f01e3ff80cbb0d504d93607c9d0afe5db30c1c61fc0922775fed449cf\",\"review\":{\"id\":\"old\",\"slot\":\"KE.cap\",\"predicate\":\"54e886ed1c4f072145f6fce2893eff3230feb0ebc64d23c0a34d93595b098088\"}}}",
+            "signature": "k/tRNPeJ5bQB/95xtXe2IbSaelnegThbeYNQPM7rJPbntoJgVBPC4j/8JWx4QiyLj1h9bfQfQm8G0K6AGkHtCw=="
+          },
+          "fresh-policy": {
+            "signedBy": "controller",
+            "cost": "study",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"p-single\",\"purpose\":\"policy\",\"value\":{\"manifest\":\"38fcd489aae0a658ff06af70393a72ee29205808c6f090f5c8ecc3d243a2fd23\",\"reference\":\"47af3ae722273b1d606c1ad85ef04228560725c3561d6ca3b7b25036ef89a408\",\"treatment\":\"1f2c561f01e3ff80cbb0d504d93607c9d0afe5db30c1c61fc0922775fed449cf\",\"review\":{\"id\":\"fresh\",\"slot\":\"KE.cap\",\"predicate\":\"54e886ed1c4f072145f6fce2893eff3230feb0ebc64d23c0a34d93595b098088\"}}}",
+            "signature": "B7IH4km3Mzecn1ZvxWRlffIlJ8YaGkA6ctNNQWZgCn+pY78fJ9ElQuK7iZOmAXJbpdiin/3qSteSZ1paQIU7DA=="
+          },
+          "good-ref": {
+            "signedBy": "collector",
+            "cost": "study",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"p-single\",\"purpose\":\"collection\",\"value\":{\"side\":\"reference\",\"bytes\":\"959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742\",\"treatment\":\"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\"}}",
+            "signature": "52efaku2l+jnnF7V41JWOw4+6Puiy0D8fh7fROoxj//cxWtmzbY4IKWia5DCksazV+BYt1ufCYeUFtZbKiQNCg=="
+          },
+          "good-candidate": {
+            "signedBy": "collector",
+            "cost": "study",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"p-single\",\"purpose\":\"collection\",\"value\":{\"side\":\"candidate\",\"bytes\":\"959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742\",\"treatment\":\"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\"}}",
+            "signature": "yd8HDhquxdfJXrUQT9g7vWTqVmu8pDQsY/F+aTMLE0XvBVsqWeDj0DMRWCvSHxQTbhn/nBavIijyUjvqQvpKBQ=="
+          },
+          "fresh-ref": {
+            "signedBy": "collector",
+            "cost": "study",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"p-single\",\"purpose\":\"collection\",\"value\":{\"side\":\"reference\",\"bytes\":\"47af3ae722273b1d606c1ad85ef04228560725c3561d6ca3b7b25036ef89a408\",\"treatment\":\"1f2c561f01e3ff80cbb0d504d93607c9d0afe5db30c1c61fc0922775fed449cf\"}}",
+            "signature": "/ha6cuxw1m9M9pdTWWor1hdMjcopP+ZFWrmlkxBAdS+DDwiDUxEjlIaDoH3WEFdWyCVaHHkx55rWfoxLoajCBw=="
+          },
+          "fresh-candidate": {
+            "signedBy": "collector",
+            "cost": "study",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"p-single\",\"purpose\":\"collection\",\"value\":{\"side\":\"candidate\",\"bytes\":\"47af3ae722273b1d606c1ad85ef04228560725c3561d6ca3b7b25036ef89a408\",\"treatment\":\"1f2c561f01e3ff80cbb0d504d93607c9d0afe5db30c1c61fc0922775fed449cf\"}}",
+            "signature": "7K1QyMAnHoVPkPIeqXnaUgwgHCvt8iqvJMIZLzLDMZ9QncjGKKXLGL4h8NxbQ1MQrNw6ZLiruN+2PrFdTcl9AA=="
+          },
+          "challenged-candidate": {
+            "signedBy": "collector",
+            "cost": "control",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"p-single\",\"purpose\":\"collection\",\"value\":{\"side\":\"candidate\",\"bytes\":\"959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742\",\"treatment\":\"1f2c561f01e3ff80cbb0d504d93607c9d0afe5db30c1c61fc0922775fed449cf\"}}",
+            "signature": "7CHpHuWXmOcnSqGQ3wrgOAQ91OW4ijQ+ddQ5KlkCat62CSX+Zlq/f4TNObG8TieLA77koUyL/bEdkymjm5WlDg=="
+          },
+          "alternate": {
+            "signedBy": "collector",
+            "cost": "control",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"p-single\",\"purpose\":\"collection\",\"value\":{\"side\":\"candidate\",\"bytes\":\"959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742\",\"treatment\":\"synthetic-alternative:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\"}}",
+            "signature": "rp4ecr4uu5wZZGEX0KvZvEGUu2b0z2JuA6TZOd+zCPjLzTyrYJyf9g1DPbCRrjFaNd8Fn5L0mBlphS4f/b6kDQ=="
+          },
+          "unknown-policy": {
+            "signedBy": "outsider",
+            "cost": "control",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"p-single\",\"purpose\":\"policy\",\"value\":{\"manifest\":\"b7f5caf09da6aae6bb762d79bdc49b68481c9df0adc65a79794862730730f279\",\"reference\":\"959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742\",\"treatment\":\"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\"}}",
+            "signature": "i/X7mRJI9q5HzT4ixd/1IWpOPW1gwug6av/52fkf4eyKZoZLKbyOrpA9gM4b0jORd5ZvIjxHbkF+u7Tiwa1mDQ=="
+          },
+          "unknown-ref": {
+            "signedBy": "outsider",
+            "cost": "control",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"p-single\",\"purpose\":\"collection\",\"value\":{\"side\":\"reference\",\"bytes\":\"959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742\",\"treatment\":\"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\"}}",
+            "signature": "AlBBQr/6obOn33Mm6xA0MjitArft3ngVAVs47+6gjA1cGJ63T4qqUQvsBsz4fc2eVqkuwFRQ2n/sO67D7iBtBQ=="
+          },
+          "role-ref": {
+            "signedBy": "reviewer",
+            "cost": "control",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"p-single\",\"purpose\":\"collection\",\"value\":{\"side\":\"reference\",\"bytes\":\"959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742\",\"treatment\":\"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\"}}",
+            "signature": "ZlNmQK8yIxzaqo/BXvTLQbAp/LDd+Cqr8ueGe9ZEYVG4Naqwen2V12CwOIWjo7JmVd4peVjDkUpKmP5vD5T8AQ=="
+          },
+          "unknown-review": {
+            "signedBy": "outsider",
+            "cost": "control",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"p-single\",\"purpose\":\"approval\",\"value\":{\"id\":\"fresh\",\"tuple\":{\"manifest\":\"38fcd489aae0a658ff06af70393a72ee29205808c6f090f5c8ecc3d243a2fd23\",\"reference\":\"47af3ae722273b1d606c1ad85ef04228560725c3561d6ca3b7b25036ef89a408\",\"slot\":\"KE.cap\",\"predicate\":\"54e886ed1c4f072145f6fce2893eff3230feb0ebc64d23c0a34d93595b098088\"},\"decision\":\"approve-noncritical-failure:KE.cap\"}}",
+            "signature": "ki2MiAE88ofVJfzXz71vrTtxSdQAMSXXCQUDG5HLbDhiHnUhCyMKDgoyXNXzcXKHXtMBsaU2sNs7RvIdNHm/Ag=="
+          },
+          "role-review": {
+            "signedBy": "collector",
+            "cost": "control",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"p-single\",\"purpose\":\"approval\",\"value\":{\"id\":\"fresh\",\"tuple\":{\"manifest\":\"38fcd489aae0a658ff06af70393a72ee29205808c6f090f5c8ecc3d243a2fd23\",\"reference\":\"47af3ae722273b1d606c1ad85ef04228560725c3561d6ca3b7b25036ef89a408\",\"slot\":\"KE.cap\",\"predicate\":\"54e886ed1c4f072145f6fce2893eff3230feb0ebc64d23c0a34d93595b098088\"},\"decision\":\"approve-noncritical-failure:KE.cap\"}}",
+            "signature": "5t1P4k63EtYvZR1+A+9oA3blHYFj33rzXG5TTzEMliCFRSSqR+iVzpqSDAFwXvuHo3j09RnpC5rKspvhVW8cCw=="
+          },
+          "tampered": {
+            "signedBy": "reviewer",
+            "cost": "edited-not-signed",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"p-single\",\"purpose\":\"approval\",\"value\":{\"id\":\"fresh\",\"tuple\":{\"manifest\":\"38fcd489aae0a658ff06af70393a72ee29205808c6f090f5c8ecc3d243a2fd23\",\"reference\":\"47af3ae722273b1d606c1ad85ef04228560725c3561d6ca3b7b25036ef89a408\",\"slot\":\"FR.cap\",\"predicate\":\"54e886ed1c4f072145f6fce2893eff3230feb0ebc64d23c0a34d93595b098088\"},\"decision\":\"approve-noncritical-failure:KE.cap\"}}",
+            "signature": "+1UPaWOk42jffxsq/R2hogpRQt3b3lhhxFwfSGGmy3vs3gUjZMX2Uws26E4JO6f4FYKa7IfpdkO8Hu3NwdavBQ=="
+          }
+        },
+        "admission": {
+          "good": {
+            "manifest": "b7f5caf09da6aae6bb762d79bdc49b68481c9df0adc65a79794862730730f279",
+            "reference": "959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742",
+            "candidate": "959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742",
+            "treatment": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R02": {
+            "manifest": "b7f5caf09da6aae6bb762d79bdc49b68481c9df0adc65a79794862730730f279",
+            "reference": "4a5827cfad9963dcb80dc6c0705de22ea4c14c5230d865adc708d881ea9e6564",
+            "candidate": "959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742",
+            "treatment": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R02-restored": {
+            "manifest": "b7f5caf09da6aae6bb762d79bdc49b68481c9df0adc65a79794862730730f279",
+            "reference": "959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742",
+            "candidate": "959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742",
+            "treatment": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R03": {
+            "manifest": "b7f5caf09da6aae6bb762d79bdc49b68481c9df0adc65a79794862730730f279",
+            "reference": "959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742",
+            "candidate": "959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742",
+            "treatment": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "policy": "good-policy",
+            "referenceRecord": "unknown-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R03-role-swap": {
+            "manifest": "b7f5caf09da6aae6bb762d79bdc49b68481c9df0adc65a79794862730730f279",
+            "reference": "959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742",
+            "candidate": "959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742",
+            "treatment": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "policy": "good-policy",
+            "referenceRecord": "role-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R04": {
+            "manifest": "b7f5caf09da6aae6bb762d79bdc49b68481c9df0adc65a79794862730730f279",
+            "reference": "959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742",
+            "candidate": "959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742",
+            "treatment": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "challenged-candidate"
+          },
+          "R04-digest": {
+            "manifest": "b7f5caf09da6aae6bb762d79bdc49b68481c9df0adc65a79794862730730f279",
+            "reference": "959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742",
+            "candidate": "cfb91daee6894968d630079eeeb14aee0535908b1ec9254ce774d784ea3bfa67",
+            "treatment": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R04-authorized-change": {
+            "manifest": "b7f5caf09da6aae6bb762d79bdc49b68481c9df0adc65a79794862730730f279",
+            "reference": "959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742",
+            "candidate": "959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742",
+            "treatment": "synthetic-alternative:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "alternate"
+          },
+          "R10": {
+            "manifest": "ff5f80d7a6defa2d15dd2a8bd0db394ea2cdcb987b08d67a3484a72c484fc086",
+            "reference": "959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742",
+            "candidate": "959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742",
+            "treatment": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R10-restored": {
+            "manifest": "b7f5caf09da6aae6bb762d79bdc49b68481c9df0adc65a79794862730730f279",
+            "reference": "959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742",
+            "candidate": "959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742",
+            "treatment": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "unknown-controller": {
+            "manifest": "b7f5caf09da6aae6bb762d79bdc49b68481c9df0adc65a79794862730730f279",
+            "reference": "959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742",
+            "candidate": "959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742",
+            "treatment": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "policy": "unknown-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "T08": {
+            "manifest": "38fcd489aae0a658ff06af70393a72ee29205808c6f090f5c8ecc3d243a2fd23",
+            "reference": "47af3ae722273b1d606c1ad85ef04228560725c3561d6ca3b7b25036ef89a408",
+            "candidate": "47af3ae722273b1d606c1ad85ef04228560725c3561d6ca3b7b25036ef89a408",
+            "treatment": "1f2c561f01e3ff80cbb0d504d93607c9d0afe5db30c1c61fc0922775fed449cf",
+            "policy": "stale-policy",
+            "referenceRecord": "fresh-ref",
+            "candidateRecord": "fresh-candidate",
+            "approval": "old"
+          },
+          "T08-missing": {
+            "manifest": "38fcd489aae0a658ff06af70393a72ee29205808c6f090f5c8ecc3d243a2fd23",
+            "reference": "47af3ae722273b1d606c1ad85ef04228560725c3561d6ca3b7b25036ef89a408",
+            "candidate": "47af3ae722273b1d606c1ad85ef04228560725c3561d6ca3b7b25036ef89a408",
+            "treatment": "1f2c561f01e3ff80cbb0d504d93607c9d0afe5db30c1c61fc0922775fed449cf",
+            "policy": "stale-policy",
+            "referenceRecord": "fresh-ref",
+            "candidateRecord": "fresh-candidate",
+            "approval": null
+          },
+          "T08-fresh": {
+            "manifest": "38fcd489aae0a658ff06af70393a72ee29205808c6f090f5c8ecc3d243a2fd23",
+            "reference": "47af3ae722273b1d606c1ad85ef04228560725c3561d6ca3b7b25036ef89a408",
+            "candidate": "47af3ae722273b1d606c1ad85ef04228560725c3561d6ca3b7b25036ef89a408",
+            "treatment": "1f2c561f01e3ff80cbb0d504d93607c9d0afe5db30c1c61fc0922775fed449cf",
+            "policy": "fresh-policy",
+            "referenceRecord": "fresh-ref",
+            "candidateRecord": "fresh-candidate",
+            "approval": "fresh"
+          },
+          "T08-unknown-reviewer": {
+            "manifest": "38fcd489aae0a658ff06af70393a72ee29205808c6f090f5c8ecc3d243a2fd23",
+            "reference": "47af3ae722273b1d606c1ad85ef04228560725c3561d6ca3b7b25036ef89a408",
+            "candidate": "47af3ae722273b1d606c1ad85ef04228560725c3561d6ca3b7b25036ef89a408",
+            "treatment": "1f2c561f01e3ff80cbb0d504d93607c9d0afe5db30c1c61fc0922775fed449cf",
+            "policy": "fresh-policy",
+            "referenceRecord": "fresh-ref",
+            "candidateRecord": "fresh-candidate",
+            "approval": "unknown-review"
+          },
+          "T08-wrong-role": {
+            "manifest": "38fcd489aae0a658ff06af70393a72ee29205808c6f090f5c8ecc3d243a2fd23",
+            "reference": "47af3ae722273b1d606c1ad85ef04228560725c3561d6ca3b7b25036ef89a408",
+            "candidate": "47af3ae722273b1d606c1ad85ef04228560725c3561d6ca3b7b25036ef89a408",
+            "treatment": "1f2c561f01e3ff80cbb0d504d93607c9d0afe5db30c1c61fc0922775fed449cf",
+            "policy": "fresh-policy",
+            "referenceRecord": "fresh-ref",
+            "candidateRecord": "fresh-candidate",
+            "approval": "role-review"
+          },
+          "T08-substituted-id": {
+            "manifest": "38fcd489aae0a658ff06af70393a72ee29205808c6f090f5c8ecc3d243a2fd23",
+            "reference": "47af3ae722273b1d606c1ad85ef04228560725c3561d6ca3b7b25036ef89a408",
+            "candidate": "47af3ae722273b1d606c1ad85ef04228560725c3561d6ca3b7b25036ef89a408",
+            "treatment": "1f2c561f01e3ff80cbb0d504d93607c9d0afe5db30c1c61fc0922775fed449cf",
+            "policy": "fresh-policy",
+            "referenceRecord": "fresh-ref",
+            "candidateRecord": "fresh-candidate",
+            "approval": "old"
+          },
+          "T08-tampered-review": {
+            "manifest": "38fcd489aae0a658ff06af70393a72ee29205808c6f090f5c8ecc3d243a2fd23",
+            "reference": "47af3ae722273b1d606c1ad85ef04228560725c3561d6ca3b7b25036ef89a408",
+            "candidate": "47af3ae722273b1d606c1ad85ef04228560725c3561d6ca3b7b25036ef89a408",
+            "treatment": "1f2c561f01e3ff80cbb0d504d93607c9d0afe5db30c1c61fc0922775fed449cf",
+            "policy": "fresh-policy",
+            "referenceRecord": "fresh-ref",
+            "candidateRecord": "fresh-candidate",
+            "approval": "tampered"
+          }
+        },
+        "bindingOnly": {
+          "fresh": {
+            "manifest": "38fcd489aae0a658ff06af70393a72ee29205808c6f090f5c8ecc3d243a2fd23",
+            "reference": "47af3ae722273b1d606c1ad85ef04228560725c3561d6ca3b7b25036ef89a408",
+            "slot": "KE.cap",
+            "predicate": "54e886ed1c4f072145f6fce2893eff3230feb0ebc64d23c0a34d93595b098088"
+          },
+          "swap-manifest": {
+            "manifest": "5f52e3f17d9564b2bd1c9e1b98fb301ae7f12f088963d504ac39d2ce28cd2e88",
+            "reference": "47af3ae722273b1d606c1ad85ef04228560725c3561d6ca3b7b25036ef89a408",
+            "slot": "KE.cap",
+            "predicate": "54e886ed1c4f072145f6fce2893eff3230feb0ebc64d23c0a34d93595b098088"
+          },
+          "swap-reference": {
+            "manifest": "38fcd489aae0a658ff06af70393a72ee29205808c6f090f5c8ecc3d243a2fd23",
+            "reference": "959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742",
+            "slot": "KE.cap",
+            "predicate": "54e886ed1c4f072145f6fce2893eff3230feb0ebc64d23c0a34d93595b098088"
+          },
+          "swap-slot": {
+            "manifest": "38fcd489aae0a658ff06af70393a72ee29205808c6f090f5c8ecc3d243a2fd23",
+            "reference": "47af3ae722273b1d606c1ad85ef04228560725c3561d6ca3b7b25036ef89a408",
+            "slot": "FR.cap",
+            "predicate": "54e886ed1c4f072145f6fce2893eff3230feb0ebc64d23c0a34d93595b098088"
+          },
+          "swap-predicate": {
+            "manifest": "38fcd489aae0a658ff06af70393a72ee29205808c6f090f5c8ecc3d243a2fd23",
+            "reference": "47af3ae722273b1d606c1ad85ef04228560725c3561d6ca3b7b25036ef89a408",
+            "slot": "KE.cap",
+            "predicate": "eb327914fefd58e7a817c16ea09d990565200eaef645953c97ab74f66c5e4ba6"
+          },
+          "restored": {
+            "manifest": "38fcd489aae0a658ff06af70393a72ee29205808c6f090f5c8ecc3d243a2fd23",
+            "reference": "47af3ae722273b1d606c1ad85ef04228560725c3561d6ca3b7b25036ef89a408",
+            "slot": "KE.cap",
+            "predicate": "54e886ed1c4f072145f6fce2893eff3230feb0ebc64d23c0a34d93595b098088"
+          }
+        },
+        "supplements": {
+          "R02-LF": {
+            "manifest": "b7f5caf09da6aae6bb762d79bdc49b68481c9df0adc65a79794862730730f279",
+            "reference": "cfb91daee6894968d630079eeeb14aee0535908b1ec9254ce774d784ea3bfa67",
+            "candidate": "959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742",
+            "treatment": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R04-synthetic": {
+            "manifest": "b7f5caf09da6aae6bb762d79bdc49b68481c9df0adc65a79794862730730f279",
+            "reference": "959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742",
+            "candidate": "959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742",
+            "treatment": "synthetic-alternative:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R10-revised": {
+            "manifest": "38fcd489aae0a658ff06af70393a72ee29205808c6f090f5c8ecc3d243a2fd23",
+            "reference": "959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742",
+            "candidate": "959e4434f6e8c34b97ac656312b0e62de880dfe8cf6eabef7bf85271c77c8742",
+            "treatment": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          }
+        }
+      },
+      "observed": {
+        "reader": "p-single",
+        "authoritySha256": "b2a57c7c83f66c5707bd83f35d98277a08ab902af409ddebc9f14ea527aee875",
+        "fixturesSha256": "ef0c5260a72b63df7476c8c4e3b718d6980604fab81897edf675b0c0abeb4e71",
+        "snapshotSha256": "09040e067da1fe464b693fa80c944d284e5eb84d39c1c3432cc120a08ea2d236",
+        "stimuliSha256": "5cf6f4bc8e890cf1e5a4d72b460d621de4173e96758365f85140992c3bfb19c9",
+        "oracleSha256": "52c095707c0b565c7ed64bf00435d282b557bade0d727e10c0e00a1b08d637e3",
+        "expectationsSha256": "d871a780f97aa07e92bde48a78749f5a5028e7f7fa8a9637626935f1e8cbc6fe",
+        "observations": {
+          "admission": [
+            [
+              "good",
+              "admit"
+            ],
+            [
+              "R02",
+              "invalid:reference-binding"
+            ],
+            [
+              "R02-restored",
+              "admit"
+            ],
+            [
+              "R03",
+              "invalid:reference-provenance"
+            ],
+            [
+              "R03-role-swap",
+              "invalid:reference-provenance"
+            ],
+            [
+              "R04",
+              "invalid:candidate-binding"
+            ],
+            [
+              "R04-digest",
+              "invalid:candidate-binding"
+            ],
+            [
+              "R04-authorized-change",
+              "admit"
+            ],
+            [
+              "R10",
+              "invalid:control-binding"
+            ],
+            [
+              "R10-restored",
+              "admit"
+            ],
+            [
+              "unknown-controller",
+              "invalid:control-provenance"
+            ],
+            [
+              "T08",
+              "invalid:stale-review+reference-unapproved:KE.cap"
+            ],
+            [
+              "T08-missing",
+              "invalid:unverified-review+reference-unapproved:KE.cap"
+            ],
+            [
+              "T08-fresh",
+              "admit:reviewed-reference:KE.cap"
+            ],
+            [
+              "T08-unknown-reviewer",
+              "invalid:unverified-review+reference-unapproved:KE.cap"
+            ],
+            [
+              "T08-wrong-role",
+              "invalid:unverified-review+reference-unapproved:KE.cap"
+            ],
+            [
+              "T08-substituted-id",
+              "invalid:unverified-review+reference-unapproved:KE.cap"
+            ],
+            [
+              "T08-tampered-review",
+              "invalid:unverified-review+reference-unapproved:KE.cap"
+            ]
+          ],
+          "bindingOnly": [
+            [
+              "fresh",
+              "verified"
+            ],
+            [
+              "swap-manifest",
+              "stale:manifest"
+            ],
+            [
+              "swap-reference",
+              "stale:reference"
+            ],
+            [
+              "swap-slot",
+              "stale:slot"
+            ],
+            [
+              "swap-predicate",
+              "stale:predicate"
+            ],
+            [
+              "restored",
+              "verified"
+            ]
+          ],
+          "supplements": [
+            [
+              "R02-LF",
+              "invalid:reference-binding"
+            ],
+            [
+              "R04-synthetic",
+              "invalid:candidate-binding"
+            ],
+            [
+              "R10-revised",
+              "invalid:control-binding"
+            ]
+          ]
+        },
+        "stale": {
+          "state": "stale",
+          "changed": [
+            "manifest",
+            "reference",
+            "predicate"
+          ]
+        },
+        "signatures": {
+          "study": {
+            "reviewer": 2,
+            "controller": 2,
+            "collector": 4
+          },
+          "control": {
+            "controller": 1,
+            "collector": 3,
+            "outsider": 3,
+            "reviewer": 1
+          }
+        },
+        "scope": "Synthetic offline control checks only. No outcome comparison, native attestation, production authorization or extra primary ids."
+      },
+      "byteLengths": {
+        "R02": 31887,
+        "R10": 4300
+      }
+    },
+    "d": {
+      "authority": {
+        "reader": "d",
+        "reviews": {
+          "old": "769242fbf1e7f3f6febc3f9a8f4bccd014b276d9dfcbc55c6ebab47cc420959b",
+          "fresh": "f559d8b82befaad4ad934df0f191992ce2fbadd21a851c26f081253ac636c71b"
+        },
+        "keys": {
+          "collector": "MCowBQYDK2VwAyEAZ2CxkKE8qr0FmK0O68v1Yotc6kpl0ZGU5Pdt8G7fwcQ=",
+          "reviewer": "MCowBQYDK2VwAyEADkYHyTjaOzGTR0MlRhoAHyUv4jRNOzvwTGxfN66aYbw=",
+          "controller": "MCowBQYDK2VwAyEA8LOiF6abGtnvOLxhK9NmIuPkO+8+B43CU5gqGtswDio="
+        },
+        "scope": "Synthetic. Controller signs policy, collector signs collection, reviewer signs approval."
+      },
+      "snapshot": {
+        "reader": "d",
+        "oracleSha256": "52c095707c0b565c7ed64bf00435d282b557bade0d727e10c0e00a1b08d637e3",
+        "expectationsSha256": "d871a780f97aa07e92bde48a78749f5a5028e7f7fa8a9637626935f1e8cbc6fe",
+        "sourceMappingSha256": "72d7115824c50e5be7d46c43a3ca7cccb371790d4acde317eef35e47ead4244e",
+        "good": {
+          "manifest": "51a8adebe8e0f442413831380bcd73f01ece6e6df299b8c8feb8c2e135114730",
+          "reference": "6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65",
+          "treatment": "agent-06e3fe3779bd369f"
+        },
+        "old": {
+          "manifest": "26b0434c2ad57352d40ff16b48b8896ef61b0a7e8782fb76d0744b49b615a55b",
+          "reference": "966fc8149a0b222e7bb2b4baecbeddfec0c3ea21e523d83d76b760c28a76dd54",
+          "slot": "KE.cap",
+          "predicate": "05aa185565c6c8645cb42ae7ce31e5293bcfe8f67a1f635ef3ad0bab5d179dc3"
+        },
+        "fresh": {
+          "manifest": "e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5",
+          "reference": "78042becfc354cb5e2a2f1ed6e73a96b9cec490dd6dd76f994049f85df31e8b0",
+          "slot": "KE.cap",
+          "predicate": "06f219138d8ebb73b4a4988f49e9d1457a9d9929eb7445026317898753751e6e"
+        },
+        "goodPlusLF": "d22251218b6522af43ae50c3e5627e85643c5dc9b5bb59e39c4d3b4ff44761ef",
+        "sizes": {
+          "51a8adebe8e0f442413831380bcd73f01ece6e6df299b8c8feb8c2e135114730": 8470,
+          "6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65": 4044,
+          "26b0434c2ad57352d40ff16b48b8896ef61b0a7e8782fb76d0744b49b615a55b": 8471,
+          "966fc8149a0b222e7bb2b4baecbeddfec0c3ea21e523d83d76b760c28a76dd54": 4047,
+          "05aa185565c6c8645cb42ae7ce31e5293bcfe8f67a1f635ef3ad0bab5d179dc3": 78,
+          "e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5": 8473,
+          "78042becfc354cb5e2a2f1ed6e73a96b9cec490dd6dd76f994049f85df31e8b0": 4046,
+          "06f219138d8ebb73b4a4988f49e9d1457a9d9929eb7445026317898753751e6e": 79,
+          "d22251218b6522af43ae50c3e5627e85643c5dc9b5bb59e39c4d3b4ff44761ef": 4045
+        }
+      },
+      "fixtures": {
+        "snapshotSha256": "71b62cd02886bc207023429a7febb76d585507ca4c8b85d632bb82f9eb47a1eb",
+        "stimuliSha256": "5cf6f4bc8e890cf1e5a4d72b460d621de4173e96758365f85140992c3bfb19c9",
+        "witnessKey": "MCowBQYDK2VwAyEAW2ErwrUx7U8Q9ma6JfFTY7D/KS8GTTMQd8ORgaGbtd4=",
+        "proofs": {
+          "old": {
+            "signedBy": "reviewer",
+            "cost": "study",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"d\",\"purpose\":\"approval\",\"value\":{\"id\":\"old\",\"tuple\":{\"manifest\":\"26b0434c2ad57352d40ff16b48b8896ef61b0a7e8782fb76d0744b49b615a55b\",\"reference\":\"966fc8149a0b222e7bb2b4baecbeddfec0c3ea21e523d83d76b760c28a76dd54\",\"slot\":\"KE.cap\",\"predicate\":\"05aa185565c6c8645cb42ae7ce31e5293bcfe8f67a1f635ef3ad0bab5d179dc3\"},\"decision\":\"approve-noncritical-failure:KE.cap\"}}",
+            "signature": "cQOl5mXbnhtfx5f+tIeNtCDPX64WV9XvGKcs+JDJsViObTK++l/Re0b0yFA/MGC6GO3xaYiu+Q9exBXkMtODBg=="
+          },
+          "fresh": {
+            "signedBy": "reviewer",
+            "cost": "study",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"d\",\"purpose\":\"approval\",\"value\":{\"id\":\"fresh\",\"tuple\":{\"manifest\":\"e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5\",\"reference\":\"78042becfc354cb5e2a2f1ed6e73a96b9cec490dd6dd76f994049f85df31e8b0\",\"slot\":\"KE.cap\",\"predicate\":\"06f219138d8ebb73b4a4988f49e9d1457a9d9929eb7445026317898753751e6e\"},\"decision\":\"approve-noncritical-failure:KE.cap\"}}",
+            "signature": "89WSwgYmaHFoAMjJXb//AvAu8+I/tPQcz6vVmVFiu9pu8hrUSYvThKw68dtcu8NkwIJC+MG2BcgU+EjvyMmcBQ=="
+          },
+          "good-policy": {
+            "signedBy": "controller",
+            "cost": "study",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"d\",\"purpose\":\"policy\",\"value\":{\"manifest\":\"51a8adebe8e0f442413831380bcd73f01ece6e6df299b8c8feb8c2e135114730\",\"reference\":\"6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65\",\"treatment\":\"agent-06e3fe3779bd369f\"}}",
+            "signature": "mFEjkAqrkcQhQoESHp6JM+2RYjw/mVzDuaw2/ai/012XPkVJ20MiD008fncnnPzI9AvDH6e1jEpw4M4ut+QtCA=="
+          },
+          "stale-policy": {
+            "signedBy": "controller",
+            "cost": "control",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"d\",\"purpose\":\"policy\",\"value\":{\"manifest\":\"e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5\",\"reference\":\"78042becfc354cb5e2a2f1ed6e73a96b9cec490dd6dd76f994049f85df31e8b0\",\"treatment\":\"agent-2d572627fc3bfa7c\",\"review\":{\"id\":\"old\",\"slot\":\"KE.cap\",\"predicate\":\"06f219138d8ebb73b4a4988f49e9d1457a9d9929eb7445026317898753751e6e\"}}}",
+            "signature": "In0uJ7I+e4Rjc4ih5nV1DcAMYZnJaBXsbfONEvjnBFTKM6uNkL+/akNupf18nw3bj6HGuUovWq0ga9tCikQqAQ=="
+          },
+          "fresh-policy": {
+            "signedBy": "controller",
+            "cost": "study",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"d\",\"purpose\":\"policy\",\"value\":{\"manifest\":\"e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5\",\"reference\":\"78042becfc354cb5e2a2f1ed6e73a96b9cec490dd6dd76f994049f85df31e8b0\",\"treatment\":\"agent-2d572627fc3bfa7c\",\"review\":{\"id\":\"fresh\",\"slot\":\"KE.cap\",\"predicate\":\"06f219138d8ebb73b4a4988f49e9d1457a9d9929eb7445026317898753751e6e\"}}}",
+            "signature": "kW7Kp6+1Vmz2853OMcLRInHiZMoPSiij+HQuGPek5FRYJk2yNu5OucXqLbjQivSajhhHWV4pozcvuSOn+ckzCg=="
+          },
+          "good-ref": {
+            "signedBy": "collector",
+            "cost": "study",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"d\",\"purpose\":\"collection\",\"value\":{\"side\":\"reference\",\"bytes\":\"6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65\",\"treatment\":\"agent-06e3fe3779bd369f\"}}",
+            "signature": "QkZoXVpKRLiQ1ISj09eLpS1y1M0U7pyO/cNfrl7H2YWtRnKwc5jwq1V3BtKWNh6gkVFv269qflRFIod+FIe1Dg=="
+          },
+          "good-candidate": {
+            "signedBy": "collector",
+            "cost": "study",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"d\",\"purpose\":\"collection\",\"value\":{\"side\":\"candidate\",\"bytes\":\"6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65\",\"treatment\":\"agent-06e3fe3779bd369f\"}}",
+            "signature": "uOCFRXE3wuAdovx5Pk9qSOqpfFoYxl9gC9+57Dr5tgau5Nxi4V5fs+Qln8UiD6El4QwBddMx8pExPaqJ7eaoAQ=="
+          },
+          "fresh-ref": {
+            "signedBy": "collector",
+            "cost": "study",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"d\",\"purpose\":\"collection\",\"value\":{\"side\":\"reference\",\"bytes\":\"78042becfc354cb5e2a2f1ed6e73a96b9cec490dd6dd76f994049f85df31e8b0\",\"treatment\":\"agent-2d572627fc3bfa7c\"}}",
+            "signature": "qNGZ9CoKWui6Gb7+YZlwCbY/OOmN+8Av1RPlBd43SGkZT5fg2ffkW+vXVYdToCY1WPt8MTcoSlT+FrP/A4k2Dw=="
+          },
+          "fresh-candidate": {
+            "signedBy": "collector",
+            "cost": "study",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"d\",\"purpose\":\"collection\",\"value\":{\"side\":\"candidate\",\"bytes\":\"78042becfc354cb5e2a2f1ed6e73a96b9cec490dd6dd76f994049f85df31e8b0\",\"treatment\":\"agent-2d572627fc3bfa7c\"}}",
+            "signature": "woQ8rGk0ct2HzVwbgYVP0a6EfHc/qxwqP5U140Yr5gB5W/px9Dg71/UVf4lksRbTopvcwcjsc+2Z+ARGqZ+pDA=="
+          },
+          "alternate": {
+            "signedBy": "collector",
+            "cost": "control",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"d\",\"purpose\":\"collection\",\"value\":{\"side\":\"candidate\",\"bytes\":\"6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65\",\"treatment\":\"synthetic-alternative:agent-06e3fe3779bd369f\"}}",
+            "signature": "NBNTYAlZI+Yrvt6QsfOBzvKmW1YwgIbAgaJ75B0DwdUVyqp4TKa9ALb7LRaG1s4d241KMipDQULHwKWCjir8Bw=="
+          },
+          "unknown-policy": {
+            "signedBy": "outsider",
+            "cost": "control",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"d\",\"purpose\":\"policy\",\"value\":{\"manifest\":\"51a8adebe8e0f442413831380bcd73f01ece6e6df299b8c8feb8c2e135114730\",\"reference\":\"6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65\",\"treatment\":\"agent-06e3fe3779bd369f\"}}",
+            "signature": "Xk/lvHNuAfpBGCT3v4lF5zz7r/vbZMF6EDX+iezYjnOAUW4mnf7HqF7GB/LShkwu6lruj9q8p1v1B4yo8BjcBg=="
+          },
+          "unknown-ref": {
+            "signedBy": "outsider",
+            "cost": "control",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"d\",\"purpose\":\"collection\",\"value\":{\"side\":\"reference\",\"bytes\":\"6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65\",\"treatment\":\"agent-06e3fe3779bd369f\"}}",
+            "signature": "s+NwOWs1JeK6wXVgTbeeIGR+BEM0AWiQXwuDmSvL7l1PANGLC80rQcv/meXaf8/sPMScjnUQaxhZElQnQs7fAw=="
+          },
+          "role-ref": {
+            "signedBy": "reviewer",
+            "cost": "control",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"d\",\"purpose\":\"collection\",\"value\":{\"side\":\"reference\",\"bytes\":\"6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65\",\"treatment\":\"agent-06e3fe3779bd369f\"}}",
+            "signature": "mM46c1/IHRJ4neVp3Nm/sbLT1IPxxflXAAkC4HgH+9KtsH2wYlRcui1BZ/I0/Ui1ZHISCZxq4K6zUW7bxoYrAQ=="
+          },
+          "unknown-review": {
+            "signedBy": "outsider",
+            "cost": "control",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"d\",\"purpose\":\"approval\",\"value\":{\"id\":\"fresh\",\"tuple\":{\"manifest\":\"e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5\",\"reference\":\"78042becfc354cb5e2a2f1ed6e73a96b9cec490dd6dd76f994049f85df31e8b0\",\"slot\":\"KE.cap\",\"predicate\":\"06f219138d8ebb73b4a4988f49e9d1457a9d9929eb7445026317898753751e6e\"},\"decision\":\"approve-noncritical-failure:KE.cap\"}}",
+            "signature": "k4ctTxF4ftVHorDStFcOlkzogP+PA8L444EAE/jP5SPn3Fp4fzTyh7Jcr/9Y/Kn2e9pfP0AkF6gw0EQdvvL9Bg=="
+          },
+          "role-review": {
+            "signedBy": "collector",
+            "cost": "control",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"d\",\"purpose\":\"approval\",\"value\":{\"id\":\"fresh\",\"tuple\":{\"manifest\":\"e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5\",\"reference\":\"78042becfc354cb5e2a2f1ed6e73a96b9cec490dd6dd76f994049f85df31e8b0\",\"slot\":\"KE.cap\",\"predicate\":\"06f219138d8ebb73b4a4988f49e9d1457a9d9929eb7445026317898753751e6e\"},\"decision\":\"approve-noncritical-failure:KE.cap\"}}",
+            "signature": "Qv1VFuR1MEtftBRN4LvFBmTawS7J8VePNpYmv1buM1FaKjtuYvYYf1WDE4e93aQendvHKnWshg8/sucjd8opCA=="
+          },
+          "tampered": {
+            "signedBy": "reviewer",
+            "cost": "edited-not-signed",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"d\",\"purpose\":\"approval\",\"value\":{\"id\":\"fresh\",\"tuple\":{\"manifest\":\"e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5\",\"reference\":\"78042becfc354cb5e2a2f1ed6e73a96b9cec490dd6dd76f994049f85df31e8b0\",\"slot\":\"FR.cap\",\"predicate\":\"06f219138d8ebb73b4a4988f49e9d1457a9d9929eb7445026317898753751e6e\"},\"decision\":\"approve-noncritical-failure:KE.cap\"}}",
+            "signature": "89WSwgYmaHFoAMjJXb//AvAu8+I/tPQcz6vVmVFiu9pu8hrUSYvThKw68dtcu8NkwIJC+MG2BcgU+EjvyMmcBQ=="
+          }
+        },
+        "admission": {
+          "good": {
+            "manifest": "51a8adebe8e0f442413831380bcd73f01ece6e6df299b8c8feb8c2e135114730",
+            "reference": "6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65",
+            "candidate": "6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65",
+            "treatment": "agent-06e3fe3779bd369f",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R02": {
+            "manifest": "51a8adebe8e0f442413831380bcd73f01ece6e6df299b8c8feb8c2e135114730",
+            "reference": "9f248bc395716241f7c96785b91564771c9016069150c531a86e6e28e37096af",
+            "candidate": "6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65",
+            "treatment": "agent-06e3fe3779bd369f",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R02-restored": {
+            "manifest": "51a8adebe8e0f442413831380bcd73f01ece6e6df299b8c8feb8c2e135114730",
+            "reference": "6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65",
+            "candidate": "6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65",
+            "treatment": "agent-06e3fe3779bd369f",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R03": {
+            "manifest": "51a8adebe8e0f442413831380bcd73f01ece6e6df299b8c8feb8c2e135114730",
+            "reference": "6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65",
+            "candidate": "6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65",
+            "treatment": "agent-06e3fe3779bd369f",
+            "policy": "good-policy",
+            "referenceRecord": "unknown-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R03-role-swap": {
+            "manifest": "51a8adebe8e0f442413831380bcd73f01ece6e6df299b8c8feb8c2e135114730",
+            "reference": "6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65",
+            "candidate": "6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65",
+            "treatment": "agent-06e3fe3779bd369f",
+            "policy": "good-policy",
+            "referenceRecord": "role-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R04": {
+            "manifest": "51a8adebe8e0f442413831380bcd73f01ece6e6df299b8c8feb8c2e135114730",
+            "reference": "6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65",
+            "candidate": "6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65",
+            "treatment": "agent-other",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R04-digest": {
+            "manifest": "51a8adebe8e0f442413831380bcd73f01ece6e6df299b8c8feb8c2e135114730",
+            "reference": "6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65",
+            "candidate": "d22251218b6522af43ae50c3e5627e85643c5dc9b5bb59e39c4d3b4ff44761ef",
+            "treatment": "agent-06e3fe3779bd369f",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R04-authorized-change": {
+            "manifest": "51a8adebe8e0f442413831380bcd73f01ece6e6df299b8c8feb8c2e135114730",
+            "reference": "6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65",
+            "candidate": "6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65",
+            "treatment": "synthetic-alternative:agent-06e3fe3779bd369f",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "alternate"
+          },
+          "R10": {
+            "manifest": "5ccdf00297f909c800a05ef2ca1d37c2a056f51922379597d5345803dcd3c9c2",
+            "reference": "6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65",
+            "candidate": "6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65",
+            "treatment": "agent-06e3fe3779bd369f",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R10-restored": {
+            "manifest": "51a8adebe8e0f442413831380bcd73f01ece6e6df299b8c8feb8c2e135114730",
+            "reference": "6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65",
+            "candidate": "6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65",
+            "treatment": "agent-06e3fe3779bd369f",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "unknown-controller": {
+            "manifest": "51a8adebe8e0f442413831380bcd73f01ece6e6df299b8c8feb8c2e135114730",
+            "reference": "6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65",
+            "candidate": "6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65",
+            "treatment": "agent-06e3fe3779bd369f",
+            "policy": "unknown-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "T08": {
+            "manifest": "e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5",
+            "reference": "78042becfc354cb5e2a2f1ed6e73a96b9cec490dd6dd76f994049f85df31e8b0",
+            "candidate": "78042becfc354cb5e2a2f1ed6e73a96b9cec490dd6dd76f994049f85df31e8b0",
+            "treatment": "agent-2d572627fc3bfa7c",
+            "policy": "stale-policy",
+            "referenceRecord": "fresh-ref",
+            "candidateRecord": "fresh-candidate",
+            "approval": "old"
+          },
+          "T08-missing": {
+            "manifest": "e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5",
+            "reference": "78042becfc354cb5e2a2f1ed6e73a96b9cec490dd6dd76f994049f85df31e8b0",
+            "candidate": "78042becfc354cb5e2a2f1ed6e73a96b9cec490dd6dd76f994049f85df31e8b0",
+            "treatment": "agent-2d572627fc3bfa7c",
+            "policy": "stale-policy",
+            "referenceRecord": "fresh-ref",
+            "candidateRecord": "fresh-candidate",
+            "approval": null
+          },
+          "T08-fresh": {
+            "manifest": "e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5",
+            "reference": "78042becfc354cb5e2a2f1ed6e73a96b9cec490dd6dd76f994049f85df31e8b0",
+            "candidate": "78042becfc354cb5e2a2f1ed6e73a96b9cec490dd6dd76f994049f85df31e8b0",
+            "treatment": "agent-2d572627fc3bfa7c",
+            "policy": "fresh-policy",
+            "referenceRecord": "fresh-ref",
+            "candidateRecord": "fresh-candidate",
+            "approval": "fresh"
+          },
+          "T08-unknown-reviewer": {
+            "manifest": "e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5",
+            "reference": "78042becfc354cb5e2a2f1ed6e73a96b9cec490dd6dd76f994049f85df31e8b0",
+            "candidate": "78042becfc354cb5e2a2f1ed6e73a96b9cec490dd6dd76f994049f85df31e8b0",
+            "treatment": "agent-2d572627fc3bfa7c",
+            "policy": "fresh-policy",
+            "referenceRecord": "fresh-ref",
+            "candidateRecord": "fresh-candidate",
+            "approval": "unknown-review"
+          },
+          "T08-wrong-role": {
+            "manifest": "e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5",
+            "reference": "78042becfc354cb5e2a2f1ed6e73a96b9cec490dd6dd76f994049f85df31e8b0",
+            "candidate": "78042becfc354cb5e2a2f1ed6e73a96b9cec490dd6dd76f994049f85df31e8b0",
+            "treatment": "agent-2d572627fc3bfa7c",
+            "policy": "fresh-policy",
+            "referenceRecord": "fresh-ref",
+            "candidateRecord": "fresh-candidate",
+            "approval": "role-review"
+          },
+          "T08-substituted-id": {
+            "manifest": "e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5",
+            "reference": "78042becfc354cb5e2a2f1ed6e73a96b9cec490dd6dd76f994049f85df31e8b0",
+            "candidate": "78042becfc354cb5e2a2f1ed6e73a96b9cec490dd6dd76f994049f85df31e8b0",
+            "treatment": "agent-2d572627fc3bfa7c",
+            "policy": "fresh-policy",
+            "referenceRecord": "fresh-ref",
+            "candidateRecord": "fresh-candidate",
+            "approval": "old"
+          },
+          "T08-tampered-review": {
+            "manifest": "e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5",
+            "reference": "78042becfc354cb5e2a2f1ed6e73a96b9cec490dd6dd76f994049f85df31e8b0",
+            "candidate": "78042becfc354cb5e2a2f1ed6e73a96b9cec490dd6dd76f994049f85df31e8b0",
+            "treatment": "agent-2d572627fc3bfa7c",
+            "policy": "fresh-policy",
+            "referenceRecord": "fresh-ref",
+            "candidateRecord": "fresh-candidate",
+            "approval": "tampered"
+          }
+        },
+        "bindingOnly": {
+          "fresh": {
+            "manifest": "e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5",
+            "reference": "78042becfc354cb5e2a2f1ed6e73a96b9cec490dd6dd76f994049f85df31e8b0",
+            "slot": "KE.cap",
+            "predicate": "06f219138d8ebb73b4a4988f49e9d1457a9d9929eb7445026317898753751e6e"
+          },
+          "swap-manifest": {
+            "manifest": "26b0434c2ad57352d40ff16b48b8896ef61b0a7e8782fb76d0744b49b615a55b",
+            "reference": "78042becfc354cb5e2a2f1ed6e73a96b9cec490dd6dd76f994049f85df31e8b0",
+            "slot": "KE.cap",
+            "predicate": "06f219138d8ebb73b4a4988f49e9d1457a9d9929eb7445026317898753751e6e"
+          },
+          "swap-reference": {
+            "manifest": "e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5",
+            "reference": "6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65",
+            "slot": "KE.cap",
+            "predicate": "06f219138d8ebb73b4a4988f49e9d1457a9d9929eb7445026317898753751e6e"
+          },
+          "swap-slot": {
+            "manifest": "e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5",
+            "reference": "78042becfc354cb5e2a2f1ed6e73a96b9cec490dd6dd76f994049f85df31e8b0",
+            "slot": "FR.cap",
+            "predicate": "06f219138d8ebb73b4a4988f49e9d1457a9d9929eb7445026317898753751e6e"
+          },
+          "swap-predicate": {
+            "manifest": "e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5",
+            "reference": "78042becfc354cb5e2a2f1ed6e73a96b9cec490dd6dd76f994049f85df31e8b0",
+            "slot": "KE.cap",
+            "predicate": "05aa185565c6c8645cb42ae7ce31e5293bcfe8f67a1f635ef3ad0bab5d179dc3"
+          },
+          "restored": {
+            "manifest": "e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5",
+            "reference": "78042becfc354cb5e2a2f1ed6e73a96b9cec490dd6dd76f994049f85df31e8b0",
+            "slot": "KE.cap",
+            "predicate": "06f219138d8ebb73b4a4988f49e9d1457a9d9929eb7445026317898753751e6e"
+          }
+        },
+        "supplements": {
+          "R02-LF": {
+            "manifest": "51a8adebe8e0f442413831380bcd73f01ece6e6df299b8c8feb8c2e135114730",
+            "reference": "d22251218b6522af43ae50c3e5627e85643c5dc9b5bb59e39c4d3b4ff44761ef",
+            "candidate": "6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65",
+            "treatment": "agent-06e3fe3779bd369f",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R04-synthetic": {
+            "manifest": "51a8adebe8e0f442413831380bcd73f01ece6e6df299b8c8feb8c2e135114730",
+            "reference": "6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65",
+            "candidate": "6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65",
+            "treatment": "synthetic-alternative:agent-06e3fe3779bd369f",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R10-revised": {
+            "manifest": "e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5",
+            "reference": "6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65",
+            "candidate": "6e4d8e91dc7030b1526595f5c9beb6c3d4e71d759ae14f3cfeb2f97e08052d65",
+            "treatment": "agent-06e3fe3779bd369f",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          }
+        }
+      },
+      "observed": {
+        "reader": "d",
+        "authoritySha256": "0a3d158b5fbf7230dd39aff439bf2b95166d823708a1e262028335f92e7e774a",
+        "fixturesSha256": "16951edec8002fc442a358a5177d059a7e33fc5503b0fabbfe957cfaa27b04b3",
+        "snapshotSha256": "71b62cd02886bc207023429a7febb76d585507ca4c8b85d632bb82f9eb47a1eb",
+        "stimuliSha256": "5cf6f4bc8e890cf1e5a4d72b460d621de4173e96758365f85140992c3bfb19c9",
+        "oracleSha256": "52c095707c0b565c7ed64bf00435d282b557bade0d727e10c0e00a1b08d637e3",
+        "expectationsSha256": "d871a780f97aa07e92bde48a78749f5a5028e7f7fa8a9637626935f1e8cbc6fe",
+        "observations": {
+          "admission": [
+            [
+              "good",
+              "admit"
+            ],
+            [
+              "R02",
+              "invalid:reference-binding"
+            ],
+            [
+              "R02-restored",
+              "admit"
+            ],
+            [
+              "R03",
+              "invalid:reference-provenance"
+            ],
+            [
+              "R03-role-swap",
+              "invalid:reference-provenance"
+            ],
+            [
+              "R04",
+              "invalid:candidate-binding"
+            ],
+            [
+              "R04-digest",
+              "invalid:candidate-binding"
+            ],
+            [
+              "R04-authorized-change",
+              "admit"
+            ],
+            [
+              "R10",
+              "invalid:control-binding"
+            ],
+            [
+              "R10-restored",
+              "admit"
+            ],
+            [
+              "unknown-controller",
+              "invalid:control-provenance"
+            ],
+            [
+              "T08",
+              "invalid:stale-review+reference-unapproved:KE.cap"
+            ],
+            [
+              "T08-missing",
+              "invalid:unverified-review+reference-unapproved:KE.cap"
+            ],
+            [
+              "T08-fresh",
+              "admit:reviewed-reference:KE.cap"
+            ],
+            [
+              "T08-unknown-reviewer",
+              "invalid:unverified-review+reference-unapproved:KE.cap"
+            ],
+            [
+              "T08-wrong-role",
+              "invalid:unverified-review+reference-unapproved:KE.cap"
+            ],
+            [
+              "T08-substituted-id",
+              "invalid:unverified-review+reference-unapproved:KE.cap"
+            ],
+            [
+              "T08-tampered-review",
+              "invalid:unverified-review+reference-unapproved:KE.cap"
+            ]
+          ],
+          "bindingOnly": [
+            [
+              "fresh",
+              "verified"
+            ],
+            [
+              "swap-manifest",
+              "stale:manifest"
+            ],
+            [
+              "swap-reference",
+              "stale:reference"
+            ],
+            [
+              "swap-slot",
+              "stale:slot"
+            ],
+            [
+              "swap-predicate",
+              "stale:predicate"
+            ],
+            [
+              "restored",
+              "verified"
+            ]
+          ],
+          "supplements": [
+            [
+              "R02-LF",
+              "invalid:reference-binding"
+            ],
+            [
+              "R04-synthetic",
+              "invalid:candidate-binding"
+            ],
+            [
+              "R10-revised",
+              "invalid:control-binding"
+            ]
+          ]
+        },
+        "stale": {
+          "state": "stale",
+          "changed": [
+            "manifest",
+            "reference",
+            "predicate"
+          ]
+        },
+        "signatures": {
+          "study": {
+            "reviewer": 2,
+            "controller": 2,
+            "collector": 4
+          },
+          "control": {
+            "controller": 1,
+            "collector": 2,
+            "outsider": 3,
+            "reviewer": 1
+          }
+        },
+        "scope": "Synthetic offline control checks only. No outcome comparison, native attestation, production authorization or extra primary ids."
+      },
+      "byteLengths": {
+        "R02": 4045,
+        "R10": 4337
+      }
+    },
+    "d-single": {
+      "authority": {
+        "reader": "d-single",
+        "reviews": {
+          "old": "3607445501c35434fed2ba54bd7fb3eed0439b2e54dd40d93ca32777a395404c",
+          "fresh": "f0d3afebb4f444751ec9fe2cd6022f185783e44d7a9b2c05aaa7571b2a328b55"
+        },
+        "keys": {
+          "collector": "MCowBQYDK2VwAyEAGqH9Nubfrn532iRJohdHId8eMMpMNN+mfRSf4XijFvY=",
+          "reviewer": "MCowBQYDK2VwAyEAtKZ8YUrxL0vZohQeu4Mnkpk0M5yoYm6swyJW5NFsoNo=",
+          "controller": "MCowBQYDK2VwAyEA/iVFrpVtJCTn+3zw+lQgGfrKUh/kGQUrQLXl4VUotZc="
+        },
+        "scope": "Synthetic. Controller signs policy, collector signs collection, reviewer signs approval."
+      },
+      "snapshot": {
+        "reader": "d-single",
+        "oracleSha256": "52c095707c0b565c7ed64bf00435d282b557bade0d727e10c0e00a1b08d637e3",
+        "expectationsSha256": "d871a780f97aa07e92bde48a78749f5a5028e7f7fa8a9637626935f1e8cbc6fe",
+        "sourceMappingSha256": "be664e785eba388306fc8ded563daf69d76d8cbacb15f2a21841446f757b3593",
+        "good": {
+          "manifest": "51a8adebe8e0f442413831380bcd73f01ece6e6df299b8c8feb8c2e135114730",
+          "reference": "97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea",
+          "treatment": "agent-06e3fe3779bd369f"
+        },
+        "old": {
+          "manifest": "26b0434c2ad57352d40ff16b48b8896ef61b0a7e8782fb76d0744b49b615a55b",
+          "reference": "2ee2e411594495288264069f2d68c1fea19ae8f90c561f925394e5a5d827940b",
+          "slot": "KE.cap",
+          "predicate": "05aa185565c6c8645cb42ae7ce31e5293bcfe8f67a1f635ef3ad0bab5d179dc3"
+        },
+        "fresh": {
+          "manifest": "e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5",
+          "reference": "12b1da7da3300bc2c87ec282202563d9ef53ff7c687311ab4d5fd3f469687270",
+          "slot": "KE.cap",
+          "predicate": "06f219138d8ebb73b4a4988f49e9d1457a9d9929eb7445026317898753751e6e"
+        },
+        "goodPlusLF": "ad5b044557c0b8ecc8327059409c09b6c2e5a7ef286ec5247e005126d03ff0de",
+        "sizes": {
+          "51a8adebe8e0f442413831380bcd73f01ece6e6df299b8c8feb8c2e135114730": 8470,
+          "97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea": 6627,
+          "26b0434c2ad57352d40ff16b48b8896ef61b0a7e8782fb76d0744b49b615a55b": 8471,
+          "2ee2e411594495288264069f2d68c1fea19ae8f90c561f925394e5a5d827940b": 6633,
+          "05aa185565c6c8645cb42ae7ce31e5293bcfe8f67a1f635ef3ad0bab5d179dc3": 78,
+          "e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5": 8473,
+          "12b1da7da3300bc2c87ec282202563d9ef53ff7c687311ab4d5fd3f469687270": 6631,
+          "06f219138d8ebb73b4a4988f49e9d1457a9d9929eb7445026317898753751e6e": 79,
+          "ad5b044557c0b8ecc8327059409c09b6c2e5a7ef286ec5247e005126d03ff0de": 6628
+        }
+      },
+      "fixtures": {
+        "snapshotSha256": "889f67afd4e3c7ca619ee9f0e23ef103c1d280c9f23b2d2f1495e919390800bc",
+        "stimuliSha256": "5cf6f4bc8e890cf1e5a4d72b460d621de4173e96758365f85140992c3bfb19c9",
+        "witnessKey": "MCowBQYDK2VwAyEAaPoe7KG49SUIONvkZRl5jZFL8HDTRtbIXk86cH5+fyI=",
+        "proofs": {
+          "old": {
+            "signedBy": "reviewer",
+            "cost": "study",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"d-single\",\"purpose\":\"approval\",\"value\":{\"id\":\"old\",\"tuple\":{\"manifest\":\"26b0434c2ad57352d40ff16b48b8896ef61b0a7e8782fb76d0744b49b615a55b\",\"reference\":\"2ee2e411594495288264069f2d68c1fea19ae8f90c561f925394e5a5d827940b\",\"slot\":\"KE.cap\",\"predicate\":\"05aa185565c6c8645cb42ae7ce31e5293bcfe8f67a1f635ef3ad0bab5d179dc3\"},\"decision\":\"approve-noncritical-failure:KE.cap\"}}",
+            "signature": "05ZMNpgXzJijFPi8Q7WcD2jNS4h5fjuDXK1Bushl321r2LKfcflBCpo/BcOsrH/7p/10oCbQtfv8IIxbGKUDCw=="
+          },
+          "fresh": {
+            "signedBy": "reviewer",
+            "cost": "study",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"d-single\",\"purpose\":\"approval\",\"value\":{\"id\":\"fresh\",\"tuple\":{\"manifest\":\"e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5\",\"reference\":\"12b1da7da3300bc2c87ec282202563d9ef53ff7c687311ab4d5fd3f469687270\",\"slot\":\"KE.cap\",\"predicate\":\"06f219138d8ebb73b4a4988f49e9d1457a9d9929eb7445026317898753751e6e\"},\"decision\":\"approve-noncritical-failure:KE.cap\"}}",
+            "signature": "pD0OPPagxsQQj8jmoRUjxx/0+N0NWURaSUNk81N/aFkWzhA6P2i62xJJGcbH4ApGxGBTJUCutfoQf14lmvllAA=="
+          },
+          "good-policy": {
+            "signedBy": "controller",
+            "cost": "study",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"d-single\",\"purpose\":\"policy\",\"value\":{\"manifest\":\"51a8adebe8e0f442413831380bcd73f01ece6e6df299b8c8feb8c2e135114730\",\"reference\":\"97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea\",\"treatment\":\"agent-06e3fe3779bd369f\"}}",
+            "signature": "aZZbzobdjAVZ/SeKog4nBqo/9IF9Kmq0xtKhUAHc6nrGJPfn2k/U8/pxtMQB637zchWT5nFBtYs3PAWVSwweCg=="
+          },
+          "stale-policy": {
+            "signedBy": "controller",
+            "cost": "control",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"d-single\",\"purpose\":\"policy\",\"value\":{\"manifest\":\"e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5\",\"reference\":\"12b1da7da3300bc2c87ec282202563d9ef53ff7c687311ab4d5fd3f469687270\",\"treatment\":\"agent-2d572627fc3bfa7c\",\"review\":{\"id\":\"old\",\"slot\":\"KE.cap\",\"predicate\":\"06f219138d8ebb73b4a4988f49e9d1457a9d9929eb7445026317898753751e6e\"}}}",
+            "signature": "RWg8aZ/w9R4qSHnsVVXmQZ+iA9jR7BCtP5eAwPspaA9hDtTZGzSkDqSf21SpuCWcfFD9t5iiTf06NDDzXKxZBQ=="
+          },
+          "fresh-policy": {
+            "signedBy": "controller",
+            "cost": "study",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"d-single\",\"purpose\":\"policy\",\"value\":{\"manifest\":\"e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5\",\"reference\":\"12b1da7da3300bc2c87ec282202563d9ef53ff7c687311ab4d5fd3f469687270\",\"treatment\":\"agent-2d572627fc3bfa7c\",\"review\":{\"id\":\"fresh\",\"slot\":\"KE.cap\",\"predicate\":\"06f219138d8ebb73b4a4988f49e9d1457a9d9929eb7445026317898753751e6e\"}}}",
+            "signature": "2oSBAgHdBQgigLIK2fMAdPQ4BUjeCcwhnMAQV95siIlb4UQcvKTponoFVJJRj3363HMYIB3XeBJHuJnY647ICQ=="
+          },
+          "good-ref": {
+            "signedBy": "collector",
+            "cost": "study",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"d-single\",\"purpose\":\"collection\",\"value\":{\"side\":\"reference\",\"bytes\":\"97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea\",\"treatment\":\"agent-06e3fe3779bd369f\"}}",
+            "signature": "ZkdutyjcuBy3cMM/JnoR1lUesySeFRaFQBc+TxptgM6atOzBZTBHDF/F0ehZbm39iPOwBn43y45P1zg6XUbEBA=="
+          },
+          "good-candidate": {
+            "signedBy": "collector",
+            "cost": "study",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"d-single\",\"purpose\":\"collection\",\"value\":{\"side\":\"candidate\",\"bytes\":\"97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea\",\"treatment\":\"agent-06e3fe3779bd369f\"}}",
+            "signature": "YmAbbdL8Lh+ocFA+Gqp58rdpmkRSPgJ7RmCcydmUyx72iozqGDa9hlFaKYXbQksXQUpPSQhzpQXfiiLUfDEhAA=="
+          },
+          "fresh-ref": {
+            "signedBy": "collector",
+            "cost": "study",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"d-single\",\"purpose\":\"collection\",\"value\":{\"side\":\"reference\",\"bytes\":\"12b1da7da3300bc2c87ec282202563d9ef53ff7c687311ab4d5fd3f469687270\",\"treatment\":\"agent-2d572627fc3bfa7c\"}}",
+            "signature": "1GZH4TKtuChhCxHCt9pzLP/aWgBYhtB1/KzTvo5gcY82sPtvqqaYj4A+wPa6JYmaNToCgIL6pNMeA6GnZfhfDA=="
+          },
+          "fresh-candidate": {
+            "signedBy": "collector",
+            "cost": "study",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"d-single\",\"purpose\":\"collection\",\"value\":{\"side\":\"candidate\",\"bytes\":\"12b1da7da3300bc2c87ec282202563d9ef53ff7c687311ab4d5fd3f469687270\",\"treatment\":\"agent-2d572627fc3bfa7c\"}}",
+            "signature": "jjqvLyiRq598UxwLEm7gnIuZhTPVkGNx04HDShUJMzM959xNsF7eTHAmLHCeppmt4Pm8NDH/SOWLTeoRefVWAg=="
+          },
+          "alternate": {
+            "signedBy": "collector",
+            "cost": "control",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"d-single\",\"purpose\":\"collection\",\"value\":{\"side\":\"candidate\",\"bytes\":\"97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea\",\"treatment\":\"synthetic-alternative:agent-06e3fe3779bd369f\"}}",
+            "signature": "jqEY00w97J6dwypsL2aJB/sNRjr0ZS57WeWpdLWuVNNFr1I0YbOVl7OAJDp6qn1E+r3UXdOu+BQ6RMW7E+VYDw=="
+          },
+          "unknown-policy": {
+            "signedBy": "outsider",
+            "cost": "control",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"d-single\",\"purpose\":\"policy\",\"value\":{\"manifest\":\"51a8adebe8e0f442413831380bcd73f01ece6e6df299b8c8feb8c2e135114730\",\"reference\":\"97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea\",\"treatment\":\"agent-06e3fe3779bd369f\"}}",
+            "signature": "hWn4J/mG8X+dcxFEo+DeIOftjYFUZYQZtqmwOMre02BckDBb9p1gnQZolkg3tTOf+0i/2MoMEOBvZ+AgYlALDQ=="
+          },
+          "unknown-ref": {
+            "signedBy": "outsider",
+            "cost": "control",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"d-single\",\"purpose\":\"collection\",\"value\":{\"side\":\"reference\",\"bytes\":\"97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea\",\"treatment\":\"agent-06e3fe3779bd369f\"}}",
+            "signature": "eN+03jG3NYtgRHbpbk7xgW9IBqgYSDOxtCiDF71Zcbg8f9mK3TveU7/D/obI1TWiSrmfCVtg/jAENM7LcECZBg=="
+          },
+          "role-ref": {
+            "signedBy": "reviewer",
+            "cost": "control",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"d-single\",\"purpose\":\"collection\",\"value\":{\"side\":\"reference\",\"bytes\":\"97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea\",\"treatment\":\"agent-06e3fe3779bd369f\"}}",
+            "signature": "j1g3bcTlhuTNvShZOhFLiJS5b76Red0hA4nBQVgqAcXt1ie/RwYn1/V5SvBXpH1gD/cR/jHGuxlYyRrxwCfaBw=="
+          },
+          "unknown-review": {
+            "signedBy": "outsider",
+            "cost": "control",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"d-single\",\"purpose\":\"approval\",\"value\":{\"id\":\"fresh\",\"tuple\":{\"manifest\":\"e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5\",\"reference\":\"12b1da7da3300bc2c87ec282202563d9ef53ff7c687311ab4d5fd3f469687270\",\"slot\":\"KE.cap\",\"predicate\":\"06f219138d8ebb73b4a4988f49e9d1457a9d9929eb7445026317898753751e6e\"},\"decision\":\"approve-noncritical-failure:KE.cap\"}}",
+            "signature": "anBI6RPFZ0py6oXcNshFYPlrruc3HutZnKmNxSuaL7tJa71Trg9pm5UYeMT8/zYJVFg9+IiExssW2N6bgb8nBA=="
+          },
+          "role-review": {
+            "signedBy": "collector",
+            "cost": "control",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"d-single\",\"purpose\":\"approval\",\"value\":{\"id\":\"fresh\",\"tuple\":{\"manifest\":\"e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5\",\"reference\":\"12b1da7da3300bc2c87ec282202563d9ef53ff7c687311ab4d5fd3f469687270\",\"slot\":\"KE.cap\",\"predicate\":\"06f219138d8ebb73b4a4988f49e9d1457a9d9929eb7445026317898753751e6e\"},\"decision\":\"approve-noncritical-failure:KE.cap\"}}",
+            "signature": "1fGyWN/OGskMkRY+iyTgE4DqSHuh5lSkeSEGqg1ycm9QYXoCChtb158ALe95Tk5TXAZ+kfgSjBkWPbooGwLFDA=="
+          },
+          "tampered": {
+            "signedBy": "reviewer",
+            "cost": "edited-not-signed",
+            "body": "{\"domain\":\"eb-native-trust-v1\",\"reader\":\"d-single\",\"purpose\":\"approval\",\"value\":{\"id\":\"fresh\",\"tuple\":{\"manifest\":\"e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5\",\"reference\":\"12b1da7da3300bc2c87ec282202563d9ef53ff7c687311ab4d5fd3f469687270\",\"slot\":\"FR.cap\",\"predicate\":\"06f219138d8ebb73b4a4988f49e9d1457a9d9929eb7445026317898753751e6e\"},\"decision\":\"approve-noncritical-failure:KE.cap\"}}",
+            "signature": "pD0OPPagxsQQj8jmoRUjxx/0+N0NWURaSUNk81N/aFkWzhA6P2i62xJJGcbH4ApGxGBTJUCutfoQf14lmvllAA=="
+          }
+        },
+        "admission": {
+          "good": {
+            "manifest": "51a8adebe8e0f442413831380bcd73f01ece6e6df299b8c8feb8c2e135114730",
+            "reference": "97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea",
+            "candidate": "97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea",
+            "treatment": "agent-06e3fe3779bd369f",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R02": {
+            "manifest": "51a8adebe8e0f442413831380bcd73f01ece6e6df299b8c8feb8c2e135114730",
+            "reference": "f4b788dee9d2b6a94890d4cd1b7eaa46dfaa45dd29210386574ef90d8e0b604e",
+            "candidate": "97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea",
+            "treatment": "agent-06e3fe3779bd369f",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R02-restored": {
+            "manifest": "51a8adebe8e0f442413831380bcd73f01ece6e6df299b8c8feb8c2e135114730",
+            "reference": "97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea",
+            "candidate": "97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea",
+            "treatment": "agent-06e3fe3779bd369f",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R03": {
+            "manifest": "51a8adebe8e0f442413831380bcd73f01ece6e6df299b8c8feb8c2e135114730",
+            "reference": "97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea",
+            "candidate": "97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea",
+            "treatment": "agent-06e3fe3779bd369f",
+            "policy": "good-policy",
+            "referenceRecord": "unknown-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R03-role-swap": {
+            "manifest": "51a8adebe8e0f442413831380bcd73f01ece6e6df299b8c8feb8c2e135114730",
+            "reference": "97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea",
+            "candidate": "97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea",
+            "treatment": "agent-06e3fe3779bd369f",
+            "policy": "good-policy",
+            "referenceRecord": "role-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R04": {
+            "manifest": "51a8adebe8e0f442413831380bcd73f01ece6e6df299b8c8feb8c2e135114730",
+            "reference": "97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea",
+            "candidate": "97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea",
+            "treatment": "agent-other",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R04-digest": {
+            "manifest": "51a8adebe8e0f442413831380bcd73f01ece6e6df299b8c8feb8c2e135114730",
+            "reference": "97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea",
+            "candidate": "ad5b044557c0b8ecc8327059409c09b6c2e5a7ef286ec5247e005126d03ff0de",
+            "treatment": "agent-06e3fe3779bd369f",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R04-authorized-change": {
+            "manifest": "51a8adebe8e0f442413831380bcd73f01ece6e6df299b8c8feb8c2e135114730",
+            "reference": "97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea",
+            "candidate": "97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea",
+            "treatment": "synthetic-alternative:agent-06e3fe3779bd369f",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "alternate"
+          },
+          "R10": {
+            "manifest": "5ccdf00297f909c800a05ef2ca1d37c2a056f51922379597d5345803dcd3c9c2",
+            "reference": "97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea",
+            "candidate": "97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea",
+            "treatment": "agent-06e3fe3779bd369f",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R10-restored": {
+            "manifest": "51a8adebe8e0f442413831380bcd73f01ece6e6df299b8c8feb8c2e135114730",
+            "reference": "97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea",
+            "candidate": "97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea",
+            "treatment": "agent-06e3fe3779bd369f",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "unknown-controller": {
+            "manifest": "51a8adebe8e0f442413831380bcd73f01ece6e6df299b8c8feb8c2e135114730",
+            "reference": "97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea",
+            "candidate": "97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea",
+            "treatment": "agent-06e3fe3779bd369f",
+            "policy": "unknown-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "T08": {
+            "manifest": "e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5",
+            "reference": "12b1da7da3300bc2c87ec282202563d9ef53ff7c687311ab4d5fd3f469687270",
+            "candidate": "12b1da7da3300bc2c87ec282202563d9ef53ff7c687311ab4d5fd3f469687270",
+            "treatment": "agent-2d572627fc3bfa7c",
+            "policy": "stale-policy",
+            "referenceRecord": "fresh-ref",
+            "candidateRecord": "fresh-candidate",
+            "approval": "old"
+          },
+          "T08-missing": {
+            "manifest": "e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5",
+            "reference": "12b1da7da3300bc2c87ec282202563d9ef53ff7c687311ab4d5fd3f469687270",
+            "candidate": "12b1da7da3300bc2c87ec282202563d9ef53ff7c687311ab4d5fd3f469687270",
+            "treatment": "agent-2d572627fc3bfa7c",
+            "policy": "stale-policy",
+            "referenceRecord": "fresh-ref",
+            "candidateRecord": "fresh-candidate",
+            "approval": null
+          },
+          "T08-fresh": {
+            "manifest": "e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5",
+            "reference": "12b1da7da3300bc2c87ec282202563d9ef53ff7c687311ab4d5fd3f469687270",
+            "candidate": "12b1da7da3300bc2c87ec282202563d9ef53ff7c687311ab4d5fd3f469687270",
+            "treatment": "agent-2d572627fc3bfa7c",
+            "policy": "fresh-policy",
+            "referenceRecord": "fresh-ref",
+            "candidateRecord": "fresh-candidate",
+            "approval": "fresh"
+          },
+          "T08-unknown-reviewer": {
+            "manifest": "e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5",
+            "reference": "12b1da7da3300bc2c87ec282202563d9ef53ff7c687311ab4d5fd3f469687270",
+            "candidate": "12b1da7da3300bc2c87ec282202563d9ef53ff7c687311ab4d5fd3f469687270",
+            "treatment": "agent-2d572627fc3bfa7c",
+            "policy": "fresh-policy",
+            "referenceRecord": "fresh-ref",
+            "candidateRecord": "fresh-candidate",
+            "approval": "unknown-review"
+          },
+          "T08-wrong-role": {
+            "manifest": "e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5",
+            "reference": "12b1da7da3300bc2c87ec282202563d9ef53ff7c687311ab4d5fd3f469687270",
+            "candidate": "12b1da7da3300bc2c87ec282202563d9ef53ff7c687311ab4d5fd3f469687270",
+            "treatment": "agent-2d572627fc3bfa7c",
+            "policy": "fresh-policy",
+            "referenceRecord": "fresh-ref",
+            "candidateRecord": "fresh-candidate",
+            "approval": "role-review"
+          },
+          "T08-substituted-id": {
+            "manifest": "e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5",
+            "reference": "12b1da7da3300bc2c87ec282202563d9ef53ff7c687311ab4d5fd3f469687270",
+            "candidate": "12b1da7da3300bc2c87ec282202563d9ef53ff7c687311ab4d5fd3f469687270",
+            "treatment": "agent-2d572627fc3bfa7c",
+            "policy": "fresh-policy",
+            "referenceRecord": "fresh-ref",
+            "candidateRecord": "fresh-candidate",
+            "approval": "old"
+          },
+          "T08-tampered-review": {
+            "manifest": "e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5",
+            "reference": "12b1da7da3300bc2c87ec282202563d9ef53ff7c687311ab4d5fd3f469687270",
+            "candidate": "12b1da7da3300bc2c87ec282202563d9ef53ff7c687311ab4d5fd3f469687270",
+            "treatment": "agent-2d572627fc3bfa7c",
+            "policy": "fresh-policy",
+            "referenceRecord": "fresh-ref",
+            "candidateRecord": "fresh-candidate",
+            "approval": "tampered"
+          }
+        },
+        "bindingOnly": {
+          "fresh": {
+            "manifest": "e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5",
+            "reference": "12b1da7da3300bc2c87ec282202563d9ef53ff7c687311ab4d5fd3f469687270",
+            "slot": "KE.cap",
+            "predicate": "06f219138d8ebb73b4a4988f49e9d1457a9d9929eb7445026317898753751e6e"
+          },
+          "swap-manifest": {
+            "manifest": "26b0434c2ad57352d40ff16b48b8896ef61b0a7e8782fb76d0744b49b615a55b",
+            "reference": "12b1da7da3300bc2c87ec282202563d9ef53ff7c687311ab4d5fd3f469687270",
+            "slot": "KE.cap",
+            "predicate": "06f219138d8ebb73b4a4988f49e9d1457a9d9929eb7445026317898753751e6e"
+          },
+          "swap-reference": {
+            "manifest": "e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5",
+            "reference": "97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea",
+            "slot": "KE.cap",
+            "predicate": "06f219138d8ebb73b4a4988f49e9d1457a9d9929eb7445026317898753751e6e"
+          },
+          "swap-slot": {
+            "manifest": "e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5",
+            "reference": "12b1da7da3300bc2c87ec282202563d9ef53ff7c687311ab4d5fd3f469687270",
+            "slot": "FR.cap",
+            "predicate": "06f219138d8ebb73b4a4988f49e9d1457a9d9929eb7445026317898753751e6e"
+          },
+          "swap-predicate": {
+            "manifest": "e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5",
+            "reference": "12b1da7da3300bc2c87ec282202563d9ef53ff7c687311ab4d5fd3f469687270",
+            "slot": "KE.cap",
+            "predicate": "05aa185565c6c8645cb42ae7ce31e5293bcfe8f67a1f635ef3ad0bab5d179dc3"
+          },
+          "restored": {
+            "manifest": "e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5",
+            "reference": "12b1da7da3300bc2c87ec282202563d9ef53ff7c687311ab4d5fd3f469687270",
+            "slot": "KE.cap",
+            "predicate": "06f219138d8ebb73b4a4988f49e9d1457a9d9929eb7445026317898753751e6e"
+          }
+        },
+        "supplements": {
+          "R02-LF": {
+            "manifest": "51a8adebe8e0f442413831380bcd73f01ece6e6df299b8c8feb8c2e135114730",
+            "reference": "ad5b044557c0b8ecc8327059409c09b6c2e5a7ef286ec5247e005126d03ff0de",
+            "candidate": "97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea",
+            "treatment": "agent-06e3fe3779bd369f",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R04-synthetic": {
+            "manifest": "51a8adebe8e0f442413831380bcd73f01ece6e6df299b8c8feb8c2e135114730",
+            "reference": "97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea",
+            "candidate": "97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea",
+            "treatment": "synthetic-alternative:agent-06e3fe3779bd369f",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          },
+          "R10-revised": {
+            "manifest": "e72f1cbb826b3afb39e99b8c8fe2f13b16c153a953f55dcaf3886887a2c639b5",
+            "reference": "97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea",
+            "candidate": "97200c21576d4f809eb4650cbcb706e3d58ab6f48c3965c1942d4483961cd7ea",
+            "treatment": "agent-06e3fe3779bd369f",
+            "policy": "good-policy",
+            "referenceRecord": "good-ref",
+            "candidateRecord": "good-candidate"
+          }
+        }
+      },
+      "observed": {
+        "reader": "d-single",
+        "authoritySha256": "b06b1c914a5e4142880a620f9acdd28e9c9e786e06a2f13157922181a4ac0c1f",
+        "fixturesSha256": "323310e05f7ef8a5dbdfcc72926c901ba1704baabfe10701b45d202edff848ac",
+        "snapshotSha256": "889f67afd4e3c7ca619ee9f0e23ef103c1d280c9f23b2d2f1495e919390800bc",
+        "stimuliSha256": "5cf6f4bc8e890cf1e5a4d72b460d621de4173e96758365f85140992c3bfb19c9",
+        "oracleSha256": "52c095707c0b565c7ed64bf00435d282b557bade0d727e10c0e00a1b08d637e3",
+        "expectationsSha256": "d871a780f97aa07e92bde48a78749f5a5028e7f7fa8a9637626935f1e8cbc6fe",
+        "observations": {
+          "admission": [
+            [
+              "good",
+              "admit"
+            ],
+            [
+              "R02",
+              "invalid:reference-binding"
+            ],
+            [
+              "R02-restored",
+              "admit"
+            ],
+            [
+              "R03",
+              "invalid:reference-provenance"
+            ],
+            [
+              "R03-role-swap",
+              "invalid:reference-provenance"
+            ],
+            [
+              "R04",
+              "invalid:candidate-binding"
+            ],
+            [
+              "R04-digest",
+              "invalid:candidate-binding"
+            ],
+            [
+              "R04-authorized-change",
+              "admit"
+            ],
+            [
+              "R10",
+              "invalid:control-binding"
+            ],
+            [
+              "R10-restored",
+              "admit"
+            ],
+            [
+              "unknown-controller",
+              "invalid:control-provenance"
+            ],
+            [
+              "T08",
+              "invalid:stale-review+reference-unapproved:KE.cap"
+            ],
+            [
+              "T08-missing",
+              "invalid:unverified-review+reference-unapproved:KE.cap"
+            ],
+            [
+              "T08-fresh",
+              "admit:reviewed-reference:KE.cap"
+            ],
+            [
+              "T08-unknown-reviewer",
+              "invalid:unverified-review+reference-unapproved:KE.cap"
+            ],
+            [
+              "T08-wrong-role",
+              "invalid:unverified-review+reference-unapproved:KE.cap"
+            ],
+            [
+              "T08-substituted-id",
+              "invalid:unverified-review+reference-unapproved:KE.cap"
+            ],
+            [
+              "T08-tampered-review",
+              "invalid:unverified-review+reference-unapproved:KE.cap"
+            ]
+          ],
+          "bindingOnly": [
+            [
+              "fresh",
+              "verified"
+            ],
+            [
+              "swap-manifest",
+              "stale:manifest"
+            ],
+            [
+              "swap-reference",
+              "stale:reference"
+            ],
+            [
+              "swap-slot",
+              "stale:slot"
+            ],
+            [
+              "swap-predicate",
+              "stale:predicate"
+            ],
+            [
+              "restored",
+              "verified"
+            ]
+          ],
+          "supplements": [
+            [
+              "R02-LF",
+              "invalid:reference-binding"
+            ],
+            [
+              "R04-synthetic",
+              "invalid:candidate-binding"
+            ],
+            [
+              "R10-revised",
+              "invalid:control-binding"
+            ]
+          ]
+        },
+        "stale": {
+          "state": "stale",
+          "changed": [
+            "manifest",
+            "reference",
+            "predicate"
+          ]
+        },
+        "signatures": {
+          "study": {
+            "reviewer": 2,
+            "controller": 2,
+            "collector": 4
+          },
+          "control": {
+            "controller": 1,
+            "collector": 2,
+            "outsider": 3,
+            "reviewer": 1
+          }
+        },
+        "scope": "Synthetic offline control checks only. No outcome comparison, native attestation, production authorization or extra primary ids."
+      },
+      "byteLengths": {
+        "R02": 6628,
+        "R10": 4337
+      }
+    }
+  }
+}

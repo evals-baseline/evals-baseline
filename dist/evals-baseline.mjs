@@ -1,1563 +1,1783 @@
-// evals-baseline 1.0.0 (specification 1.0)
+// evals-baseline 2.0.0 (specification 2.0)
 // Generated file. Do not edit. Rebuild with: node build/build.mjs
 
-const printedRanges = [
-  0x20, 0x7e, 0xa1, 0xac, 0xae, 0x34e, 0x350, 0x377, 0x37a, 0x37f, 0x384, 0x38a,
-  0x38c, 0x38c, 0x38e, 0x3a1, 0x3a3, 0x52f, 0x531, 0x556, 0x559, 0x58a, 0x58d, 0x58f,
-  0x591, 0x5c7, 0x5d0, 0x5ea, 0x5ef, 0x5f4, 0x606, 0x61b, 0x61d, 0x6dc, 0x6de, 0x70d,
-  0x710, 0x74a, 0x74d, 0x7b1, 0x7c0, 0x7fa, 0x7fd, 0x82d, 0x830, 0x83e, 0x840, 0x85b,
-  0x85e, 0x85e, 0x860, 0x86a, 0x870, 0x88e, 0x898, 0x8e1, 0x8e3, 0x983, 0x985, 0x98c,
-  0x98f, 0x990, 0x993, 0x9a8, 0x9aa, 0x9b0, 0x9b2, 0x9b2, 0x9b6, 0x9b9, 0x9bc, 0x9c4,
-  0x9c7, 0x9c8, 0x9cb, 0x9ce, 0x9d7, 0x9d7, 0x9dc, 0x9dd, 0x9df, 0x9e3, 0x9e6, 0x9fe,
-  0xa01, 0xa03, 0xa05, 0xa0a, 0xa0f, 0xa10, 0xa13, 0xa28, 0xa2a, 0xa30, 0xa32, 0xa33,
-  0xa35, 0xa36, 0xa38, 0xa39, 0xa3c, 0xa3c, 0xa3e, 0xa42, 0xa47, 0xa48, 0xa4b, 0xa4d,
-  0xa51, 0xa51, 0xa59, 0xa5c, 0xa5e, 0xa5e, 0xa66, 0xa76, 0xa81, 0xa83, 0xa85, 0xa8d,
-  0xa8f, 0xa91, 0xa93, 0xaa8, 0xaaa, 0xab0, 0xab2, 0xab3, 0xab5, 0xab9, 0xabc, 0xac5,
-  0xac7, 0xac9, 0xacb, 0xacd, 0xad0, 0xad0, 0xae0, 0xae3, 0xae6, 0xaf1, 0xaf9, 0xaff,
-  0xb01, 0xb03, 0xb05, 0xb0c, 0xb0f, 0xb10, 0xb13, 0xb28, 0xb2a, 0xb30, 0xb32, 0xb33,
-  0xb35, 0xb39, 0xb3c, 0xb44, 0xb47, 0xb48, 0xb4b, 0xb4d, 0xb55, 0xb57, 0xb5c, 0xb5d,
-  0xb5f, 0xb63, 0xb66, 0xb77, 0xb82, 0xb83, 0xb85, 0xb8a, 0xb8e, 0xb90, 0xb92, 0xb95,
-  0xb99, 0xb9a, 0xb9c, 0xb9c, 0xb9e, 0xb9f, 0xba3, 0xba4, 0xba8, 0xbaa, 0xbae, 0xbb9,
-  0xbbe, 0xbc2, 0xbc6, 0xbc8, 0xbca, 0xbcd, 0xbd0, 0xbd0, 0xbd7, 0xbd7, 0xbe6, 0xbfa,
-  0xc00, 0xc0c, 0xc0e, 0xc10, 0xc12, 0xc28, 0xc2a, 0xc39, 0xc3c, 0xc44, 0xc46, 0xc48,
-  0xc4a, 0xc4d, 0xc55, 0xc56, 0xc58, 0xc5a, 0xc5d, 0xc5d, 0xc60, 0xc63, 0xc66, 0xc6f,
-  0xc77, 0xc8c, 0xc8e, 0xc90, 0xc92, 0xca8, 0xcaa, 0xcb3, 0xcb5, 0xcb9, 0xcbc, 0xcc4,
-  0xcc6, 0xcc8, 0xcca, 0xccd, 0xcd5, 0xcd6, 0xcdd, 0xcde, 0xce0, 0xce3, 0xce6, 0xcef,
-  0xcf1, 0xcf3, 0xd00, 0xd0c, 0xd0e, 0xd10, 0xd12, 0xd44, 0xd46, 0xd48, 0xd4a, 0xd4f,
-  0xd54, 0xd63, 0xd66, 0xd7f, 0xd81, 0xd83, 0xd85, 0xd96, 0xd9a, 0xdb1, 0xdb3, 0xdbb,
-  0xdbd, 0xdbd, 0xdc0, 0xdc6, 0xdca, 0xdca, 0xdcf, 0xdd4, 0xdd6, 0xdd6, 0xdd8, 0xddf,
-  0xde6, 0xdef, 0xdf2, 0xdf4, 0xe01, 0xe3a, 0xe3f, 0xe5b, 0xe81, 0xe82, 0xe84, 0xe84,
-  0xe86, 0xe8a, 0xe8c, 0xea3, 0xea5, 0xea5, 0xea7, 0xebd, 0xec0, 0xec4, 0xec6, 0xec6,
-  0xec8, 0xece, 0xed0, 0xed9, 0xedc, 0xedf, 0xf00, 0xf47, 0xf49, 0xf6c, 0xf71, 0xf97,
-  0xf99, 0xfbc, 0xfbe, 0xfcc, 0xfce, 0xfda, 0x1000, 0x10c5, 0x10c7, 0x10c7, 0x10cd, 0x10cd,
-  0x10d0, 0x115e, 0x1161, 0x1248, 0x124a, 0x124d, 0x1250, 0x1256, 0x1258, 0x1258, 0x125a, 0x125d,
-  0x1260, 0x1288, 0x128a, 0x128d, 0x1290, 0x12b0, 0x12b2, 0x12b5, 0x12b8, 0x12be, 0x12c0, 0x12c0,
-  0x12c2, 0x12c5, 0x12c8, 0x12d6, 0x12d8, 0x1310, 0x1312, 0x1315, 0x1318, 0x135a, 0x135d, 0x137c,
-  0x1380, 0x1399, 0x13a0, 0x13f5, 0x13f8, 0x13fd, 0x1400, 0x167f, 0x1681, 0x169c, 0x16a0, 0x16f8,
-  0x1700, 0x1715, 0x171f, 0x1736, 0x1740, 0x1753, 0x1760, 0x176c, 0x176e, 0x1770, 0x1772, 0x1773,
-  0x1780, 0x17b3, 0x17b6, 0x17dd, 0x17e0, 0x17e9, 0x17f0, 0x17f9, 0x1800, 0x180a, 0x1810, 0x1819,
-  0x1820, 0x1878, 0x1880, 0x18aa, 0x18b0, 0x18f5, 0x1900, 0x191e, 0x1920, 0x192b, 0x1930, 0x193b,
-  0x1940, 0x1940, 0x1944, 0x196d, 0x1970, 0x1974, 0x1980, 0x19ab, 0x19b0, 0x19c9, 0x19d0, 0x19da,
-  0x19de, 0x1a1b, 0x1a1e, 0x1a5e, 0x1a60, 0x1a7c, 0x1a7f, 0x1a89, 0x1a90, 0x1a99, 0x1aa0, 0x1aad,
-  0x1ab0, 0x1ace, 0x1b00, 0x1b4c, 0x1b50, 0x1b7e, 0x1b80, 0x1bf3, 0x1bfc, 0x1c37, 0x1c3b, 0x1c49,
-  0x1c4d, 0x1c88, 0x1c90, 0x1cba, 0x1cbd, 0x1cc7, 0x1cd0, 0x1cfa, 0x1d00, 0x1f15, 0x1f18, 0x1f1d,
-  0x1f20, 0x1f45, 0x1f48, 0x1f4d, 0x1f50, 0x1f57, 0x1f59, 0x1f59, 0x1f5b, 0x1f5b, 0x1f5d, 0x1f5d,
-  0x1f5f, 0x1f7d, 0x1f80, 0x1fb4, 0x1fb6, 0x1fc4, 0x1fc6, 0x1fd3, 0x1fd6, 0x1fdb, 0x1fdd, 0x1fef,
-  0x1ff2, 0x1ff4, 0x1ff6, 0x1ffe, 0x2010, 0x2027, 0x2030, 0x205e, 0x2070, 0x2071, 0x2074, 0x208e,
-  0x2090, 0x209c, 0x20a0, 0x20c0, 0x20d0, 0x20f0, 0x2100, 0x218b, 0x2190, 0x2426, 0x2440, 0x244a,
-  0x2460, 0x27ff, 0x2801, 0x2b73, 0x2b76, 0x2b95, 0x2b97, 0x2cf3, 0x2cf9, 0x2d25, 0x2d27, 0x2d27,
-  0x2d2d, 0x2d2d, 0x2d30, 0x2d67, 0x2d6f, 0x2d70, 0x2d7f, 0x2d96, 0x2da0, 0x2da6, 0x2da8, 0x2dae,
-  0x2db0, 0x2db6, 0x2db8, 0x2dbe, 0x2dc0, 0x2dc6, 0x2dc8, 0x2dce, 0x2dd0, 0x2dd6, 0x2dd8, 0x2dde,
-  0x2de0, 0x2e5d, 0x2e80, 0x2e99, 0x2e9b, 0x2ef3, 0x2f00, 0x2fd5, 0x2ff0, 0x2fff, 0x3001, 0x303f,
-  0x3041, 0x3096, 0x3099, 0x30ff, 0x3105, 0x312f, 0x3131, 0x3163, 0x3165, 0x318e, 0x3190, 0x31e3,
-  0x31ef, 0x321e, 0x3220, 0xa48c, 0xa490, 0xa4c6, 0xa4d0, 0xa62b, 0xa640, 0xa6f7, 0xa700, 0xa7ca,
-  0xa7d0, 0xa7d1, 0xa7d3, 0xa7d3, 0xa7d5, 0xa7d9, 0xa7f2, 0xa82c, 0xa830, 0xa839, 0xa840, 0xa877,
-  0xa880, 0xa8c5, 0xa8ce, 0xa8d9, 0xa8e0, 0xa953, 0xa95f, 0xa97c, 0xa980, 0xa9cd, 0xa9cf, 0xa9d9,
-  0xa9de, 0xa9fe, 0xaa00, 0xaa36, 0xaa40, 0xaa4d, 0xaa50, 0xaa59, 0xaa5c, 0xaac2, 0xaadb, 0xaaf6,
-  0xab01, 0xab06, 0xab09, 0xab0e, 0xab11, 0xab16, 0xab20, 0xab26, 0xab28, 0xab2e, 0xab30, 0xab6b,
-  0xab70, 0xabed, 0xabf0, 0xabf9, 0xac00, 0xd7a3, 0xd7b0, 0xd7c6, 0xd7cb, 0xd7fb, 0xf900, 0xfa6d,
-  0xfa70, 0xfad9, 0xfb00, 0xfb06, 0xfb13, 0xfb17, 0xfb1d, 0xfb36, 0xfb38, 0xfb3c, 0xfb3e, 0xfb3e,
-  0xfb40, 0xfb41, 0xfb43, 0xfb44, 0xfb46, 0xfbc2, 0xfbd3, 0xfd8f, 0xfd92, 0xfdc7, 0xfdcf, 0xfdcf,
-  0xfdf0, 0xfdff, 0xfe10, 0xfe19, 0xfe20, 0xfe52, 0xfe54, 0xfe66, 0xfe68, 0xfe6b, 0xfe70, 0xfe74,
-  0xfe76, 0xfefc, 0xff01, 0xff9f, 0xffa1, 0xffbe, 0xffc2, 0xffc7, 0xffca, 0xffcf, 0xffd2, 0xffd7,
-  0xffda, 0xffdc, 0xffe0, 0xffe6, 0xffe8, 0xffee, 0xfffd, 0xfffd, 0x10000, 0x1000b, 0x1000d, 0x10026,
-  0x10028, 0x1003a, 0x1003c, 0x1003d, 0x1003f, 0x1004d, 0x10050, 0x1005d, 0x10080, 0x100fa, 0x10100, 0x10102,
-  0x10107, 0x10133, 0x10137, 0x1018e, 0x10190, 0x1019c, 0x101a0, 0x101a0, 0x101d0, 0x101fd, 0x10280, 0x1029c,
-  0x102a0, 0x102d0, 0x102e0, 0x102fb, 0x10300, 0x10323, 0x1032d, 0x1034a, 0x10350, 0x1037a, 0x10380, 0x1039d,
-  0x1039f, 0x103c3, 0x103c8, 0x103d5, 0x10400, 0x1049d, 0x104a0, 0x104a9, 0x104b0, 0x104d3, 0x104d8, 0x104fb,
-  0x10500, 0x10527, 0x10530, 0x10563, 0x1056f, 0x1057a, 0x1057c, 0x1058a, 0x1058c, 0x10592, 0x10594, 0x10595,
-  0x10597, 0x105a1, 0x105a3, 0x105b1, 0x105b3, 0x105b9, 0x105bb, 0x105bc, 0x10600, 0x10736, 0x10740, 0x10755,
-  0x10760, 0x10767, 0x10780, 0x10785, 0x10787, 0x107b0, 0x107b2, 0x107ba, 0x10800, 0x10805, 0x10808, 0x10808,
-  0x1080a, 0x10835, 0x10837, 0x10838, 0x1083c, 0x1083c, 0x1083f, 0x10855, 0x10857, 0x1089e, 0x108a7, 0x108af,
-  0x108e0, 0x108f2, 0x108f4, 0x108f5, 0x108fb, 0x1091b, 0x1091f, 0x10939, 0x1093f, 0x1093f, 0x10980, 0x109b7,
-  0x109bc, 0x109cf, 0x109d2, 0x10a03, 0x10a05, 0x10a06, 0x10a0c, 0x10a13, 0x10a15, 0x10a17, 0x10a19, 0x10a35,
-  0x10a38, 0x10a3a, 0x10a3f, 0x10a48, 0x10a50, 0x10a58, 0x10a60, 0x10a9f, 0x10ac0, 0x10ae6, 0x10aeb, 0x10af6,
-  0x10b00, 0x10b35, 0x10b39, 0x10b55, 0x10b58, 0x10b72, 0x10b78, 0x10b91, 0x10b99, 0x10b9c, 0x10ba9, 0x10baf,
-  0x10c00, 0x10c48, 0x10c80, 0x10cb2, 0x10cc0, 0x10cf2, 0x10cfa, 0x10d27, 0x10d30, 0x10d39, 0x10e60, 0x10e7e,
-  0x10e80, 0x10ea9, 0x10eab, 0x10ead, 0x10eb0, 0x10eb1, 0x10efd, 0x10f27, 0x10f30, 0x10f59, 0x10f70, 0x10f89,
-  0x10fb0, 0x10fcb, 0x10fe0, 0x10ff6, 0x11000, 0x1104d, 0x11052, 0x11075, 0x1107f, 0x110bc, 0x110be, 0x110c2,
-  0x110d0, 0x110e8, 0x110f0, 0x110f9, 0x11100, 0x11134, 0x11136, 0x11147, 0x11150, 0x11176, 0x11180, 0x111df,
-  0x111e1, 0x111f4, 0x11200, 0x11211, 0x11213, 0x11241, 0x11280, 0x11286, 0x11288, 0x11288, 0x1128a, 0x1128d,
-  0x1128f, 0x1129d, 0x1129f, 0x112a9, 0x112b0, 0x112ea, 0x112f0, 0x112f9, 0x11300, 0x11303, 0x11305, 0x1130c,
-  0x1130f, 0x11310, 0x11313, 0x11328, 0x1132a, 0x11330, 0x11332, 0x11333, 0x11335, 0x11339, 0x1133b, 0x11344,
-  0x11347, 0x11348, 0x1134b, 0x1134d, 0x11350, 0x11350, 0x11357, 0x11357, 0x1135d, 0x11363, 0x11366, 0x1136c,
-  0x11370, 0x11374, 0x11400, 0x1145b, 0x1145d, 0x11461, 0x11480, 0x114c7, 0x114d0, 0x114d9, 0x11580, 0x115b5,
-  0x115b8, 0x115dd, 0x11600, 0x11644, 0x11650, 0x11659, 0x11660, 0x1166c, 0x11680, 0x116b9, 0x116c0, 0x116c9,
-  0x11700, 0x1171a, 0x1171d, 0x1172b, 0x11730, 0x11746, 0x11800, 0x1183b, 0x118a0, 0x118f2, 0x118ff, 0x11906,
-  0x11909, 0x11909, 0x1190c, 0x11913, 0x11915, 0x11916, 0x11918, 0x11935, 0x11937, 0x11938, 0x1193b, 0x11946,
-  0x11950, 0x11959, 0x119a0, 0x119a7, 0x119aa, 0x119d7, 0x119da, 0x119e4, 0x11a00, 0x11a47, 0x11a50, 0x11aa2,
-  0x11ab0, 0x11af8, 0x11b00, 0x11b09, 0x11c00, 0x11c08, 0x11c0a, 0x11c36, 0x11c38, 0x11c45, 0x11c50, 0x11c6c,
-  0x11c70, 0x11c8f, 0x11c92, 0x11ca7, 0x11ca9, 0x11cb6, 0x11d00, 0x11d06, 0x11d08, 0x11d09, 0x11d0b, 0x11d36,
-  0x11d3a, 0x11d3a, 0x11d3c, 0x11d3d, 0x11d3f, 0x11d44, 0x11d46, 0x11d47, 0x11d50, 0x11d59, 0x11d60, 0x11d65,
-  0x11d67, 0x11d68, 0x11d6a, 0x11d8e, 0x11d90, 0x11d91, 0x11d93, 0x11d96, 0x11d98, 0x11d98, 0x11da0, 0x11da9,
-  0x11ee0, 0x11ef8, 0x11f00, 0x11f10, 0x11f12, 0x11f3a, 0x11f3e, 0x11f59, 0x11fb0, 0x11fb0, 0x11fc0, 0x11ff1,
-  0x11fff, 0x12399, 0x12400, 0x1246e, 0x12470, 0x12474, 0x12480, 0x12543, 0x12f90, 0x12ff2, 0x13000, 0x1342f,
-  0x13440, 0x13440, 0x13443, 0x13455, 0x14400, 0x14646, 0x16800, 0x16a38, 0x16a40, 0x16a5e, 0x16a60, 0x16a69,
-  0x16a6e, 0x16abe, 0x16ac0, 0x16ac9, 0x16ad0, 0x16aed, 0x16af0, 0x16af5, 0x16b00, 0x16b45, 0x16b50, 0x16b59,
-  0x16b5b, 0x16b61, 0x16b63, 0x16b77, 0x16b7d, 0x16b8f, 0x16e40, 0x16e9a, 0x16f00, 0x16f4a, 0x16f4f, 0x16f87,
-  0x16f8f, 0x16f9f, 0x16fe0, 0x16fe3, 0x16ff0, 0x16ff1, 0x17000, 0x187f7, 0x18800, 0x18cd5, 0x18d00, 0x18d08,
-  0x1aff0, 0x1aff3, 0x1aff5, 0x1affb, 0x1affd, 0x1affe, 0x1b000, 0x1b122, 0x1b132, 0x1b132, 0x1b150, 0x1b152,
-  0x1b155, 0x1b155, 0x1b164, 0x1b167, 0x1b170, 0x1b2fb, 0x1bc00, 0x1bc6a, 0x1bc70, 0x1bc7c, 0x1bc80, 0x1bc88,
-  0x1bc90, 0x1bc99, 0x1bc9c, 0x1bc9f, 0x1cf00, 0x1cf2d, 0x1cf30, 0x1cf46, 0x1cf50, 0x1cfc3, 0x1d000, 0x1d0f5,
-  0x1d100, 0x1d126, 0x1d129, 0x1d172, 0x1d17b, 0x1d1ea, 0x1d200, 0x1d245, 0x1d2c0, 0x1d2d3, 0x1d2e0, 0x1d2f3,
-  0x1d300, 0x1d356, 0x1d360, 0x1d378, 0x1d400, 0x1d454, 0x1d456, 0x1d49c, 0x1d49e, 0x1d49f, 0x1d4a2, 0x1d4a2,
-  0x1d4a5, 0x1d4a6, 0x1d4a9, 0x1d4ac, 0x1d4ae, 0x1d4b9, 0x1d4bb, 0x1d4bb, 0x1d4bd, 0x1d4c3, 0x1d4c5, 0x1d505,
-  0x1d507, 0x1d50a, 0x1d50d, 0x1d514, 0x1d516, 0x1d51c, 0x1d51e, 0x1d539, 0x1d53b, 0x1d53e, 0x1d540, 0x1d544,
-  0x1d546, 0x1d546, 0x1d54a, 0x1d550, 0x1d552, 0x1d6a5, 0x1d6a8, 0x1d7cb, 0x1d7ce, 0x1da8b, 0x1da9b, 0x1da9f,
-  0x1daa1, 0x1daaf, 0x1df00, 0x1df1e, 0x1df25, 0x1df2a, 0x1e000, 0x1e006, 0x1e008, 0x1e018, 0x1e01b, 0x1e021,
-  0x1e023, 0x1e024, 0x1e026, 0x1e02a, 0x1e030, 0x1e06d, 0x1e08f, 0x1e08f, 0x1e100, 0x1e12c, 0x1e130, 0x1e13d,
-  0x1e140, 0x1e149, 0x1e14e, 0x1e14f, 0x1e290, 0x1e2ae, 0x1e2c0, 0x1e2f9, 0x1e2ff, 0x1e2ff, 0x1e4d0, 0x1e4f9,
-  0x1e7e0, 0x1e7e6, 0x1e7e8, 0x1e7eb, 0x1e7ed, 0x1e7ee, 0x1e7f0, 0x1e7fe, 0x1e800, 0x1e8c4, 0x1e8c7, 0x1e8d6,
-  0x1e900, 0x1e94b, 0x1e950, 0x1e959, 0x1e95e, 0x1e95f, 0x1ec71, 0x1ecb4, 0x1ed01, 0x1ed3d, 0x1ee00, 0x1ee03,
-  0x1ee05, 0x1ee1f, 0x1ee21, 0x1ee22, 0x1ee24, 0x1ee24, 0x1ee27, 0x1ee27, 0x1ee29, 0x1ee32, 0x1ee34, 0x1ee37,
-  0x1ee39, 0x1ee39, 0x1ee3b, 0x1ee3b, 0x1ee42, 0x1ee42, 0x1ee47, 0x1ee47, 0x1ee49, 0x1ee49, 0x1ee4b, 0x1ee4b,
-  0x1ee4d, 0x1ee4f, 0x1ee51, 0x1ee52, 0x1ee54, 0x1ee54, 0x1ee57, 0x1ee57, 0x1ee59, 0x1ee59, 0x1ee5b, 0x1ee5b,
-  0x1ee5d, 0x1ee5d, 0x1ee5f, 0x1ee5f, 0x1ee61, 0x1ee62, 0x1ee64, 0x1ee64, 0x1ee67, 0x1ee6a, 0x1ee6c, 0x1ee72,
-  0x1ee74, 0x1ee77, 0x1ee79, 0x1ee7c, 0x1ee7e, 0x1ee7e, 0x1ee80, 0x1ee89, 0x1ee8b, 0x1ee9b, 0x1eea1, 0x1eea3,
-  0x1eea5, 0x1eea9, 0x1eeab, 0x1eebb, 0x1eef0, 0x1eef1, 0x1f000, 0x1f02b, 0x1f030, 0x1f093, 0x1f0a0, 0x1f0ae,
-  0x1f0b1, 0x1f0bf, 0x1f0c1, 0x1f0cf, 0x1f0d1, 0x1f0f5, 0x1f100, 0x1f1ad, 0x1f1e6, 0x1f202, 0x1f210, 0x1f23b,
-  0x1f240, 0x1f248, 0x1f250, 0x1f251, 0x1f260, 0x1f265, 0x1f300, 0x1f6d7, 0x1f6dc, 0x1f6ec, 0x1f6f0, 0x1f6fc,
-  0x1f700, 0x1f776, 0x1f77b, 0x1f7d9, 0x1f7e0, 0x1f7eb, 0x1f7f0, 0x1f7f0, 0x1f800, 0x1f80b, 0x1f810, 0x1f847,
-  0x1f850, 0x1f859, 0x1f860, 0x1f887, 0x1f890, 0x1f8ad, 0x1f8b0, 0x1f8b1, 0x1f900, 0x1fa53, 0x1fa60, 0x1fa6d,
-  0x1fa70, 0x1fa7c, 0x1fa80, 0x1fa88, 0x1fa90, 0x1fabd, 0x1fabf, 0x1fac5, 0x1face, 0x1fadb, 0x1fae0, 0x1fae8,
-  0x1faf0, 0x1faf8, 0x1fb00, 0x1fb92, 0x1fb94, 0x1fbca, 0x1fbf0, 0x1fbf9, 0x20000, 0x2a6df, 0x2a700, 0x2b739,
-  0x2b740, 0x2b81d, 0x2b820, 0x2cea1, 0x2ceb0, 0x2ebe0, 0x2ebf0, 0x2ee5d, 0x2f800, 0x2fa1d, 0x30000, 0x3134a,
-  0x31350, 0x323af,
-];
-
-const classEscapeOf = (codePoint) => `\\u{${codePoint.toString(16)}}`;
-
-function classOfRanges(ranges) {
-  let source = '';
-  for (let index = 0; index < ranges.length; index += 2) {
-    source += `${classEscapeOf(ranges[index])}-${classEscapeOf(ranges[index + 1])}`;
-  }
-  return source;
-}
-
-const unprintable = new RegExp(`[^${classOfRanges(printedRanges)}]|(?<=##)\\[`, 'gu');
-
-const delimiterEscapes = { '"': '\\u0022', '\\': '\\\\' };
-
-function escapeOf(character) {
-  const codePoint = character.codePointAt(0);
-  return codePoint > 0xffff ? `\\u{${codePoint.toString(16)}}` : `\\u${codePoint.toString(16).padStart(4, '0')}`;
-}
-
-function printable(text) {
-  return text.replace(unprintable, escapeOf);
-}
-
-const spanOf = (text) => `"${printable(text.replace(/["\\]/g, (character) => delimiterEscapes[character]))}"`;
-
-function datum(value) {
-  if (typeof value === 'string') {
-    return spanOf(value);
-  }
-  const spelled = JSON.stringify(value);
-  return value !== null && typeof value === 'object' ? spanOf(spelled) : spelled;
-}
-
-const jsonEscapeOf = (character) =>
-  character
-    .split('')
-    .map((unit) => `\\u${unit.charCodeAt(0).toString(16).padStart(4, '0')}`)
-    .join('');
-
-function jsonSafe(text) {
-  return text.replace(/[^\n]/gu, (character) => (printable(character) === character ? character : jsonEscapeOf(character)));
-}
-
-class Unreadable extends Error {
-  constructor(message, problem) {
-    super(message);
-    this.name = 'Unreadable';
-    this.problem = problem;
+class InputError extends Error {
+  constructor(code) {
+    super(code);
+    this.code = code;
   }
 }
 
-const refusalSentence = (name, problem) => `${datum(name)}: ${problem}`;
+const MAX_NUMBER_BYTES = 64;
+const decimalPattern = /^(-?)(0|[1-9][0-9]*)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?$/;
 
-const refuse = (name, problem) => new Unreadable(refusalSentence(name, problem), problem);
-
-function isPlainObject(value) {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
+function normalizedDecimal(raw, maxExponent) {
+  const match = decimalPattern.exec(raw);
+  if (!match) throw new InputError('invalid');
+  const [, sign, whole, fraction = '', exponent = '0'] = match;
+  const writtenPower = Number(exponent);
+  if (Math.abs(writtenPower) > maxExponent) throw new InputError('limit');
+  const digits = whole + fraction;
+  let end = digits.length;
+  while (end && digits[end - 1] === '0') end--;
+  if (!end) return { coefficient: 0n, power: 0 };
+  const coefficient = BigInt(sign + digits.slice(0, end));
+  return { coefficient, power: writtenPower + whole.length - end };
 }
 
-function findRepeatedKey(text) {
-  const keysOfOpenContainers = [];
-  let stringStart = -1;
-  let lastString = '';
-  for (let index = 0; index < text.length; index += 1) {
-    const character = text[index];
-    if (stringStart >= 0) {
-      if (character === '\\') {
-        index += 1;
-      } else if (character === '"') {
-        lastString = text.slice(stringStart, index + 1);
-        stringStart = -1;
-      }
-    } else if (character === '"') {
-      stringStart = index;
-    } else if (character === '{') {
-      keysOfOpenContainers.push(new Set());
-    } else if (character === '[') {
-      keysOfOpenContainers.push(null);
-    } else if (character === '}' || character === ']') {
-      keysOfOpenContainers.pop();
-    } else if (character === ':') {
-      const key = JSON.parse(lastString);
-      const keysOfObject = keysOfOpenContainers.at(-1);
-      if (keysOfObject.has(key)) {
-        return key;
-      }
-      keysOfObject.add(key);
+class Decimal {
+  constructor(raw) {
+    if (typeof raw !== 'string') throw new InputError('invalid');
+    if (raw.length > MAX_NUMBER_BYTES) throw new InputError('limit');
+    const { coefficient, power } = normalizedDecimal(raw, 64);
+    this.raw = raw;
+    this.coefficient = coefficient;
+    this.power = power;
+    Object.freeze(this);
+  }
+
+  toString() {
+    return this.raw;
+  }
+
+  toJSON() {
+    return JSON.rawJSON(this.raw);
+  }
+}
+
+function decimal(value) {
+  return value instanceof Decimal || Number.isFinite(value);
+}
+
+function decimalParts(value) {
+  if (value instanceof Decimal) return value;
+  if (!Number.isFinite(value)) throw new InputError('invalid');
+  return normalizedDecimal(String(value), 324);
+}
+
+function decimalScale(coefficient, power) {
+  return power === 0 ? coefficient : coefficient * 10n ** BigInt(power);
+}
+
+function integerValue(value) {
+  if (!decimal(value)) return undefined;
+  const { coefficient, power } = decimalParts(value);
+  return power < 0 ? undefined : decimalScale(coefficient, power);
+}
+
+function compareDecimal(a, b) {
+  const left = decimalParts(a);
+  const right = decimalParts(b);
+  const common = Math.min(left.power, right.power);
+  const x = decimalScale(left.coefficient, left.power - common);
+  const y = decimalScale(right.coefficient, right.power - common);
+  return x < y ? -1 : x > y ? 1 : 0;
+}
+
+function millionths(value) {
+  const { coefficient, power } = decimalParts(value);
+  const shift = power + 6;
+  if (shift >= 0) return decimalScale(coefficient, shift);
+  const divisor = 10n ** BigInt(-shift);
+  const units = coefficient / divisor;
+  const twiceRemainder = (coefficient % divisor) * 2n;
+  if (twiceRemainder >= divisor) return units + 1n;
+  if (twiceRemainder < -divisor) return units - 1n;
+  return units;
+}
+
+function appendStructuralKey(value, parts) {
+  if (decimal(value)) {
+    const { coefficient, power } = decimalParts(value);
+    parts.push(`${coefficient}e${power}`);
+  } else if (Array.isArray(value)) {
+    parts.push('[');
+    for (let i = 0; i < value.length; i++) {
+      if (i) parts.push(',');
+      appendStructuralKey(value[i], parts);
     }
+    parts.push(']');
+  } else if (value && typeof value === 'object') {
+    parts.push('{');
+    let first = true;
+    for (const key of Object.keys(value).sort()) {
+      if (!first) parts.push(',');
+      first = false;
+      parts.push(JSON.stringify(key), ':');
+      appendStructuralKey(value[key], parts);
+    }
+    parts.push('}');
+  } else if (value === null || typeof value === 'boolean' || typeof value === 'string') {
+    parts.push(JSON.stringify(value));
+  } else {
+    throw new InputError('invalid');
   }
-  return undefined;
 }
 
-function parseJson(text, name) {
-  let document;
+function keyOf(value) {
+  const parts = [];
+  appendStructuralKey(value, parts);
+  return parts.join('');
+}
+
+const RUN_LIMIT = 8_388_608;
+const CONTROL_LIMIT = 1_048_576;
+const utf8Decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+const numberCharacter = /[0-9.eE+-]/;
+
+function parseDocument(text) {
+  const spaces = /[ \t\r\n]+/y;
+  let cursor = 0;
+  let values = 0;
+
+  function whitespace() {
+    spaces.lastIndex = cursor;
+    if (spaces.test(text)) cursor = spaces.lastIndex;
+  }
+
+  function take(char) {
+    if (text[cursor] !== char) return false;
+    cursor++;
+    return true;
+  }
+
+  function string() {
+    const start = cursor;
+    if (!take('"')) throw new InputError('invalid');
+    let escaped = false;
+    while (cursor < text.length) {
+      const code = text.charCodeAt(cursor++);
+      if (code === 34) {
+        return escaped ? JSON.parse(text.slice(start, cursor)) : text.slice(start + 1, cursor - 1);
+      }
+      if (code < 32) throw new InputError('invalid');
+      if (code === 92) {
+        escaped = true;
+        cursor++;
+      }
+    }
+    throw new InputError('invalid');
+  }
+
+  function number() {
+    const start = cursor;
+    while (cursor < text.length && numberCharacter.test(text[cursor])) {
+      if (cursor - start === MAX_NUMBER_BYTES) throw new InputError('limit');
+      cursor++;
+    }
+    return new Decimal(text.slice(start, cursor));
+  }
+
+  function object(depth) {
+    const result = Object.create(null);
+    whitespace();
+    if (take('}')) return result;
+    do {
+      whitespace();
+      const key = string();
+      if (Object.hasOwn(result, key)) throw new InputError('invalid');
+      whitespace();
+      if (!take(':')) throw new InputError('invalid');
+      result[key] = value(depth);
+      whitespace();
+    } while (take(','));
+    if (!take('}')) throw new InputError('invalid');
+    return result;
+  }
+
+  function array(depth) {
+    const result = [];
+    whitespace();
+    if (take(']')) return result;
+    do {
+      result.push(value(depth));
+      whitespace();
+    } while (take(','));
+    if (!take(']')) throw new InputError('invalid');
+    return result;
+  }
+
+  function value(depth) {
+    if (++values > 100_000) throw new InputError('limit');
+    whitespace();
+    const char = text[cursor];
+    if (char === '{' || char === '[') {
+      if (depth === 32) throw new InputError('limit');
+      cursor++;
+      return char === '{' ? object(depth + 1) : array(depth + 1);
+    }
+    if (char === '"') return string();
+    if (char === '-' || (char >= '0' && char <= '9')) return number();
+    if (text.startsWith('true', cursor)) {
+      cursor += 4;
+      return true;
+    }
+    if (text.startsWith('false', cursor)) {
+      cursor += 5;
+      return false;
+    }
+    if (text.startsWith('null', cursor)) {
+      cursor += 4;
+      return null;
+    }
+    throw new InputError('invalid');
+  }
+
+  const root = value(0);
+  whitespace();
+  if (cursor !== text.length) throw new InputError('invalid');
+  return root;
+}
+
+function decode(bytes, maxBytes = RUN_LIMIT) {
+  if (!(bytes instanceof Uint8Array)) throw new InputError('invalid');
+  if (bytes.byteLength > maxBytes || bytes.byteLength > RUN_LIMIT) throw new InputError('limit');
   try {
-    document = JSON.parse(text);
+    return parseDocument(utf8Decoder.decode(bytes));
   } catch (error) {
-    if (error instanceof SyntaxError) {
-      throw refuse(name, 'not JSON');
-    }
-    throw error;
+    if (error instanceof InputError) throw error;
+    throw new InputError('invalid');
   }
-  const repeatedKey = findRepeatedKey(text);
-  if (repeatedKey !== undefined) {
-    throw refuse(name, `the key ${datum(repeatedKey)} appears twice in one object`);
-  }
-  return document;
 }
-
-function compareText(left, right) {
-  if (left < right) {
-    return -1;
-  }
-  return left > right ? 1 : 0;
-}
-
-const byKey = (left, right) => compareText(left.key, right.key);
 
 import { createHash } from 'node:crypto';
 
-function canonicalJson(value) {
-  if (Array.isArray(value)) {
-    return `[${value.map(canonicalJson).join(',')}]`;
-  }
-  if (value !== null && typeof value === 'object') {
-    const members = Object.keys(value)
-      .sort()
-      .map((key) => `${JSON.stringify(key)}:${canonicalJson(value[key])}`);
-    return `{${members.join(',')}}`;
-  }
-  return JSON.stringify(value);
+function sha256(bytes) {
+  return createHash('sha256').update(bytes).digest('hex');
 }
 
-function caseDigest(identities) {
-  const texts = identities.map(canonicalJson).sort();
-  return createHash('sha256').update(texts.join('\u0001')).digest('hex').slice(0, 12);
+import { closeSync, constants, fstatSync, linkSync, lstatSync, mkdtempSync, openSync, readSync, rmSync, writeFileSync } from 'node:fs';
+
+function localOperand(path) {
+  if (typeof path !== 'string' || !path.trim() || /^[\\/]{2}/.test(path)) return false;
+  if (process.platform === 'win32' && /^[a-z]:[\\/](?![\\/])/i.test(path)) return true;
+  return !/^[a-z][a-z0-9+.-]*:/i.test(path);
 }
 
-const microUnitsPerUnit = 1000000;
-
-const largestQuantisable = 4000000000;
-
-function quantise(value) {
-  const micro = Math.round(value * microUnitsPerUnit);
-  return micro === 0 ? 0 : micro;
-}
-
-function isQuantisable(value) {
-  return typeof value === 'number' && Math.abs(value) <= largestQuantisable;
-}
-
-function formatQuantised(micro) {
-  const sign = micro < 0 ? '-' : '';
-  const digits = String(Math.abs(micro)).padStart(7, '0');
-  const whole = digits.slice(0, -6);
-  const fraction = digits.slice(-6).replace(/0+$/, '');
-  return fraction === '' ? `${sign}${whole}` : `${sign}${whole}.${fraction}`;
-}
-
-function count(number, noun) {
-  return `${number} ${noun}${number === 1 ? '' : 's'}`;
-}
-
-function roundToMillionths(value) {
-  return quantise(value) / microUnitsPerUnit;
-}
-
-function listKeys(keys) {
-  const listed = keys.slice(0, 10).map(datum).join(', ');
-  return keys.length > 10 ? `${listed}, and ${keys.length - 10} more` : listed;
-}
-
-const REVERSED_IN_DEEPEVAL_4_2_0 = new Set(['Bias', 'Hallucination', 'Misuse', 'Toxicity']);
-
-const DEEPEVAL_UNKNOWN_DIRECTION =
-  "DeepEval 4.2.0 reversed this metric's score, and no verdict in this file shows which way it runs; run it again on DeepEval 4.2.0 or later with strict mode off and the default threshold";
-
-function isVerdict(sample) {
-  return (
-    isPlainObject(sample) &&
-    typeof sample.name === 'string' &&
-    typeof sample.score === 'number' &&
-    typeof sample.threshold === 'number' &&
-    typeof sample.success === 'boolean'
-  );
-}
-
-function showsHigherIsBetter(sample) {
-  if (sample.score !== sample.threshold) {
-    return sample.success === sample.score > sample.threshold;
-  }
-  return sample.strictMode === true && sample.threshold === 1 && sample.success === true;
-}
-
-function metricsShownHigherIsBetter(testCases) {
-  const shown = new Set();
-  for (const testCase of testCases) {
-    for (const sample of testCase.metricsData ?? []) {
-      if (isVerdict(sample) && showsHigherIsBetter(sample)) {
-        shown.add(sample.name);
-      }
+function regularSnapshot(fd, limit) {
+  const stat = fstatSync(fd);
+  if (!stat.isFile()) throw new InputError('invalid');
+  if (stat.size > limit) throw new InputError('limit');
+  let buffer = Buffer.allocUnsafe(stat.size + 1);
+  let length = 0;
+  for (;;) {
+    const count = readSync(fd, buffer, length, buffer.length - length, null);
+    if (count === 0) return buffer.subarray(0, length);
+    length += count;
+    if (length > limit) throw new InputError('limit');
+    if (length === buffer.length) {
+      const expanded = Buffer.allocUnsafe(limit + 1);
+      buffer.copy(expanded);
+      buffer = expanded;
     }
   }
-  return shown;
 }
 
-function deepevalDirectionRefusal(metricName, shownHigherIsBetter) {
-  return REVERSED_IN_DEEPEVAL_4_2_0.has(metricName) && !shownHigherIsBetter.has(metricName) ? DEEPEVAL_UNKNOWN_DIRECTION : undefined;
-}
-
-const BASE_ASSERTION_TYPES = [
-  'agent-rubric', 'answer-relevance', 'bleu', 'classifier', 'contains', 'contains-all', 'contains-any', 'contains-html',
-  'contains-json', 'contains-sql', 'contains-xml', 'context-faithfulness', 'context-recall', 'context-relevance',
-  'conversation-relevance', 'cost', 'equals', 'factuality', 'finish-reason', 'g-eval', 'gleu', 'guardrails', 'icontains',
-  'icontains-all', 'icontains-any', 'is-html', 'is-json', 'is-refusal', 'is-sql', 'is-valid-function-call',
-  'is-valid-openai-function-call', 'is-valid-openai-tools-call', 'is-xml', 'javascript', 'latency', 'levenshtein',
-  'llm-rubric', 'meteor', 'model-graded-closedqa', 'model-graded-factuality', 'moderation', 'perplexity', 'perplexity-score',
-  'pi', 'python', 'regex', 'rouge-l', 'rouge-n', 'rouge-s', 'ruby', 'search-rubric', 'similar', 'similar:cosine',
-  'similar:dot', 'similar:euclidean', 'skill-used', 'starts-with', 'tool-call-f1', 'trace-error-spans', 'trace-span-count',
-  'trace-span-duration', 'trajectory:goal-success', 'trajectory:step-count', 'trajectory:tool-args-match',
-  'trajectory:tool-sequence', 'trajectory:tool-used', 'webhook', 'word-count',
-];
-const HIGHER_IS_BETTER_TYPES = new Set(BASE_ASSERTION_TYPES);
-const RAW_COST = 'cost with no threshold';
-const LOWER_IS_BETTER_LABELS = new Set([RAW_COST, 'not-javascript', 'not-python', 'not-ruby', 'not-tool-call-f1']);
-const NOT_PREFIX = 'not-';
-const COST_HINT = '. To compare cost, give the cost assertion a threshold so that it scores pass or fail';
-const NO_ASSERTION =
-  'the file lists no assertion for any metric, so which way its scores run cannot be established; this implementation reads higher-is-better metrics only';
-
-const withoutNot = (type) => (type.startsWith(NOT_PREFIX) ? type.slice(NOT_PREFIX.length) : type);
-const listed = (labels) => labels.map(datum).join(', ');
-
-function assertionLabel({ type, threshold }) {
-  return withoutNot(type) === 'cost' && typeof threshold !== 'number' ? RAW_COST : type;
-}
-
-function directionOfLabel(label) {
-  if (LOWER_IS_BETTER_LABELS.has(label)) {
-    return 'lower';
+function readBytes(path, maxBytes = RUN_LIMIT) {
+  if (!localOperand(path) || !Number.isSafeInteger(maxBytes) || maxBytes < 0) throw new InputError('invalid');
+  try {
+    if (!lstatSync(path).isFile()) throw new InputError('invalid');
+    const fd = openSync(path, constants.O_RDONLY | constants.O_NONBLOCK | constants.O_NOFOLLOW);
+    try {
+      return regularSnapshot(fd, Math.min(maxBytes, RUN_LIMIT));
+    } finally {
+      closeSync(fd);
+    }
+  } catch (error) {
+    if (error instanceof InputError) throw error;
+    throw new InputError(error.code === 'ENOENT' ? 'missing' : 'invalid');
   }
-  return HIGHER_IS_BETTER_TYPES.has(withoutNot(label)) ? 'higher' : 'unknown';
 }
 
-function labelsOf(assertion) {
-  const labels = [];
-  const pending = [assertion];
-  while (pending.length > 0) {
-    const current = pending.pop();
-    if (current.type === 'assert-set' && Array.isArray(current.assert)) {
-      for (const child of current.assert) {
-        if (isPlainObject(child)) {
-          pending.push(child);
-        }
+function publishProposal(text) {
+  const staging = mkdtempSync('.evals-proposal-');
+  try {
+    const path = `${staging}/proposal`;
+    writeFileSync(path, text, { flag: 'wx', mode: 0o600 });
+    linkSync(path, 'policy.proposed.json');
+  } finally {
+    rmSync(staging, { recursive: true, force: true });
+  }
+}
+
+function writeProposal(text) {
+  if (typeof text !== 'string') throw new InputError('invalid');
+  if (text.length > CONTROL_LIMIT || Buffer.byteLength(text) > CONTROL_LIMIT) throw new InputError('limit');
+  try {
+    publishProposal(text);
+  } catch {
+    throw new InputError('invalid');
+  }
+}
+
+const SLOT_LIMIT = 512;
+
+const slotIdentity = ['caseId', 'caseRevision', 'subject', 'metric', 'assertionId', 'predicateSha256', 'scorer', 'version'];
+const slotFields = ['id', ...slotIdentity, 'trial', 'selector'];
+const ruleFields = ['id', 'class', 'predicate', 'unit', 'range', 'direction', 'bound', 'allowedLoss'];
+const proofFields = ['id', 'scorer', 'version', 'caseRevision', 'predicateSha256'];
+
+function controlAssert(condition, code = 'invalid') {
+  if (!condition) throw new InputError(code);
+}
+
+function controlObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value) && !decimal(value);
+}
+
+function controlShape(value, names) {
+  controlAssert(controlObject(value) && Object.keys(value).length === names.length && names.every(key => Object.hasOwn(value, key)));
+}
+
+function controlString(value) {
+  return typeof value === 'string' && value.length > 0;
+}
+
+function isSlotId(value) {
+  return typeof value === 'string' && /^[0-9a-f]{32}$/.test(value);
+}
+
+function isControlDigest(value) {
+  return typeof value === 'string' && /^[0-9a-f]{64}$/.test(value);
+}
+
+function promptSelectorTrial({ selector, metric }) {
+  controlShape(selector, ['provider', 'vars', 'assertion']);
+  const { provider, vars, assertion } = selector;
+  controlShape(provider, ['id', 'label']);
+  controlAssert(controlString(provider.id) && (provider.label === null || typeof provider.label === 'string'));
+  controlAssert(controlObject(vars) && controlObject(assertion));
+  controlAssert(Object.hasOwn(assertion, 'type') && controlString(assertion.type));
+  controlAssert(Object.hasOwn(assertion, 'metric') && assertion.metric === metric);
+  for (const field of ['threshold', 'weight']) {
+    if (Object.hasOwn(assertion, field)) controlAssert(decimal(assertion[field]));
+  }
+  return Object.hasOwn(vars, 'trial') ? vars.trial : undefined;
+}
+
+function deepSelectorTrial(slot) {
+  controlShape(slot.selector, ['input', 'expectedOutput', 'metric']);
+  const { input, expectedOutput, metric } = slot.selector;
+  controlAssert(typeof input === 'string' && (expectedOutput === null || typeof expectedOutput === 'string'));
+  controlShape(metric, ['name', 'threshold', 'strictMode']);
+  controlAssert(metric.name === slot.metric && typeof metric.strictMode === 'boolean');
+  controlAssert(metric.threshold === null || decimal(metric.threshold));
+  const marker = ' [trial=';
+  const start = input.lastIndexOf(marker);
+  if (start >= 0 && input.endsWith(']')) return input.slice(start + marker.length, -1);
+}
+
+function reviewedSlots(manifest) {
+  controlShape(manifest, ['schema', 'suite', 'revision', 'profile', 'required', 'diagnostic']);
+  const { schema, suite, revision, profile, required, diagnostic } = manifest;
+  controlAssert(schema === 'manifest/2.0' && controlString(suite) && controlString(revision));
+  controlAssert(profile === 'promptfoo@0.125.1' || profile === 'deepeval@4.3.3');
+  controlAssert(Array.isArray(required) && Array.isArray(diagnostic));
+  controlAssert(required.length + diagnostic.length <= SLOT_LIMIT, 'limit');
+  controlAssert(required.length > 0);
+  const slots = new Map();
+  const selectors = new Set();
+  const properties = new Map();
+  const selectorTrial = profile === 'promptfoo@0.125.1' ? promptSelectorTrial : deepSelectorTrial;
+  for (const inventory of [required, diagnostic]) {
+    for (const slot of inventory) {
+      controlShape(slot, slotFields);
+      controlAssert(isSlotId(slot.id) && !slots.has(slot.id));
+      controlAssert(slotIdentity.every(field => controlString(slot[field])) && isControlDigest(slot.predicateSha256));
+      controlAssert(controlString(slot.trial));
+      const trial = selectorTrial(slot);
+      controlAssert(trial === undefined || trial === slot.trial);
+      const selector = keyOf(slot.selector);
+      controlAssert(!selectors.has(selector));
+      selectors.add(selector);
+      const property = keyOf(slotIdentity.map(field => slot[field]));
+      const trials = properties.get(property);
+      if (trials) {
+        controlAssert(trial !== undefined && !trials.has(undefined) && !trials.has(trial));
+        trials.add(trial);
+      } else {
+        properties.set(property, new Set([trial]));
       }
-    } else if (typeof current.type === 'string') {
-      labels.push(assertionLabel(current));
+      slots.set(slot.id, slot);
     }
   }
-  return labels;
+  return slots;
 }
 
-function collectAssertionLabels(results) {
-  const labelsByMetric = new Map();
-  for (const result of results) {
-    const components = isPlainObject(result) && isPlainObject(result.gradingResult) ? result.gradingResult.componentResults : undefined;
-    for (const component of Array.isArray(components) ? components : []) {
-      const assertion = isPlainObject(component) ? component.assertion : undefined;
-      if (!isPlainObject(assertion) || typeof assertion.metric !== 'string') {
-        continue;
-      }
-      const labels = labelsByMetric.get(assertion.metric) ?? new Set();
-      labelsOf(assertion).forEach((label) => labels.add(label));
-      labelsByMetric.set(assertion.metric, labels);
+function ruleEndpoint(value, field, [lo, hi]) {
+  controlShape(value, [field]);
+  const point = value[field];
+  controlAssert(decimal(point) && compareDecimal(lo, point) <= 0 && compareDecimal(point, hi) <= 0);
+  return point;
+}
+
+function validateSlotRule(rule, selector) {
+  const { predicate, unit, range, direction, bound, allowedLoss } = rule;
+  controlAssert(rule.class === 'hard' || rule.class === 'noncritical');
+  controlAssert(Array.isArray(range) && range.length === 2 && range.every(decimal));
+  controlAssert(compareDecimal(range[0], range[1]) <= 0);
+  const allowance = integerValue(allowedLoss);
+  controlAssert(allowance !== undefined && allowance >= 0n);
+  if (predicate === 'boolean') {
+    controlAssert(unit === 'bit' && direction === 'higher' && allowance === 0n);
+    controlAssert(compareDecimal(range[0], 0) === 0 && compareDecimal(range[1], 1) === 0);
+    const minimum = ruleEndpoint(bound, 'min', range);
+    controlAssert(compareDecimal(minimum, rule.class === 'hard' ? 1 : 0) === 0);
+    const threshold = selector.metric?.threshold;
+    if (threshold != null) controlAssert(compareDecimal(threshold, 0) > 0 && compareDecimal(threshold, 1) <= 0);
+    return;
+  }
+  controlAssert(controlString(unit) && unit !== 'bit' && (direction === 'higher' || direction === 'lower'));
+  const field = direction === 'higher' ? 'min' : 'max';
+  const point = ruleEndpoint(predicate, field, range);
+  ruleEndpoint(bound, field, range);
+  const threshold = (selector.metric ?? selector.assertion).threshold;
+  if (threshold != null) controlAssert(compareDecimal(point, threshold) === 0);
+}
+
+function validatePlan(manifest, rules) {
+  const slots = reviewedSlots(manifest);
+  controlAssert(Array.isArray(rules) && rules.length === manifest.required.length);
+  const rulesById = new Map();
+  for (const rule of rules) {
+    controlShape(rule, ruleFields);
+    controlAssert(slots.has(rule.id) && !rulesById.has(rule.id));
+    validateSlotRule(rule, slots.get(rule.id).selector);
+    rulesById.set(rule.id, rule);
+  }
+  controlAssert(manifest.required.every(slot => rulesById.has(slot.id)));
+  return { slots, rulesById };
+}
+
+function validatePolicy(policy) {
+  controlShape(policy, ['schema', 'manifestSha256', 'referenceSha256', 'referenceTreatment', 'rules', 'exceptions']);
+  controlAssert(policy.schema === 'policy/2.0' && controlString(policy.referenceTreatment));
+  controlAssert(isControlDigest(policy.manifestSha256) && isControlDigest(policy.referenceSha256));
+  controlAssert(Array.isArray(policy.exceptions));
+  for (const exception of policy.exceptions) {
+    controlShape(exception, ['id', 'reviewId']);
+    controlAssert(isSlotId(exception.id) && controlString(exception.reviewId));
+  }
+}
+
+function referenceFile(trust) {
+  if (!controlObject(trust) || !Object.hasOwn(trust, 'referenceFile')) return;
+  const name = trust.referenceFile;
+  if (controlString(name) && name !== '.' && name !== '..' && !/[\\/\0]|^[A-Za-z]:/.test(name)) return name;
+}
+
+function validateReceipt(receipt) {
+  controlShape(receipt, ['sha256', 'treatment', 'profile', 'scorers', 'errors']);
+  controlAssert(isControlDigest(receipt.sha256) && controlString(receipt.treatment) && controlString(receipt.profile));
+  controlAssert(Array.isArray(receipt.errors) && receipt.errors.every(isSlotId));
+  controlAssert(new Set(receipt.errors).size === receipt.errors.length && Array.isArray(receipt.scorers));
+  for (const proof of receipt.scorers) {
+    controlAssert(controlObject(proof) && Object.hasOwn(proof, 'id') && isSlotId(proof.id));
+    for (const key of Object.keys(proof)) {
+      controlAssert(proofFields.includes(key) && controlString(proof[key]));
+    }
+    if (Object.hasOwn(proof, 'predicateSha256')) controlAssert(isControlDigest(proof.predicateSha256));
+  }
+}
+
+function completeProof(proof) {
+  return proofFields.every(field => Object.hasOwn(proof, field));
+}
+
+function validateTrust(trust) {
+  controlShape(trust, ['schema', 'manifestSha256', 'policySha256', 'referenceFile', 'reference', 'candidates', 'approvals']);
+  controlAssert(trust.schema === 'trust/2.0' && referenceFile(trust) !== undefined);
+  controlAssert(isControlDigest(trust.manifestSha256) && isControlDigest(trust.policySha256));
+  controlAssert(Array.isArray(trust.candidates) && Array.isArray(trust.approvals));
+  validateReceipt(trust.reference);
+  const candidates = new Map();
+  for (const receipt of trust.candidates) {
+    validateReceipt(receipt);
+    controlAssert(!candidates.has(receipt.treatment));
+    candidates.set(receipt.treatment, receipt);
+  }
+  const approvals = new Map();
+  for (const approval of trust.approvals) {
+    controlShape(approval, ['reviewId', 'manifestSha256', 'referenceSha256', 'id', 'predicateSha256']);
+    controlAssert(controlString(approval.reviewId) && !approvals.has(approval.reviewId) && isSlotId(approval.id));
+    controlAssert(isControlDigest(approval.manifestSha256) && isControlDigest(approval.referenceSha256));
+    controlAssert(isControlDigest(approval.predicateSha256));
+    approvals.set(approval.reviewId, approval);
+  }
+  return { candidates, approvals };
+}
+
+function snapshotErrors(inputs, findings) {
+  for (const name of ['trust', 'manifest', 'policy', 'candidate', 'reference']) {
+    const snapshot = inputs[name];
+    if (name === 'reference' && !snapshot) continue;
+    if (snapshot && !snapshot.error) continue;
+    const side = name === 'candidate' || name === 'reference' ? name : 'control';
+    findings.push({ side, slot: null, code: snapshot ? snapshot.error : 'missing' });
+  }
+}
+
+function boundReceipt(side, snapshot, receipt, findings) {
+  if (!snapshot || snapshot.error) return false;
+  if (receipt && receipt.sha256 === snapshot.sha256) return true;
+  findings.push({ side, slot: null, code: 'binding' });
+  return false;
+}
+
+function controlPinsMatch(inputs, trust, findings) {
+  for (const name of ['manifest', 'policy']) {
+    const snapshot = inputs[name];
+    if (snapshot && !snapshot.error && snapshot.sha256 !== trust[`${name}Sha256`]) {
+      findings.push({ side: 'control', slot: null, code: 'binding' });
+      return false;
     }
   }
-  return labelsByMetric;
+  return inputs.manifest && !inputs.manifest.error && inputs.policy && !inputs.policy.error;
 }
 
-function promptfooDirectionRefusal(labelSet = new Set(), noAssertionsListed = false) {
-  const labels = [...labelSet].sort(compareText);
-  if (labels.length === 0) {
-    return noAssertionsListed ? NO_ASSERTION : undefined;
+function completeInventory(receipt, slots) {
+  if (receipt.scorers.length !== slots.size) return false;
+  const seen = new Set();
+  for (const proof of receipt.scorers) {
+    if (!completeProof(proof) || !slots.has(proof.id) || seen.has(proof.id)) return false;
+    seen.add(proof.id);
   }
-  const directions = labels.map(directionOfLabel);
-  const unknown = labels[directions.indexOf('unknown')];
-  const lower = labels.filter((label, index) => directions[index] === 'lower');
-  if (directions.includes('unknown')) {
-    return `promptfoo assertion type ${datum(unknown)} feeds it, and this implementation has not checked which way that score runs; update evals-baseline, or use an assertion type it knows`;
+  return true;
+}
+
+function receiptListsValid(trust, candidate, slots) {
+  if (!trust.reference.errors.every(id => slots.has(id))) return false;
+  return trust.candidates.every(receipt => receipt.errors.every(id => slots.has(id))
+    && (receipt === candidate || completeInventory(receipt, slots)));
+}
+
+function slotProofs(side, receipt, slots, findings) {
+  const proofs = new Map();
+  for (const proof of receipt.scorers) {
+    if (!slots.has(proof.id)) {
+      findings.push({ side, slot: null, code: 'provenance' });
+      continue;
+    }
+    proofs.set(proof.id, proofs.has(proof.id) ? null : proof);
   }
-  if (lower.length === 0) {
+  const blocked = new Set();
+  function block(slot, code) {
+    blocked.add(slot);
+    findings.push({ side, slot, code });
+  }
+  for (const [id, slot] of slots) {
+    const proof = proofs.get(id);
+    if (!proof || !completeProof(proof)) block(id, 'provenance');
+    if (!proof) continue;
+    if ((Object.hasOwn(proof, 'scorer') && proof.scorer !== slot.scorer)
+      || (Object.hasOwn(proof, 'version') && proof.version !== slot.version)) block(id, 'scorer-mismatch');
+    if (Object.hasOwn(proof, 'caseRevision') && proof.caseRevision !== slot.caseRevision) block(id, 'revision-mismatch');
+    if (Object.hasOwn(proof, 'predicateSha256') && proof.predicateSha256 !== slot.predicateSha256) block(id, 'definition-mismatch');
+  }
+  return blocked;
+}
+
+function verifiedExport(side, snapshot, receipt, plan, result) {
+  const { manifest, policy, findings } = result;
+  if (side === 'reference' && snapshot.sha256 !== policy.referenceSha256) {
+    findings.push({ side, slot: null, code: 'binding' });
+    return;
+  }
+  const blocked = slotProofs(side, receipt, plan.slots, findings);
+  if (receipt.profile !== manifest.profile || (side === 'reference' && receipt.treatment !== policy.referenceTreatment)) {
+    findings.push({ side, slot: null, code: 'provenance' });
+    return;
+  }
+  return { value: snapshot.value, receipt, blocked };
+}
+
+function verifyClaims({ slots, rulesById }, approvals, result) {
+  const { policy, reference, findings, approved } = result;
+  const claims = new Map();
+  for (const { id, reviewId } of policy.exceptions) claims.set(id, claims.has(id) ? null : reviewId);
+  for (const [id, reviewId] of claims) {
+    const slot = slots.get(id);
+    if (!reviewId || rulesById.get(id)?.class !== 'noncritical') {
+      findings.push({ side: 'control', slot: slot ? id : null, code: 'exception' });
+      continue;
+    }
+    if (!reference || reference.blocked.has(id)) continue;
+    const proof = approvals.get(reviewId);
+    if (!proof) {
+      findings.push({ side: 'control', slot: id, code: 'unverified-approval' });
+    } else if (proof.manifestSha256 !== policy.manifestSha256 || proof.referenceSha256 !== policy.referenceSha256
+      || proof.id !== id || proof.predicateSha256 !== slot.predicateSha256) {
+      findings.push({ side: 'control', slot: id, code: 'stale-approval' });
+    } else {
+      approved.add(id);
+    }
+  }
+}
+
+function verify(inputs, treatment) {
+  const findings = [];
+  const result = {
+    manifest: undefined, policy: undefined, reference: undefined, candidate: undefined, findings, approved: new Set(),
+  };
+  snapshotErrors(inputs, findings);
+  if (!inputs.trust || inputs.trust.error) return result;
+  const trust = inputs.trust.value;
+  try {
+    const { candidates, approvals } = validateTrust(trust);
+    const candidate = candidates.get(treatment);
+    if (!inputs.reference) findings.push({ side: 'reference', slot: null, code: 'missing' });
+    const referenceBound = boundReceipt('reference', inputs.reference, trust.reference, findings);
+    const candidateBound = boundReceipt('candidate', inputs.candidate, candidate, findings);
+    if (!controlPinsMatch(inputs, trust, findings)) return result;
+    const { value: manifest } = inputs.manifest;
+    const { value: policy } = inputs.policy;
+    validatePolicy(policy);
+    if (policy.manifestSha256 !== inputs.manifest.sha256) {
+      findings.push({ side: 'control', slot: null, code: 'binding' });
+      return result;
+    }
+    const plan = validatePlan(manifest, policy.rules);
+    if (!receiptListsValid(trust, candidate, plan.slots)) {
+      findings.push({ side: 'control', slot: null, code: 'invalid' });
+      return result;
+    }
+    result.manifest = manifest;
+    result.policy = policy;
+    if (referenceBound) result.reference = verifiedExport('reference', inputs.reference, trust.reference, plan, result);
+    if (candidateBound) result.candidate = verifiedExport('candidate', inputs.candidate, candidate, plan, result);
+    verifyClaims(plan, approvals, result);
+  } catch (error) {
+    if (error.code !== 'invalid' && error.code !== 'limit') throw error;
+    findings.push({ side: 'control', slot: null, code: error.code });
+  }
+  return result;
+}
+
+function record(referencePath, treatment) {
+  const manifestBytes = readBytes('manifest.json', CONTROL_LIMIT);
+  const manifest = decode(manifestBytes, CONTROL_LIMIT);
+  const rules = decode(readBytes('rules.json', CONTROL_LIMIT), CONTROL_LIMIT);
+  validatePlan(manifest, rules);
+  const referenceBytes = readBytes(referencePath, RUN_LIMIT);
+  decode(referenceBytes, RUN_LIMIT);
+  const proposal = {
+    schema: 'policy/2.0',
+    manifestSha256: sha256(manifestBytes),
+    referenceSha256: sha256(referenceBytes),
+    referenceTreatment: treatment,
+    rules,
+    exceptions: [],
+  };
+  validatePolicy(proposal);
+  const text = `${JSON.stringify(proposal)}\n`;
+  decode(Buffer.from(text), CONTROL_LIMIT);
+  writeProposal(text);
+}
+
+function pfObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value) && !decimal(value);
+}
+
+function pfMatchesCount(value, known, unknown = 0) {
+  const count = integerValue(value);
+  return count !== undefined && count >= BigInt(known) && (unknown === Infinity || count <= BigInt(known + unknown));
+}
+
+function pfMatchesAmount(value, expected) {
+  if (!decimal(value)) return false;
+  const actual = Number(value);
+  if (!Number.isFinite(actual)) return false;
+  if (Number.isNaN(expected)) return true;
+  const slack = 16 * Number.EPSILON * Math.max(1, Math.abs(actual), Math.abs(expected));
+  return Number.isFinite(expected) && Math.abs(actual - expected) <= slack;
+}
+
+function pfTestCounts() {
+  return { passed: 0, failed: 0, errors: 0, unknownVerdicts: 0, unknownTests: 0 };
+}
+
+function pfLedger() {
+  return { names: new Map(), unknownNames: 0, score: 0, weight: 0, passed: 0, failed: 0, unknownVerdicts: 0 };
+}
+
+function pfUnknownPrompt(prompt, components = Infinity, tests = 1) {
+  prompt.unknownNames += components;
+  prompt.unknownVerdicts += components;
+  if (components) prompt.score = NaN;
+  prompt.tests.unknownTests += tests;
+}
+
+function pfAccumulate(ledger, name, score, weight) {
+  if (!name) {
+    ledger.unknownNames++;
+    return;
+  }
+  let group = ledger.names.get(name);
+  if (!group) {
+    group = { score: 0, weight: 0, count: 0 };
+    ledger.names.set(name, group);
+  }
+  group.count++;
+  group.score += score;
+  group.weight += weight;
+}
+
+function pfContribute(ledger, prompt, component, name, weight) {
+  const { score, pass } = component;
+  if (pass === true) ledger.passed++;
+  else if (pass === false) ledger.failed++;
+  else if (pass !== undefined) ledger.unknownVerdicts++;
+  const weighted = decimal(score) ? Number(score) * weight : NaN;
+  ledger.score += weighted;
+  ledger.weight += weight;
+  pfAccumulate(ledger, name, weighted, weight);
+  pfAccumulate(prompt, name, weighted, weight);
+}
+
+function pfMatchesMap(map, ledger, property, mean) {
+  if (!pfObject(map)) return false;
+  const { names, unknownNames } = ledger;
+  const keys = Object.keys(map);
+  if (keys.length < names.size || keys.length > names.size + unknownNames) return false;
+  if (unknownNames) {
+    for (const name of names.keys()) if (!Object.hasOwn(map, name)) return false;
+  }
+  for (const key of keys) {
+    const group = names.get(key);
+    if (!unknownNames && !group) return false;
+    if (property === 'count') {
+      if (!pfMatchesCount(map[key], group?.count ?? 0, unknownNames)) return false;
+    } else {
+      const expected = unknownNames ? NaN : mean ? group.score / group.weight : group[property];
+      if (!pfMatchesAmount(map[key], expected)) return false;
+    }
+  }
+  return true;
+}
+
+function pfCheckNamed(source, ledger, scope, requireWeights, issues) {
+  if (!pfMatchesMap(source.namedScores, ledger, 'score', scope === 'case')) issues.add(`${scope}-sum`);
+  if (requireWeights || Object.hasOwn(source, 'namedScoreWeights')) {
+    if (!pfMatchesMap(source.namedScoreWeights, ledger, 'weight', false)) issues.add(`${scope}-weight`);
+  }
+  if (scope === 'prompt' || Object.hasOwn(source, 'namedScoresCount')) {
+    if (!pfMatchesMap(source.namedScoresCount, ledger, 'count', false)) issues.add(`${scope}-count`);
+  }
+}
+
+function pfAddVerdict(tests, pass) {
+  if (pass === true) tests.passed++;
+  else if (pass === false) tests.failed++;
+  else tests.unknownVerdicts++;
+}
+
+function pfGradedVerdict(row, ledger, issues) {
+  const { success, gradingResult, failureReason } = row;
+  const expected = ledger.failed ? false : ledger.unknownVerdicts ? undefined : true;
+  if (typeof success !== 'boolean' || success !== gradingResult.pass || (expected !== undefined && expected !== success)
+      || !pfMatchesCount(failureReason, success ? 0 : 1)) issues.add('case-verdict');
+  return expected;
+}
+
+function pfFinishCase(row, ledger, prompt, run, issues) {
+  pfCheckNamed(row, ledger, 'case', false, issues);
+  if (row.gradingResult === null) {
+    if (!pfMatchesCount(row.score, 0)) issues.add('case-grade');
+    if (row.success !== false || !pfMatchesCount(row.failureReason, 2)) issues.add('case-verdict');
+    prompt.tests.errors++;
+    run.errors++;
+    return;
+  }
+  const grade = row.gradingResult;
+  pfCheckNamed(grade, ledger, 'case', true, issues);
+  if (ledger.weight === 0) issues.add('unsupported');
+  const expected = ledger.score / ledger.weight;
+  if (!pfMatchesAmount(row.score, expected) || !pfMatchesAmount(grade.score, expected)) issues.add('case-grade');
+  prompt.score += expected;
+  prompt.passed += ledger.passed;
+  prompt.failed += ledger.failed;
+  prompt.unknownVerdicts += ledger.unknownVerdicts;
+  const pass = pfGradedVerdict(row, ledger, issues);
+  pfAddVerdict(prompt.tests, pass);
+  pfAddVerdict(run, pass);
+}
+
+function pfCheckPrompt(prompt, issues) {
+  const { metrics } = prompt.source;
+  pfCheckNamed(metrics, prompt, 'prompt', true, issues);
+  if (!pfMatchesAmount(metrics.score, prompt.score)) issues.add('prompt-grade');
+  if (!pfMatchesCount(metrics.assertPassCount, prompt.passed, prompt.unknownVerdicts)) issues.add('prompt-assertions-passed');
+  if (!pfMatchesCount(metrics.assertFailCount, prompt.failed, prompt.unknownVerdicts)) issues.add('prompt-assertions-failed');
+  const { tests } = prompt;
+  const unknown = tests.unknownVerdicts + tests.unknownTests;
+  if (!pfMatchesCount(metrics.testPassCount, tests.passed, unknown)) issues.add('prompt-tests-passed');
+  if (!pfMatchesCount(metrics.testFailCount, tests.failed, unknown)) issues.add('prompt-tests-failed');
+  if (!pfMatchesCount(metrics.testErrorCount, tests.errors, tests.unknownTests)) issues.add('prompt-tests-errors');
+}
+
+function pfCheckRun(stats, tests, issues) {
+  const unknown = tests.unknownVerdicts + tests.unknownTests;
+  if (!pfMatchesCount(stats.successes, tests.passed, unknown)) issues.add('run-passed');
+  if (!pfMatchesCount(stats.failures, tests.failed, unknown)) issues.add('run-failed');
+  if (!pfMatchesCount(stats.errors, tests.errors, tests.unknownTests)) issues.add('run-errors');
+}
+
+function pfString(value) {
+  return typeof value === 'string' && value.length > 0;
+}
+
+function pfProfile(value) {
+  const results = value?.results;
+  return pfObject(value) && pfObject(value.metadata) && value.metadata.promptfooVersion === '0.125.1'
+    && !(Array.isArray(value.testCases) && Array.isArray(value.metricsScores))
+    && !pfCustomAggregation(value.config) && !pfCustomAggregation(value.config?.defaultTest)
+    && pfObject(results) && integerValue(results.version) === 3n && pfObject(results.stats)
+    && Array.isArray(results.prompts) && results.prompts.length > 0
+    && Array.isArray(results.results) && results.results.length > 0;
+}
+
+function pfPrompts(sources) {
+  const prompts = new Map();
+  for (const [index, source] of sources.entries()) {
+    if (!pfObject(source) || !pfObject(source.metrics) || !pfString(source.provider) || prompts.has(source.provider)) return;
+    prompts.set(source.provider, { source, index, tests: pfTestCounts(), ...pfLedger() });
+  }
+  return prompts;
+}
+
+function pfProvider(provider) {
+  if (!pfObject(provider) || !pfString(provider.id)) return;
+  if (Object.hasOwn(provider, 'label') && typeof provider.label !== 'string') return;
+  return { id: provider.id, label: provider.label ?? null };
+}
+
+function pfPromptReference(row, prompt) {
+  const { source, index } = prompt;
+  if (Object.hasOwn(row, 'promptIdx') && integerValue(row.promptIdx) !== BigInt(index)) return false;
+  if (Object.hasOwn(row, 'promptId') && (!pfString(row.promptId) || row.promptId !== source.id)) return false;
+  if (!Object.hasOwn(row, 'prompt')) return true;
+  if (!pfObject(row.prompt)) return false;
+  for (const key of ['id', 'label', 'provider']) {
+    if (Object.hasOwn(row.prompt, key) && (!pfString(row.prompt[key]) || row.prompt[key] !== source[key])) return false;
+  }
+  return true;
+}
+
+function pfCustomAggregation(source) {
+  return source?.assertScoringFunction !== undefined || source?.options?.assertScoringFunction !== undefined;
+}
+
+function pfWeight(assertion) {
+  if (!Object.hasOwn(assertion, 'weight')) return 1;
+  const { weight } = assertion;
+  return decimal(weight) && compareDecimal(weight, 0) > 0 ? Number(weight) : NaN;
+}
+
+function pfFlat(assertion) {
+  return pfObject(assertion) && pfString(assertion.type) && pfString(assertion.metric)
+    && assertion.type !== 'assert-set' && assertion.assert === undefined && assertion.assertions === undefined
+    && assertion.componentResults === undefined
+    && !pfCustomAggregation(assertion) && Number.isFinite(pfWeight(assertion));
+}
+
+function pfDeclarations(assertions, issues) {
+  const remaining = new Map();
+  for (const assertion of assertions) {
+    if (!pfFlat(assertion)) {
+      issues.add('unsupported');
+      continue;
+    }
+    const key = keyOf(assertion);
+    remaining.set(key, (remaining.get(key) ?? 0) + 1);
+  }
+  return remaining;
+}
+
+function pfUniformTerms(assertions) {
+  if (!assertions?.length || !assertions.every(pfFlat)) return { name: null, weight: NaN };
+  const first = assertions[0];
+  const sameName = assertions.every(item => item.metric === first.metric);
+  const sameWeight = assertions.every(item => compareDecimal(item.weight ?? 1, first.weight ?? 1) === 0);
+  return { name: sameName ? first.metric : null, weight: sameWeight ? pfWeight(first) : NaN };
+}
+
+function pfConsume(remaining, assertion) {
+  const key = keyOf(assertion);
+  const count = remaining.get(key);
+  if (!count) return false;
+  if (count === 1) remaining.delete(key);
+  else remaining.set(key, count - 1);
+  return true;
+}
+
+function pfSelector(subject, assertion) {
+  return { provider: subject.provider, vars: subject.vars, assertion };
+}
+
+function pfObservation(current, assertion, component, state, fault) {
+  const { subject, observations, rowFault } = current;
+  if (!subject) return;
+  const selector = pfSelector(subject, assertion);
+  if (state === 'ambiguous') {
+    observations.push({ selector, state });
+    if (rowFault || fault) current.issues.add(rowFault || fault);
+    return;
+  }
+  const score = component?.score;
+  const pass = component?.pass;
+  const invalidScore = state !== 'unscored' && !decimal(score);
+  const invalidPass = pass !== undefined && typeof pass !== 'boolean';
+  if (!rowFault && !fault && !invalidScore && !invalidPass) {
+    const observation = { selector, score, pass, state };
+    if (component === null) observation.providerError = true;
+    observations.push(observation);
+    return;
+  }
+  const codes = [];
+  if (rowFault) codes.push(rowFault);
+  if (fault && fault !== rowFault) codes.push(fault);
+  if (invalidScore) codes.push('invalid-score');
+  if (invalidPass) codes.push('invalid-verdict');
+  observations.push({ selector, state: 'invalid', codes });
+}
+
+function pfScoringError(component) {
+  return component.error != null || component.metadata?.scoringError != null;
+}
+
+function pfComponent(current, component, remaining) {
+  const { ledger, prompt, issues } = current;
+  if (!pfObject(component)) {
+    issues.add('unsupported');
+    current.uncertain = true;
+    pfContribute(ledger, prompt, { pass: null }, null, NaN);
+    return;
+  }
+  const { assertion, score, pass } = component;
+  const erased = assertion == null || (pfString(assertion.metric) && assertion.type === undefined);
+  const error = pfScoringError(component);
+  const unscored = error && score === undefined && pass === undefined;
+  let fault;
+  if (!erased && !pfFlat(assertion)) fault = 'unsupported';
+  else if (!erased && remaining && !pfConsume(remaining, assertion)) fault = 'invalid';
+  if (component.componentResults !== undefined || component.assertions !== undefined || pfCustomAggregation(component)) fault = 'unsupported';
+  if (error && !unscored) fault = 'invalid';
+  const name = pfString(assertion?.metric) ? assertion.metric : null;
+  if (!unscored && erased) {
+    const uniform = current.uniform ??= pfUniformTerms(current.assertions);
+    pfContribute(ledger, prompt, component, name ?? uniform.name, uniform.weight);
+  } else if (!unscored) {
+    pfContribute(ledger, prompt, component, name, pfObject(assertion) ? pfWeight(assertion) : NaN);
+  }
+  if (erased) pfObservation(current, name ? { metric: name } : null, component, 'ambiguous', fault);
+  else if (!pfObject(assertion) || !name) {
+    issues.add('unsupported');
+    current.uncertain = true;
+  } else pfObservation(current, assertion, component, unscored ? 'unscored' : pass === undefined ? 'missing-verdict' : 'scored', fault);
+}
+
+function pfGrade(current, assertions, components) {
+  const remaining = assertions && pfDeclarations(assertions, current.issues);
+  if (assertions?.length === components.length) current.assertions = assertions;
+  else if (assertions) current.issues.add('invalid');
+  for (const component of components) pfComponent(current, component, remaining);
+}
+
+function pfProviderError(current, row, assertions) {
+  const error = pfString(row.response?.error) || pfString(row.error);
+  for (const assertion of assertions) {
+    if (!pfFlat(assertion)) {
+      current.issues.add('unsupported');
+      if (pfObject(assertion) && pfString(assertion.metric) && pfString(assertion.type)) {
+        pfObservation(current, assertion, null, 'unscored', 'unsupported');
+      } else current.uncertain = true;
+    } else pfObservation(current, assertion, null, 'unscored', error ? undefined : 'invalid');
+  }
+}
+
+function pfAssign(context, row, provider) {
+  const prompt = provider && context.prompts.get(provider.label ?? provider.id);
+  if (prompt) return prompt;
+  const index = integerValue(row?.promptIdx);
+  const source = index !== undefined && context.sources[index];
+  const results = row?.gradingResult?.componentResults;
+  const components = row?.gradingResult === null ? 0 : Array.isArray(results) && results.length ? results.length : Infinity;
+  if (source) pfUnknownPrompt(context.prompts.get(source.provider), components);
+  else {
+    context.unknownPrompts++;
+    context.unknownComponents += components;
+  }
+}
+
+function pfRowFault(row, prompt) {
+  if (!prompt || !decimal(row.testIdx) || pfCustomAggregation(row) || pfCustomAggregation(row.testCase)
+      || pfCustomAggregation(row.gradingResult)) return 'unsupported';
+  if (!pfPromptReference(row, prompt)) return 'invalid';
+  if (Object.hasOwn(row, 'vars') && keyOf(row.vars) !== keyOf(row.testCase.vars)) return 'invalid';
+  if (row.gradingResult !== null && (row.response?.error != null || integerValue(row.failureReason) === 2n)) return 'invalid';
+}
+
+function pfRow(context, row) {
+  const { issues, observations, tests } = context;
+  const provider = pfProvider(row?.provider);
+  const prompt = pfAssign(context, row, provider);
+  const testCase = row?.testCase;
+  const grade = row?.gradingResult;
+  const subject = provider && pfObject(testCase?.vars) && { provider, vars: testCase.vars };
+  if (!subject) {
+    issues.add('unsupported');
+    context.uncertainCases = undefined;
+  }
+  if (!pfObject(row) || (grade !== null && (!pfObject(grade) || !Array.isArray(grade.componentResults) || !grade.componentResults.length))) {
+    issues.add('unsupported');
+    context.uncertainCases?.push(subject);
+    if (prompt) pfUnknownPrompt(prompt);
+    tests.unknownTests++;
+    return;
+  }
+  const assertions = Array.isArray(testCase?.assert) && testCase.assert.length ? testCase.assert : undefined;
+  if (!assertions && grade === null) issues.add('unsupported');
+  const current = {
+    observations, issues, subject, ledger: pfLedger(),
+    rowFault: subject && assertions ? pfRowFault(row, prompt) : 'unsupported',
+    prompt: prompt ?? { tests: pfTestCounts(), ...pfLedger() },
+  };
+  if (grade === null) pfProviderError(current, row, assertions ?? []);
+  else pfGrade(current, assertions, grade.componentResults);
+  pfFinishCase(row, current.ledger, current.prompt, tests, issues);
+  if (current.uncertain || (!assertions && grade === null)) context.uncertainCases?.push(subject);
+}
+
+function pfUnsupported() {
+  return { observations: [], issues: ['unsupported'] };
+}
+
+function promptfoo(value) {
+  if (!pfProfile(value)) return pfUnsupported();
+  const { prompts: sources, results, stats } = value.results;
+  const prompts = pfPrompts(sources);
+  if (!prompts) return pfUnsupported();
+  const context = {
+    sources, prompts, observations: [], issues: new Set(), tests: pfTestCounts(),
+    unknownPrompts: 0, unknownComponents: 0, uncertainCases: [],
+  };
+  for (const row of results) pfRow(context, row);
+  if (!context.observations.length) return pfUnsupported();
+  for (const prompt of prompts.values()) {
+    if (context.unknownPrompts) pfUnknownPrompt(prompt, context.unknownComponents, context.unknownPrompts);
+    pfCheckPrompt(prompt, context.issues);
+  }
+  pfCheckRun(stats, context.tests, context.issues);
+  const result = { observations: context.observations, issues: [...context.issues] };
+  if (context.issues.has('unsupported') && context.uncertainCases) result.uncertainCases = context.uncertainCases;
+  return result;
+}
+
+function deepObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value) && !decimal(value);
+}
+
+function deepField(row, key) {
+  return Object.hasOwn(row, key) ? row[key] : undefined;
+}
+
+function deepName(value) {
+  return typeof value === 'string' && value.length > 0;
+}
+
+function deepRunShape(run) {
+  if (!deepObject(run)) return false;
+  const conversations = deepField(run, 'conversationalTestCases');
+  const results = deepField(run, 'results');
+  return Array.isArray(deepField(run, 'testCases')) && Array.isArray(deepField(run, 'metricsScores')) &&
+    (conversations === undefined || (Array.isArray(conversations) && conversations.length === 0)) &&
+    !(deepObject(results) && decimal(deepField(results, 'version')));
+}
+
+function deepGrade(row) {
+  const score = deepField(row, 'score');
+  const pass = deepField(row, 'success');
+  if (Object.hasOwn(row, 'error')) {
+    if (deepName(row.error) && !Object.hasOwn(row, 'score') && pass === false) {
+      return { state: 'unscored', pass };
+    }
+    return { state: 'invalid', codes: ['invalid'] };
+  }
+  const measured = decimal(score);
+  const judged = typeof pass === 'boolean';
+  if (measured && !Object.hasOwn(row, 'success')) return { state: 'missing-verdict', score };
+  if (measured && judged) return { state: 'scored', score, pass };
+  const codes = [];
+  if (!measured) codes.push('invalid-score');
+  if (!judged) codes.push('invalid-verdict');
+  return { state: 'invalid', codes, pass: judged ? pass : undefined };
+}
+
+function deepObservation(identity, row, grade) {
+  const { name } = row;
+  const threshold = deepField(row, 'threshold');
+  const strictMode = deepField(row, 'strictMode');
+  const selector = { ...identity, metric: { name } };
+  const omitted = grade.state === 'missing-verdict' && !Object.hasOwn(row, 'threshold');
+  if (!Object.hasOwn(row, 'strictMode') || (!omitted && !Object.hasOwn(row, 'threshold'))) {
+    return { selector, state: 'ambiguous' };
+  }
+  if (typeof strictMode !== 'boolean' || (!omitted && !decimal(threshold))) {
+    return { selector, state: 'invalid', codes: [...(grade.codes ?? []), 'unsupported'] };
+  }
+  selector.metric.threshold = omitted ? null : threshold;
+  selector.metric.strictMode = strictMode;
+  return { selector, ...grade };
+}
+
+function deepTotals() {
+  return { scores: new Map(), passes: 0, fails: 0, errors: 0, unknown: 0, unreadableScores: 0 };
+}
+
+function deepAccount(groups, name, grade) {
+  let group = groups.get(name);
+  if (!group) {
+    group = deepTotals();
+    groups.set(name, group);
+  }
+  if (grade.state === 'unscored' || grade.state === 'missing-verdict') {
+    group.errors++;
+    return grade.state === 'missing-verdict';
+  }
+  if (typeof grade.pass !== 'boolean') {
+    group.unknown++;
     return undefined;
   }
-  if (lower.length < labels.length) {
-    return `promptfoo feeds it from assertions that disagree on which way a score runs (${listed(labels)}); give each kind its own metric name`;
-  }
-  return `promptfoo scores it as lower-is-better (${listed(lower)}); this implementation reads higher-is-better metrics only${lower.includes(RAW_COST) ? COST_HINT : ''}`;
-}
-
-const wrongField = (name, path, expected) => refuse(name, `${path} is missing or is not ${expected}`);
-
-function objectAt(value, name, path) {
-  if (!isPlainObject(value)) {
-    throw wrongField(name, path, 'an object');
-  }
-  return value;
-}
-
-function arrayAt(value, name, path) {
-  if (!Array.isArray(value)) {
-    throw wrongField(name, path, 'an array');
-  }
-  return value;
-}
-
-function stringAt(value, name, path) {
-  if (typeof value !== 'string') {
-    throw wrongField(name, path, 'a string');
-  }
-  return value;
-}
-
-function numberAt(value, name, path) {
-  if (typeof value !== 'number' || !Number.isFinite(value)) {
-    throw wrongField(name, path, 'a number');
-  }
-  return value;
-}
-
-function countAt(value, name, path) {
-  if (!Number.isInteger(value) || value < 0) {
-    throw wrongField(name, path, 'a non-negative integer');
-  }
-  return value;
-}
-
-function describeJsonKind(value) {
-  if (Array.isArray(value)) {
-    return 'an array';
-  }
-  if (value === null) {
-    return 'null';
-  }
-  return { string: 'a string', number: 'a number', boolean: 'a boolean' }[typeof value];
-}
-
-function describeTopLevel(document) {
-  if (!isPlainObject(document)) {
-    return `the JSON value is ${describeJsonKind(document)}`;
-  }
-  const keys = Object.keys(document).sort(compareText);
-  return `top-level keys: ${keys.length === 0 ? 'none' : listKeys(keys)}`;
-}
-
-function detectTool(document, name) {
-  const isPromptfoo = isPlainObject(document) && isPlainObject(document.results) && typeof document.results.version === 'number';
-  const isDeepeval = isPlainObject(document) && Array.isArray(document.testCases) && Array.isArray(document.metricsScores);
-  if (isPromptfoo && isDeepeval) {
-    throw refuse(name, `matches both a promptfoo results file and a DeepEval test run; ${describeTopLevel(document)}`);
-  }
-  if (isPromptfoo) {
-    return 'promptfoo';
-  }
-  if (isDeepeval) {
-    return 'deepeval';
-  }
-  if (isPlainObject(document) && isPlainObject(document.testRunData)) {
-    throw refuse(
-      name,
-      'this is DeepEval .latest_test_run.json, which wraps the run in testRunData; read .latest_run_full.json or a test_run_*.json file',
-    );
-  }
-  throw refuse(name, `neither a promptfoo results file nor a DeepEval test run; ${describeTopLevel(document)}`);
-}
-
-function assertUniqueKeys(metrics, name) {
-  const seen = new Set();
-  for (const { key } of metrics) {
-    if (seen.has(key)) {
-      throw refuse(name, `the metric key ${datum(key)} is produced twice`);
-    }
-    seen.add(key);
-  }
-}
-
-function readPromptfoo(document, name) {
-  const { results } = document;
-  if (results.version !== 3) {
-    throw refuse(name, `promptfoo results version ${results.version} is not read; this implementation reads version 3`);
-  }
-  const prompts = arrayAt(results.prompts, name, 'results.prompts');
-  const tests = arrayAt(results.results, name, 'results.results');
-  const assertionLabels = collectAssertionLabels(tests);
-  const noAssertionsListed = tests.length > 0 && assertionLabels.size === 0;
-  const labels = new Set();
-  const metrics = [];
-  const refused = [];
-  const errors = [];
-
-  prompts.forEach((prompt, index) => {
-    const promptPath = `results.prompts[${index}]`;
-    objectAt(prompt, name, promptPath);
-    const label = stringAt(prompt.provider, name, `${promptPath}.provider`);
-    if (labels.has(label)) {
-      throw refuse(name, `two prompts share the provider label ${datum(label)}; this implementation reads one prompt per provider`);
-    }
-    labels.add(label);
-    const statistics = objectAt(prompt.metrics, name, `${promptPath}.metrics`);
-    const erroredTests = numberAt(statistics.testErrorCount, name, `${promptPath}.metrics.testErrorCount`);
-    const sums = objectAt(statistics.namedScores, name, `${promptPath}.metrics.namedScores`);
-    const counts = objectAt(statistics.namedScoresCount, name, `${promptPath}.metrics.namedScoresCount`);
-    const weights =
-      statistics.namedScoreWeights === undefined ? {} : objectAt(statistics.namedScoreWeights, name, `${promptPath}.metrics.namedScoreWeights`);
-
-    for (const metricName of Object.keys(counts)) {
-      const key = `${label} :: ${metricName}`;
-      const samples = countAt(counts[metricName], name, `${promptPath}.metrics.namedScoresCount[${datum(metricName)}]`);
-      if (samples === 0) {
-        continue;
-      }
-      const sum = numberAt(sums[metricName], name, `${promptPath}.metrics.namedScores[${datum(metricName)}]`);
-      const weighted = Object.hasOwn(weights, metricName);
-      const weight = weights[metricName];
-      if (weighted && !(Number.isFinite(weight) && weight > 0)) {
-        refused.push({ key, reason: `promptfoo's weight total for it is ${datum(weight)}, which is not a positive number` });
-        continue;
-      }
-      const unknownDirection = promptfooDirectionRefusal(assertionLabels.get(metricName), noAssertionsListed);
-      if (unknownDirection !== undefined) {
-        refused.push({ key, reason: unknownDirection });
-        continue;
-      }
-      const value = roundToMillionths(sum / (weighted ? weight : samples));
-      if (!isQuantisable(value)) {
-        throw refuse(name, `the value of ${datum(key)} is out of range`);
-      }
-      metrics.push({ key, value, samples });
-    }
-    if (erroredTests > 0) {
-      errors.push({ key: label, text: `${datum(label)}: ${erroredTests} errored test(s) in this run (promptfoo testErrorCount)` });
-    }
-  });
-
-  const variablesByTest = new Map();
-  tests.forEach((result, index) => {
-    const resultPath = `results.results[${index}]`;
-    objectAt(result, name, resultPath);
-    const testIndex = numberAt(result.testIdx, name, `${resultPath}.testIdx`);
-    const testCase = objectAt(result.testCase, name, `${resultPath}.testCase`);
-    if (!variablesByTest.has(testIndex)) {
-      variablesByTest.set(testIndex, testCase.vars === undefined ? {} : objectAt(testCase.vars, name, `${resultPath}.testCase.vars`));
-    }
-  });
-
-  const rawVersion = isPlainObject(document.metadata) ? document.metadata.promptfooVersion : undefined;
-  assertUniqueKeys([...metrics, ...refused], name);
-  return {
-    name,
-    tool: 'promptfoo',
-    toolVersion: rawVersion === undefined || rawVersion === null ? null : stringAt(rawVersion, name, 'metadata.promptfooVersion'),
-    shape: 'promptfoo-results-3',
-    cases: { count: variablesByTest.size, digest: caseDigest([...variablesByTest.values()]) },
-    metrics: metrics.sort(byKey),
-    refused: refused.sort(byKey),
-    errors: errors.sort(byKey).map((error) => error.text),
-  };
-}
-
-function findContradictions(testCases) {
-  const contradictions = new Map();
-  for (const testCase of testCases) {
-    for (const sample of testCase.metricsData ?? []) {
-      if (!isVerdict(sample) || sample.success === sample.score >= sample.threshold) {
-        continue;
-      }
-      const known = contradictions.get(sample.name);
-      if (known === undefined) {
-        contradictions.set(sample.name, { count: 1, first: sample });
-      } else {
-        known.count += 1;
-      }
-    }
-  }
-  return contradictions;
-}
-
-function readDeepeval(document, name) {
-  if (document.conversationalTestCases !== undefined) {
-    const conversational = arrayAt(document.conversationalTestCases, name, 'conversationalTestCases');
-    if (conversational.length > 0) {
-      throw refuse(name, 'conversationalTestCases is not empty; this implementation does not read multi-turn runs');
-    }
-  }
-  const identities = document.testCases.map((testCase, index) => {
-    const testPath = `testCases[${index}]`;
-    objectAt(testCase, name, testPath);
-    const input = stringAt(testCase.input, name, `${testPath}.input`);
-    const expectedOutput = testCase.expectedOutput ?? null;
-    if (expectedOutput !== null) {
-      stringAt(expectedOutput, name, `${testPath}.expectedOutput`);
-    }
-    if (testCase.metricsData !== undefined && !Array.isArray(testCase.metricsData)) {
-      throw refuse(name, `${testPath}.metricsData is not an array`);
-    }
-    return { input, expectedOutput };
-  });
-
-  const contradictions = findContradictions(document.testCases);
-  const shownHigherIsBetter = metricsShownHigherIsBetter(document.testCases);
-  const seen = new Set();
-  const metrics = [];
-  const refused = [];
-  const errors = [];
-  document.metricsScores.forEach((entry, index) => {
-    const scorePath = `metricsScores[${index}]`;
-    objectAt(entry, name, scorePath);
-    const key = stringAt(entry.metric, name, `${scorePath}.metric`);
-    if (seen.has(key)) {
-      throw refuse(name, `metricsScores names the metric ${datum(key)} twice`);
-    }
-    seen.add(key);
-    const scores = arrayAt(entry.scores, name, `${scorePath}.scores`).map((score, position) =>
-      numberAt(score, name, `${scorePath}.scores[${position}]`),
-    );
-    const erroredSamples = countAt(entry.errors, name, `${scorePath}.errors`);
-    if (erroredSamples > 0) {
-      errors.push({
-        key,
-        text: `${datum(key)}: ${erroredSamples} sample(s) DeepEval counted as errors, because the metric raised an error or returned no verdict (success is null)`,
-      });
-    }
-    if (scores.length === 0) {
-      return;
-    }
-    const contradiction = contradictions.get(key);
-    if (contradiction !== undefined) {
-      const { success, score, threshold } = contradiction.first;
-      refused.push({
-        key,
-        reason: `DeepEval's own verdicts contradict higher-is-better in ${contradiction.count} sample(s) (success=${success}, score=${score}, threshold=${threshold}); this implementation reads higher-is-better metrics only`,
-      });
-      return;
-    }
-    const unknownDirection = deepevalDirectionRefusal(key, shownHigherIsBetter);
-    if (unknownDirection !== undefined) {
-      refused.push({ key, reason: unknownDirection });
-      return;
-    }
-    const value = roundToMillionths(scores.reduce((sum, score) => sum + score, 0) / scores.length);
-    if (!isQuantisable(value)) {
-      throw refuse(name, `the value of ${datum(key)} is out of range`);
-    }
-    metrics.push({ key, value, samples: scores.length });
-  });
-
-  return {
-    name,
-    tool: 'deepeval',
-    toolVersion: null,
-    shape: 'deepeval-test-run',
-    cases: { count: identities.length, digest: caseDigest(identities) },
-    metrics: metrics.sort(byKey),
-    refused: refused.sort(byKey),
-    errors: errors.sort(byKey).map((error) => error.text),
-  };
-}
-
-function readRun(text, nameForMessages) {
-  const document = parseJson(text, nameForMessages);
-  return detectTool(document, nameForMessages) === 'promptfoo'
-    ? readPromptfoo(document, nameForMessages)
-    : readDeepeval(document, nameForMessages);
-}
-
-const specificationVersion = '1.0';
-
-const [implementedMajor, implementedMinor] = specificationVersion.split('.').map(Number);
-
-const specificationPattern = /^(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
-const recordedAtPattern = /^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d\.\d{3}Z$/;
-const digestPattern = /^[0-9a-f]{12}$/;
-const shapeByTool = { promptfoo: 'promptfoo-results-3', deepeval: 'deepeval-test-run' };
-
-const isLeapYear = (year) => (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
-
-function lastDayOfMonth(year, month) {
-  if (month === 2) {
-    return isLeapYear(year) ? 29 : 28;
-  }
-  return [4, 6, 9, 11].includes(month) ? 30 : 31;
-}
-
-function isRealInstant(text) {
-  const match = recordedAtPattern.exec(text);
-  return match !== null && Number(match[3]) <= lastDayOfMonth(Number(match[1]), Number(match[2]));
-}
-
-function checkKeys(object, allowed, where, name) {
-  for (const key of Object.keys(object)) {
-    if (!allowed.includes(key)) {
-      throw refuse(name, `unknown key ${datum(key)} in ${where}`);
-    }
-  }
-  for (const key of allowed) {
-    if (!Object.hasOwn(object, key)) {
-      throw refuse(name, `missing key ${datum(key)} in ${where}`);
-    }
-  }
-}
-
-function checkSpecification(document, name) {
-  if (!Object.hasOwn(document, 'spec')) {
-    throw refuse(name, 'missing key "spec" in the baseline');
-  }
-  const { spec } = document;
-  const match = typeof spec === 'string' ? specificationPattern.exec(spec) : null;
-  if (match === null) {
-    throw refuse(name, `spec must be MAJOR.MINOR with no third number and no leading zeros, such as "${specificationVersion}", got ${datum(spec)}`);
-  }
-  if (Number(match[1]) !== implementedMajor) {
-    throw refuse(name, `specification ${spec} is not read by this implementation, which reads ${implementedMajor}.x up to ${specificationVersion}`);
-  }
-  if (Number(match[2]) > implementedMinor) {
-    throw refuse(name, `specification ${spec} is newer than ${specificationVersion}, the newest this implementation reads`);
-  }
-}
-
-function readSource(source, name) {
-  checkKeys(source, ['tool', 'toolVersion', 'shape'], 'source', name);
-  if (!Object.hasOwn(shapeByTool, source.tool)) {
-    throw refuse(name, 'source.tool must be "promptfoo" or "deepeval"');
-  }
-  if (source.toolVersion !== null && typeof source.toolVersion !== 'string') {
-    throw refuse(name, 'source.toolVersion must be a string or null');
-  }
-  if (source.shape !== shapeByTool[source.tool]) {
-    throw refuse(name, `source.shape must be "${shapeByTool[source.tool]}" when source.tool is "${source.tool}"`);
-  }
-  return { tool: source.tool, toolVersion: source.toolVersion, shape: source.shape };
-}
-
-function readCases(cases, name) {
-  checkKeys(cases, ['count', 'digest'], 'cases', name);
-  if (!Number.isInteger(cases.count) || cases.count < 1) {
-    throw refuse(name, 'cases.count must be a positive integer');
-  }
-  if (typeof cases.digest !== 'string' || !digestPattern.test(cases.digest)) {
-    throw refuse(name, 'cases.digest must be 12 lowercase hexadecimal characters');
-  }
-  return { count: cases.count, digest: cases.digest };
-}
-
-function readMetric(key, entry, name) {
-  const where = `metrics[${datum(key)}]`;
-  if (!isPlainObject(entry)) {
-    throw refuse(name, `${where} must be an object`);
-  }
-  checkKeys(entry, ['value', 'samples', 'tolerance'], where, name);
-  if (!isQuantisable(entry.value)) {
-    throw refuse(name, `${where}.value must be a number between -${largestQuantisable} and ${largestQuantisable}`);
-  }
-  if (!Number.isInteger(entry.samples) || entry.samples < 1) {
-    throw refuse(name, `${where}.samples must be a positive integer`);
-  }
-  if (!isQuantisable(entry.tolerance) || entry.tolerance < 0) {
-    throw refuse(name, `${where}.tolerance must be a number between 0 and ${largestQuantisable}`);
-  }
-  return { key, value: entry.value, samples: entry.samples, tolerance: entry.tolerance };
-}
-
-function readBaseline(text, nameForMessages) {
-  const name = nameForMessages;
-  const document = parseJson(text, name);
-  if (!isPlainObject(document)) {
-    throw refuse(name, 'not a JSON object');
-  }
-  checkSpecification(document, name);
-  checkKeys(document, ['spec', 'source', 'recordedAt', 'cases', 'metrics'], 'the baseline', name);
-  if (!isPlainObject(document.source)) {
-    throw refuse(name, 'source must be an object');
-  }
-  const source = readSource(document.source, name);
-  if (typeof document.recordedAt !== 'string' || !isRealInstant(document.recordedAt)) {
-    throw refuse(name, 'recordedAt must be an ISO 8601 UTC time to the millisecond, such as 2026-09-02T09:00:00.000Z');
-  }
-  if (!isPlainObject(document.cases)) {
-    throw refuse(name, 'cases must be an object');
-  }
-  const cases = readCases(document.cases, name);
-  if (!isPlainObject(document.metrics)) {
-    throw refuse(name, 'metrics must be an object');
-  }
-  const entries = Object.entries(document.metrics);
-  if (entries.length === 0) {
-    throw refuse(name, 'metrics names no metric, so the baseline guards nothing');
-  }
-  const metrics = entries.map(([key, entry]) => readMetric(key, entry, name)).sort(byKey);
-  return { spec: document.spec, source, recordedAt: document.recordedAt, cases, metrics };
-}
-
-const byMetricKey = (run) => new Map(run.metrics.map((metric) => [metric.key, metric]));
-
-const baselineSide = (expected) => ({ value: quantise(expected.value), samples: expected.samples });
-
-function findingsForMetric(expected, actual, reason) {
-  if (actual === undefined) {
-    return [
-      reason === undefined
-        ? { id: 'missing-metric', key: expected.key, baseline: baselineSide(expected) }
-        : { id: 'unreadable-metric', key: expected.key, reason },
-    ];
-  }
-  const findings = [];
-  const drop = quantise(expected.value) - quantise(actual.value);
-  if (drop > quantise(expected.tolerance)) {
-    findings.push({
-      id: 'below-baseline',
-      key: expected.key,
-      baseline: { ...baselineSide(expected), tolerance: quantise(expected.tolerance) },
-      run: { value: quantise(actual.value), samples: actual.samples },
-      drop,
-    });
-  }
-  if (actual.samples < expected.samples) {
-    findings.push({ id: 'sample-count', key: expected.key, baseline: { samples: expected.samples }, run: { samples: actual.samples } });
-  }
-  return findings;
-}
-
-function compareFindings(baseline, run) {
-  const findings = [];
-  if (baseline.cases.digest !== run.cases.digest) {
-    findings.push({
-      id: 'cases-changed',
-      baseline: { count: baseline.cases.count, digest: baseline.cases.digest },
-      run: { count: run.cases.count, digest: run.cases.digest },
-    });
-  }
-  const actualByKey = byMetricKey(run);
-  const reasonByKey = new Map(run.refused.map((refusal) => [refusal.key, refusal.reason]));
-  for (const expected of [...baseline.metrics].sort(byKey)) {
-    findings.push(...findingsForMetric(expected, actualByKey.get(expected.key), reasonByKey.get(expected.key)));
-  }
-  return findings;
-}
-
-function riseNotes(baseline, run) {
-  const actualByKey = byMetricKey(run);
-  return [...baseline.metrics]
-    .sort(byKey)
-    .filter((expected) => actualByKey.has(expected.key) && actualByKey.get(expected.key).samples > expected.samples)
-    .map((expected) => ({
-      kind: 'more-samples',
-      key: expected.key,
-      baseline: { samples: expected.samples },
-      run: { samples: actualByKey.get(expected.key).samples },
-    }));
-}
-
-function compareNotes(baseline, run) {
-  const notes = [];
-  const baselineKeys = new Set(baseline.metrics.map((metric) => metric.key));
-  const onlyInRun = run.metrics.map((metric) => metric.key).filter((key) => !baselineKeys.has(key)).sort(compareText);
-  if (onlyInRun.length > 0) {
-    notes.push({ kind: 'metrics-only-in-run', keys: onlyInRun });
-  }
-  notes.push(...riseNotes(baseline, run));
-  notes.push(...run.errors.map((text) => ({ kind: 'run-error', text })));
-  for (const { key, reason } of [...run.refused].sort(byKey)) {
-    if (!baselineKeys.has(key)) {
-      notes.push({ kind: 'refused-metric', key, reason });
-    }
-  }
-  const { tool, toolVersion } = baseline.source;
-  if (toolVersion !== null && run.toolVersion !== null && toolVersion !== run.toolVersion) {
-    notes.push({ kind: 'tool-version-changed', tool, baseline: { toolVersion }, run: { toolVersion: run.toolVersion } });
-  }
-  return notes;
-}
-
-function compare(baseline, run) {
-  if (baseline.source.tool !== run.tool) {
-    return {
-      findings: [
-        {
-          id: 'bad-run',
-          file: run.name,
-          cause: 'other-tool',
-          baseline: { tool: baseline.source.tool, shape: baseline.source.shape },
-          run: { tool: run.tool, shape: run.shape },
-        },
-      ],
-      notes: [],
-    };
-  }
-  return { findings: compareFindings(baseline, run), notes: compareNotes(baseline, run) };
-}
-
-const valueOverSamples = ({ value, samples }) => `${formatQuantised(value)} over ${count(samples, 'sample')}`;
-
-const samplesHeld = (baseline, run) => `the baseline holds ${count(baseline.samples, 'sample')} and this run holds ${run.samples}`;
-
-const smallestMeasuredNoiseFloor = quantise(0.0084);
-
-const unsetToleranceSentence = ({ baseline, run, drop }) =>
-  [
-    `${valueOverSamples(run)} is below the baseline ${valueOverSamples(baseline)} by ${formatQuantised(drop)}.`,
-    'The tolerance is 0, so every fall is reported, and a fall this small is one that two runs of unchanged code can show.',
-    'The tolerance is probably unset; the model is probably not worse.',
-    'Rerun the suite with nothing changed, see how far each metric moves, and set this tolerance in the baseline to match',
-    '(see the README section on setting tolerances from your own noise).',
-    'If 0 is on purpose, treat this as a real fall.',
-  ].join(' ');
-
-const failureWord = (failure) => (failure === 'ENOENT' ? 'not found' : failure);
-
-const describeCannotRead = (file, failure) => `cannot read ${datum(file)}: ${failureWord(failure)}`;
-
-const unreadableFileSentences = {
-  'cannot-read': ({ file, failure }) => describeCannotRead(file, failure),
-  refused: ({ file, problem }) => refusalSentence(file, problem),
-  'other-tool': ({ file, baseline, run }) =>
-    `${datum(file)}: the baseline was recorded from ${baseline.tool} (${baseline.shape}) and this file is ${run.tool} (${run.shape})`,
-};
-
-const unreadableFileSentence = (finding) => unreadableFileSentences[finding.cause](finding);
-
-const findingSentences = {
-  'missing-metric': ({ baseline }) => `the baseline names it (${valueOverSamples(baseline)}) and this run has no such metric`,
-  'unreadable-metric': ({ reason }) => reason,
-  'below-baseline': ({ baseline, run, drop }) =>
-    `${valueOverSamples(run)} is below the baseline ${valueOverSamples(baseline)} by ${formatQuantised(drop)}, more than the tolerance ${formatQuantised(baseline.tolerance)}`,
-  'below-baseline-inside-noise': unsetToleranceSentence,
-  'sample-count': ({ baseline, run }) => samplesHeld(baseline, run),
-  'cases-changed': ({ baseline, run }) =>
-    `the baseline was recorded from ${count(baseline.count, 'case')} (digest ${baseline.digest}); this run holds ${count(run.count, 'case')} (digest ${run.digest}); re-record if the change is intended`,
-  'no-baseline': ({ file }) => `no baseline at ${datum(file)}; nothing was compared; record one with: evals-baseline record <run-file>`,
-  'bad-baseline': unreadableFileSentence,
-  'bad-run': unreadableFileSentence,
-  'internal-error': ({ message }) => datum(message),
-};
-
-const noteSentences = {
-  'metrics-only-in-run': ({ keys }) => `${keys.length} metric(s) only in this run, not compared (rule 3): ${listKeys(keys)}`,
-  'more-samples': ({ key, baseline, run }) => `${datum(key)}: ${samplesHeld(baseline, run)}; more samples than the baseline are never a finding`,
-  'run-error': ({ text }) => text,
-  'refused-metric': ({ key, reason }) => `${datum(key)} cannot be read: ${reason}`,
-  'tool-version-changed': ({ tool, baseline, run }) =>
-    `the baseline was recorded by ${tool} ${datum(baseline.toolVersion)}; this run was written by ${datum(run.toolVersion)}`,
-};
-
-const findingHead = ({ id, key }) => (key === undefined ? id : `${id} ${datum(key)}`);
-
-const isFallInsideNoise = ({ id, baseline, drop }) => id === 'below-baseline' && baseline.tolerance === 0 && drop < smallestMeasuredNoiseFloor;
-
-const sentenceKey = (finding) => (isFallInsideNoise(finding) ? 'below-baseline-inside-noise' : finding.id);
-
-const describeFinding = (finding) => `${findingHead(finding)}: ${findingSentences[sentenceKey(finding)](finding)}`;
-
-const describeNote = (note) => noteSentences[note.kind](note);
-
-function carriedTolerances(run, previous) {
-  const carried = new Map();
-  if (previous !== null && previous !== undefined && previous.source.tool === run.tool) {
-    for (const metric of previous.metrics) {
-      carried.set(metric.key, metric.tolerance);
-    }
-  }
-  return carried;
-}
-
-const unsetReason = (metrics) =>
-  `no tolerance was given for ${count(metrics, 'metric')}, and a tolerance of 0 reports a fall of any size; pass --tolerance <n> to set one, or --tolerance 0 to accept 0`;
-
-const conflictReason = (tolerance, metrics) =>
-  `--tolerance ${formatQuantised(quantise(tolerance))} would change the tolerance of ${count(metrics, 'metric')} that the baseline already holds, and record keeps those; edit them in the baseline, or leave --tolerance out`;
-
-function toleranceRefusal(run, tolerance, previous) {
-  const carried = carriedTolerances(run, previous);
-  if (tolerance === undefined) {
-    const unset = run.metrics.filter(({ key }) => !carried.has(key));
-    return unset.length === 0 ? null : { reason: unsetReason(unset.length), held: [] };
-  }
-  const held = run.metrics
-    .filter(({ key }) => carried.has(key) && quantise(carried.get(key)) !== quantise(tolerance))
-    .map(({ key }) => ({ key, tolerance: carried.get(key) }))
-    .sort(byKey);
-  return held.length === 0 ? null : { reason: conflictReason(tolerance, held.length), held };
-}
-
-function record(run, now, tolerance, previous) {
-  const carried = carriedTolerances(run, previous);
-  return {
-    spec: specificationVersion,
-    source: { tool: run.tool, toolVersion: run.toolVersion, shape: run.shape },
-    recordedAt: now.toISOString(),
-    cases: { count: run.cases.count, digest: run.cases.digest },
-    metrics: run.metrics
-      .map(({ key, value, samples }) => ({ key, value, samples, tolerance: carried.has(key) ? carried.get(key) : tolerance }))
-      .sort(byKey),
-  };
-}
-
-function metricText({ key, value, samples, tolerance }) {
-  const body = JSON.stringify({ value, samples, tolerance }, null, 2).replaceAll('\n', '\n    ');
-  return `    ${JSON.stringify(key)}: ${body}`;
-}
-
-function baselineText(baseline) {
-  const head = JSON.stringify(
-    {
-      spec: baseline.spec,
-      source: { tool: baseline.source.tool, toolVersion: baseline.source.toolVersion, shape: baseline.source.shape },
-      recordedAt: baseline.recordedAt,
-      cases: { count: baseline.cases.count, digest: baseline.cases.digest },
-    },
-    null,
-    2,
-  );
-  const metrics = [...baseline.metrics].sort(byKey).map(metricText).join(',\n');
-  return jsonSafe(`${head.slice(0, -2)},\n  "metrics": {\n${metrics}\n  }\n}\n`);
-}
-
-function isUnchanged(previous, next) {
-  const stamp = { recordedAt: next.recordedAt, source: { ...previous.source, toolVersion: next.source.toolVersion } };
-  return baselineText({ ...previous, ...stamp }) === baselineText(next);
-}
-
-const valueAndSamples = ({ value, samples }) => `${formatQuantised(quantise(value))} over ${count(samples, 'sample')}`;
-
-function movement(before, after) {
-  const drop = quantise(before.value) - quantise(after.value);
-  if (drop !== 0) {
-    return `would ${drop > 0 ? 'fall' : 'rise'} by ${formatQuantised(Math.abs(drop))}, from ${valueAndSamples(before)} to ${valueAndSamples(after)}`;
-  }
-  if (before.samples !== after.samples) {
-    return `would keep the value ${formatQuantised(quantise(after.value))} and go from ${count(before.samples, 'sample')} to ${count(after.samples, 'sample')}`;
-  }
-  return null;
-}
-
-const removedMetric = (before) =>
-  `would be removed; the baseline holds ${valueAndSamples(before)}, with the tolerance ${formatQuantised(quantise(before.tolerance))}`;
-
-function metricMovement(before, after) {
-  if (before === undefined) {
-    return `would be added, at ${valueAndSamples(after)}`;
-  }
-  return after === undefined ? removedMetric(before) : movement(before, after);
-}
-
-function metricNotes(previous, next) {
-  const before = new Map(previous.metrics.map((metric) => [metric.key, metric]));
-  const after = new Map(next.metrics.map((metric) => [metric.key, metric]));
-  return [...new Set([...before.keys(), ...after.keys()])]
-    .sort(compareText)
-    .map((key) => [key, metricMovement(before.get(key), after.get(key))])
-    .filter(([, text]) => text !== null)
-    .map(([key, text]) => `${datum(key)}: ${text}`);
-}
-
-const casesText = ({ count: total, digest }) => `${count(total, 'case')} (digest ${digest})`;
-
-function sourceNotes(previous, next) {
-  const notes = [];
-  if (previous.source.tool !== next.source.tool) {
-    notes.push(`the tool would change from ${previous.source.tool} to ${next.source.tool}, so no tolerance would be carried over`);
-  }
-  if (previous.cases.digest !== next.cases.digest) {
-    notes.push(`the cases would change from ${casesText(previous.cases)} to ${casesText(next.cases)}`);
-  }
-  return notes;
-}
-
-const baselineSummary = ({ metrics, cases }) => `a baseline of ${count(metrics.length, 'metric')} and ${count(cases.count, 'case')}`;
-
-function replaceRefusal(baselinePath, previous, next, replace) {
-  if (previous === null || previous === undefined || replace) {
-    return null;
-  }
-  return {
-    reason: `${datum(baselinePath)} already holds ${baselineSummary(previous)}, recorded ${previous.recordedAt.slice(0, 10)}; this run would replace it with ${baselineSummary(next)}; pass --replace to replace it`,
-    notes: [...sourceNotes(previous, next), ...metricNotes(previous, next)],
-  };
-}
-
-function removeQuietly(files, path) {
-  try {
-    files.rmSync(path, { force: true });
-  } catch {
-    return;
-  }
-}
-
-function createTemporary(files, temporary, text) {
-  try {
-    files.writeFileSync(temporary, text, { flag: 'wx', flush: true });
-  } catch (error) {
-    if (error?.code !== 'EEXIST') {
-      removeQuietly(files, temporary);
-    }
-    throw error;
-  }
-}
-
-function writeAtomically(path, text, files, suffix) {
-  const temporary = `${path}.${suffix}.tmp`;
-  createTemporary(files, temporary, text);
-  try {
-    files.renameSync(temporary, path);
-  } catch (error) {
-    removeQuietly(files, temporary);
-    throw error;
-  }
-}
-
-const packageVersion = '1.0.0';
-
-const bannerText = `evals-baseline ${packageVersion} (specification ${specificationVersion})`;
-
-const exitCode = { pass: 0, regression: 1, usage: 2, notEvaluated: 3 };
-
-const advisoryFindingId = 'cases-changed';
-
-const regressionFindingIds = new Set(['missing-metric', 'below-baseline', 'sample-count']);
-
-function exitCodeOfFinding({ id }) {
-  if (id === advisoryFindingId) {
-    return exitCode.pass;
-  }
-  return regressionFindingIds.has(id) ? exitCode.regression : exitCode.notEvaluated;
-}
-
-function strictExitCode(findings) {
-  const codes = findings.map(exitCodeOfFinding);
-  if (codes.includes(exitCode.regression)) {
-    return exitCode.regression;
-  }
-  return codes.includes(exitCode.notEvaluated) ? exitCode.notEvaluated : exitCode.pass;
-}
-
-const toolText = (tool, version) => (version === null ? `${tool} version unknown` : `${tool} ${datum(version)}`);
-
-function dayNumber(isoDay) {
-  const [year, month, day] = isoDay.split('-').map(Number);
-  const shiftedYear = month <= 2 ? year - 1 : year;
-  const era = Math.floor(shiftedYear / 400);
-  const yearOfEra = shiftedYear - era * 400;
-  const dayOfYear = Math.floor((153 * (month > 2 ? month - 3 : month + 9) + 2) / 5) + day - 1;
-  const dayOfEra = yearOfEra * 365 + Math.floor(yearOfEra / 4) - Math.floor(yearOfEra / 100) + dayOfYear;
-  return era * 146097 + dayOfEra;
-}
-
-function describeAge(recordedDay, today) {
-  const days = dayNumber(today) - dayNumber(recordedDay);
-  if (days === 0) {
-    return 'the same day as';
-  }
-  return days > 0 ? `${count(days, 'day')} before` : `${count(-days, 'day')} after`;
-}
-
-function summaryText(findingCount, strictCode, strict) {
-  if (findingCount === 0) {
-    return 'evals-baseline: no findings';
-  }
-  const counted = `evals-baseline: ${count(findingCount, 'finding')}`;
-  if (strictCode === exitCode.pass) {
-    return `${counted}; warning only, exit 0 (${advisoryFindingId} never fails --strict)`;
-  }
-  return strict ? `${counted}; exit ${strictCode} (--strict)` : `${counted}; warning only, exit 0 (pass --strict to exit ${strictCode})`;
-}
-
-function render(result, strict, today) {
-  const { baselinePath, baseline, findings, notes } = result;
-  const lines = [];
-  if (baseline === null) {
-    lines.push(`${bannerText} check ${datum(baselinePath)}`);
+  if (grade.pass) group.passes++;
+  else group.fails++;
+  if (grade.state === 'scored') {
+    const key = keyOf(grade.score);
+    group.scores.set(key, (group.scores.get(key) ?? 0) + 1);
   } else {
-    const described = `${toolText(baseline.source.tool, baseline.source.toolVersion)}, ${count(baseline.metrics.length, 'metric')}, ${count(baseline.cases.count, 'case')}`;
-    const recordedDay = baseline.recordedAt.slice(0, 10);
-    lines.push(`${bannerText} check ${datum(baselinePath)}: ${described}`);
-    lines.push(`date: baseline recorded ${recordedDay}, ${describeAge(recordedDay, today)} this check on ${today}`);
+    group.unreadableScores++;
   }
-  const findingLines = findings.map((finding) => printable(describeFinding(finding)));
-  const failingLines = findings.filter((finding) => exitCodeOfFinding(finding) !== exitCode.pass).map((finding) => printable(describeFinding(finding)));
-  lines.push(...findingLines);
-  lines.push(...notes.map((note) => `note: ${describeNote(note)}`));
-  const strictCode = strictExitCode(findings);
-  lines.push(summaryText(findings.length, strictCode, strict));
-  return {
-    lines: lines.map(printable),
-    code: strict ? strictCode : exitCode.pass,
-    findings: findingLines,
-    failing: failingLines,
+  return grade.pass;
+}
+
+function deepIdentity(row) {
+  if (!deepObject(row)) return undefined;
+  const input = deepField(row, 'input');
+  const expectedOutput = deepField(row, 'expectedOutput') ?? null;
+  if (typeof input === 'string' && (expectedOutput === null || typeof expectedOutput === 'string')) {
+    return { input, expectedOutput };
+  }
+}
+
+function deepUnsupportedCase(context, identity) {
+  context.issues.add('unsupported');
+  if (identity) context.uncertainCases?.push(identity);
+  else context.uncertainCases = undefined;
+}
+
+function deepCase(context, row) {
+  const { issues, observations, groups } = context;
+  const identity = deepIdentity(row);
+  if (!deepObject(row) || !Array.isArray(deepField(row, 'metricsData'))) {
+    deepUnsupportedCase(context, identity);
+    context.unknownGroups = true;
+    return undefined;
+  }
+  let unreadable = false;
+  let verdict = true;
+  for (const metric of row.metricsData) {
+    if (!deepObject(metric) || !deepName(deepField(metric, 'name'))) {
+      unreadable = true;
+      if (verdict !== false) verdict = undefined;
+      continue;
+    }
+    const grade = deepGrade(metric);
+    if (identity) observations.push(deepObservation(identity, metric, grade));
+    const pass = deepAccount(groups, metric.name, grade);
+    if (pass !== true && verdict !== false) verdict = pass;
+  }
+  if (unreadable) context.unknownGroups = true;
+  if (unreadable || !identity) deepUnsupportedCase(context, identity);
+  const success = deepField(row, 'success');
+  if (typeof success !== 'boolean') issues.add('invalid');
+  else if (verdict !== undefined && verdict !== success) issues.add('case-verdict');
+  return verdict;
+}
+
+function deepCount(issues, value, expected, unknown, code) {
+  const count = integerValue(value);
+  if (count === undefined || count < 0n) issues.add('invalid');
+  else if (count < BigInt(expected) || (unknown !== null && count > BigInt(expected + unknown))) issues.add(code);
+}
+
+function deepScores(issues, scores, group, unknown) {
+  if (!Array.isArray(scores)) {
+    issues.add('invalid');
+    return;
+  }
+  let unmatched = 0;
+  for (const score of scores) {
+    if (!decimal(score)) {
+      issues.add('invalid');
+      return;
+    }
+    const key = keyOf(score);
+    const count = group.scores.get(key);
+    if (!count) unmatched++;
+    else if (count === 1) group.scores.delete(key);
+    else group.scores.set(key, count - 1);
+  }
+  if (group.scores.size || unmatched < group.unreadableScores ||
+    (unknown !== null && unmatched > group.unreadableScores + unknown)) issues.add('metric-scores');
+}
+
+function deepSummaries(context, rows) {
+  const { issues, groups, unknownGroups } = context;
+  const summaries = new Map();
+  for (const row of rows) {
+    const name = deepObject(row) && deepField(row, 'metric');
+    if (!deepName(name)) {
+      issues.add('invalid');
+      continue;
+    }
+    if (summaries.has(name)) {
+      issues.add('invalid');
+      summaries.set(name, null);
+      continue;
+    }
+    if (!groups.has(name)) {
+      if (!unknownGroups) issues.add('invalid');
+      else groups.set(name, deepTotals());
+    }
+    summaries.set(name, row);
+  }
+  for (const [name, group] of groups) {
+    const row = summaries.get(name);
+    if (!row) {
+      issues.add('invalid');
+      continue;
+    }
+    const unknown = unknownGroups ? null : group.unknown;
+    deepScores(issues, deepField(row, 'scores'), group, unknown);
+    deepCount(issues, deepField(row, 'passes'), group.passes, unknown, 'metric-passed');
+    deepCount(issues, deepField(row, 'fails'), group.fails, unknown, 'metric-failed');
+    deepCount(issues, deepField(row, 'errors'), group.errors, unknown, 'metric-errors');
+  }
+}
+
+function deepeval(value) {
+  const observations = [];
+  if (!deepRunShape(value)) return { observations, issues: ['unsupported'] };
+  const issues = new Set();
+  const context = { issues, observations, groups: new Map(), unknownGroups: false, uncertainCases: [] };
+  let passed = 0;
+  let failed = 0;
+  for (const row of value.testCases) {
+    const verdict = deepCase(context, row);
+    if (verdict === true) passed++;
+    else if (verdict === false) failed++;
+  }
+  if (!observations.length) return { observations, issues: ['unsupported'] };
+  deepSummaries(context, value.metricsScores);
+  const unknown = value.testCases.length - passed - failed;
+  deepCount(issues, deepField(value, 'testPassed'), passed, unknown, 'run-passed');
+  deepCount(issues, deepField(value, 'testFailed'), failed, unknown, 'run-failed');
+  const result = { observations, issues: [...issues] };
+  if (issues.has('unsupported') && context.uncertainCases) result.uncertainCases = context.uncertainCases;
+  return result;
+}
+
+function meetsRawThreshold(score, threshold) {
+  return Object.hasOwn(threshold, 'min')
+    ? compareDecimal(score, threshold.min) >= 0
+    : compareDecimal(score, threshold.max) <= 0;
+}
+
+function matchCaseKey(selector, prompt) {
+  return prompt ? keyOf([selector.provider, selector.vars]) : keyOf([selector.input, selector.expectedOutput]);
+}
+
+function matchCaseLookup(cases, prompt) {
+  let previous;
+  let group;
+  return selector => {
+    const same = previous && (prompt
+      ? previous.provider === selector.provider && previous.vars === selector.vars
+      : previous.input === selector.input && previous.expectedOutput === selector.expectedOutput);
+    if (!same) {
+      group = cases.get(matchCaseKey(selector, prompt));
+      previous = selector;
+    }
+    return group;
   };
 }
 
-function noMetricAdvice(tool) {
-  return tool === 'promptfoo'
-    ? 'no named metric in this run; add "metric: <name>" to the assertions you want guarded'
-    : 'no metric with a valid sample in this run';
-}
-
-function renderShow(run, runFile) {
-  const described = `${toolText(run.tool, run.toolVersion)} (${run.shape}), ${count(run.metrics.length, 'metric')}, ${count(run.cases.count, 'case')} (digest ${run.cases.digest})`;
-  const lines = [`${bannerText} show ${datum(runFile)}: ${described}`];
-  for (const metric of run.metrics) {
-    lines.push(`metric ${datum(metric.key)}  ${formatQuantised(quantise(metric.value))}  ${count(metric.samples, 'sample')}`);
+function matchInventory(manifest, policy, prompt) {
+  const rules = new Map(policy.rules.map(rule => [rule.id, rule]));
+  const slots = [];
+  const cases = new Map();
+  for (const { id, selector, metric } of [...manifest.required, ...manifest.diagnostic]) {
+    const slot = { id, rule: rules.get(id), defects: new Set(), count: 0 };
+    slots.push(slot);
+    const key = matchCaseKey(selector, prompt);
+    if (!cases.has(key)) cases.set(key, { slots: [], properties: new Map() });
+    const group = cases.get(key);
+    group.slots.push(slot);
+    if (!group.properties.has(metric)) {
+      group.properties.set(metric, { slots: [], definitions: new Map(), strict: [], ordinary: [] });
+    }
+    const property = group.properties.get(metric);
+    property.slots.push(slot);
+    property.definitions.set(keyOf(prompt ? selector.assertion : selector.metric), slot);
+    if (!prompt) (selector.metric.strictMode ? property.strict : property.ordinary).push(slot);
   }
-  for (const { key, reason } of run.refused) {
-    lines.push(`note: ${describeNote({ kind: 'refused-metric', key, reason })}`);
+  return { slots, lookup: matchCaseLookup(cases, prompt) };
+}
+
+function matchAmbiguous(context, slots) {
+  if (slots?.length) context.ambiguous.add(slots);
+  else context.issues.add('ambiguous');
+}
+
+function matchUnexpected(context) {
+  context.issues.add('unexpected');
+}
+
+function matchChangedDefinitions(context) {
+  for (const { slots } of context.changed) {
+    let surplus = true;
+    for (const slot of slots) {
+      if (slot.matchedDefinition) continue;
+      surplus = false;
+      slot.defects.add(slots.length === 1 ? 'definition-mismatch' : 'ambiguous');
+    }
+    if (surplus) matchUnexpected(context);
   }
-  for (const text of run.errors) {
-    lines.push(`note: ${describeNote({ kind: 'run-error', text })}`);
+}
+
+function matchIdentity(context, observation) {
+  const { selector, state } = observation;
+  const group = context.lookup(selector);
+  const definition = context.prompt ? selector.assertion : selector.metric;
+  const name = context.prompt ? definition?.metric : definition.name;
+  const property = group?.properties.get(name);
+  if (state === 'ambiguous') {
+    matchAmbiguous(context, name === undefined ? group?.slots : property?.slots);
+    return;
   }
-  if (run.metrics.length === 0 && run.refused.length === 0) {
-    lines.push(`note: ${noMetricAdvice(run.tool)}`);
+  if (!property) return matchUnexpected(context);
+  if (!context.prompt && state === 'missing-verdict' && definition.threshold === null) {
+    const possible = definition.strictMode ? property.strict : property.ordinary;
+    if (possible.length === 1) return possible[0];
+    if (possible.length > 1) {
+      matchAmbiguous(context, possible);
+      return;
+    }
+  } else {
+    const slot = property.definitions.get(keyOf(definition));
+    if (slot) {
+      slot.matchedDefinition = true;
+      return slot;
+    }
   }
-  return lines.map(printable);
-}
-
-function renderShowRefusal(reason) {
-  return [printable(`${bannerText} show: refused: ${reason}`)];
-}
-
-const notRecorded = (refused) => refused.map((refusal) => `note: ${datum(refusal.key)} not recorded: ${refusal.reason}`);
-
-const heldTolerances = (held) =>
-  held.map(({ key, tolerance }) => `note: ${datum(key)}: the baseline holds the tolerance ${formatQuantised(quantise(tolerance))}`);
-
-function renderRecordRefusal(reason, refused, held = [], notes = []) {
-  return [
-    `${bannerText} record: refused: ${reason}; nothing written`,
-    ...notRecorded(refused),
-    ...heldTolerances(held),
-    ...notes.map((text) => `note: ${text}`),
-  ].map(printable);
-}
-
-function renderRecordUnchanged(baselinePath, previous, refused) {
-  const recorded = `recorded ${previous.recordedAt.slice(0, 10)}`;
-  return [
-    `${bannerText} record: unchanged: ${datum(baselinePath)} already holds these values; not rewritten (${recorded})`,
-    ...notRecorded(refused),
-  ].map(printable);
-}
-
-function renderRecordWritten(baselinePath, baseline, refused, replaced) {
-  const described = `${count(baseline.metrics.length, 'metric')}, ${count(baseline.cases.count, 'case')}, ${toolText(baseline.source.tool, baseline.source.toolVersion)}`;
-  const lines = [`${bannerText} record: wrote ${datum(baselinePath)} (${described})`, ...notRecorded(refused)];
-  if (replaced.length > 0) {
-    lines.push(`replaced: the previous baseline would have reported ${count(replaced.length, 'finding')} against this run:`);
-    lines.push(...replaced.map((finding) => `  ${describeFinding(finding)}`));
+  if (state === 'invalid' && observation.codes?.includes('unsupported')) {
+    if (property.slots.length === 1) return property.slots[0];
+    return matchAmbiguous(context, property.slots);
   }
-  return lines.map(printable);
+  context.changed.add(property);
 }
 
-function renderVersion() {
-  return [bannerText];
+function matchValidScore(score, rule) {
+  if (!decimal(score)) return false;
+  if (!rule) return true;
+  if (rule.predicate === 'boolean') return compareDecimal(score, 0) === 0 || compareDecimal(score, 1) === 0;
+  const [low, high] = rule.range;
+  return compareDecimal(score, low) >= 0 && compareDecimal(score, high) <= 0;
 }
 
-import { readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+function matchObservation(context, slot, observation) {
+  const { score, pass, state } = observation;
+  const { id, rule, defects } = slot;
+  if (++slot.count > 1) defects.add('duplicate');
+  if (state === 'invalid') {
+    for (const code of observation.codes ?? ['invalid']) defects.add(code);
+    return;
+  }
+  if (context.throws.has(id)) {
+    slot.placeholder = (state === 'unscored' && !observation.providerError)
+      || (context.prompt && pass === false && decimal(score) && compareDecimal(score, 0) === 0);
+    return;
+  }
+  if (context.blocked.has(id)) return;
+  if (state === 'unscored') {
+    if (rule) defects.add('unscored');
+    return;
+  }
+  const valid = matchValidScore(score, rule);
+  if (!valid) defects.add('invalid-score');
+  if (state === 'missing-verdict') {
+    if (rule) defects.add('missing-verdict');
+    return;
+  }
+  if (typeof pass !== 'boolean') defects.add('invalid-verdict');
+  if (!rule || !valid) return;
+  const expected = rule.predicate === 'boolean' ? compareDecimal(score, 1) === 0 : meetsRawThreshold(score, rule.predicate);
+  if (pass !== expected) defects.add('invalid-verdict');
+  else if (!defects.size) slot.grade = { score, pass };
+}
 
-const usageLine = 'usage: evals-baseline <check|record|show> <run-file> [--baseline <path>] [--strict] [--tolerance <n>] [--replace]';
-const defaultBaselinePath = 'evals-baseline.json';
-const flagsByVerb = { check: ['--baseline', '--strict'], record: ['--baseline', '--tolerance', '--replace'], show: [] };
-const everyFlag = ['--baseline', '--strict', '--tolerance', '--replace'];
-const decimalPattern = /^(?:\d+(?:\.\d*)?|\.\d+)$/;
+function matchUncertainty(context, uncertainCases) {
+  const groups = new Set();
+  for (const selector of uncertainCases) {
+    const group = context.lookup(selector);
+    if (group) groups.add(group);
+  }
+  for (const group of groups) {
+    for (const slot of group.slots) slot.uncertain = true;
+  }
+}
 
-const defaultIo = {
-  readFile: (path) => readFileSync(path, 'utf8'),
-  writeFile: (path, text) => writeAtomically(path, text, { renameSync, rmSync, writeFileSync }, process.pid),
-  now: () => new Date(),
+function matchCoverage(context, slot, unknown) {
+  const { id, rule, defects, count } = slot;
+  if (!count && (unknown || slot.uncertain)) return;
+  if (rule && !count && !defects.size) defects.add('missing');
+  if (!context.throws.has(id)) return;
+  if (count !== 1 || !slot.placeholder || defects.has('ambiguous')) defects.add('invalid');
+  else if (rule && !context.blocked.has(id)) defects.add('unscored');
+}
+
+function matchRun(side, manifest, policy, verifiedSide) {
+  const prompt = manifest.profile === 'promptfoo@0.125.1';
+  const { value, receipt, blocked } = verifiedSide;
+  const { observations, issues, uncertainCases } = prompt ? promptfoo(value) : deepeval(value);
+  const { slots, lookup } = matchInventory(manifest, policy, prompt);
+  const context = {
+    prompt, lookup, blocked, throws: new Set(receipt.errors), issues: new Set(issues),
+    ambiguous: new Set(), changed: new Set(),
+  };
+  for (const observation of observations) {
+    const slot = matchIdentity(context, observation);
+    if (slot) matchObservation(context, slot, observation);
+  }
+  matchChangedDefinitions(context);
+  for (const group of context.ambiguous) {
+    for (const slot of group) slot.defects.add('ambiguous');
+  }
+  if (uncertainCases?.length) matchUncertainty(context, uncertainCases);
+  const unknown = context.issues.has('unsupported') && !uncertainCases;
+  const findings = [];
+  const rows = new Map();
+  for (const code of context.issues) findings.push({ side, slot: null, code });
+  for (const slot of slots) {
+    matchCoverage(context, slot, unknown);
+    const { id, defects, grade } = slot;
+    for (const code of defects) findings.push({ side, slot: id, code });
+    if (grade && !defects.size) rows.set(id, grade);
+  }
+  return { findings, rows };
+}
+
+import { types } from 'node:util';
+
+const resultSchema = 'result/2.0';
+const resultByteLimit = 262144;
+const resultFields = ['schema', 'status', 'exit', 'findings', 'gains', 'outstanding'];
+const findingFields = ['side', 'slot', 'code'];
+const resultExits = { PASS: 0, REGRESSION: 1, INVALID: 2, INCOMPLETE: 3 };
+const candidateGaps = ['missing', 'unscored', 'missing-verdict'];
+const candidateRegressions = ['hard-breach', 'new-failure', 'excess-loss'];
+const resultFileCodes = ['limit', 'invalid', 'missing', 'binding'];
+const resultExportCodes = ['provenance', 'unsupported', 'ambiguous'];
+const resultExportFile = new Set([
+  ...resultFileCodes, ...resultExportCodes, 'unexpected',
+  'case-sum', 'case-count', 'case-weight', 'case-grade', 'case-verdict',
+  'prompt-sum', 'prompt-count', 'prompt-weight', 'prompt-grade', 'prompt-assertions-passed', 'prompt-assertions-failed',
+  'prompt-tests-passed', 'prompt-tests-failed', 'prompt-tests-errors', 'run-passed', 'run-failed', 'run-errors',
+  'metric-scores', 'metric-passed', 'metric-failed', 'metric-errors',
+]);
+const resultExportSlot = [
+  ...candidateGaps, ...resultExportCodes, 'invalid', 'scorer-mismatch', 'revision-mismatch', 'definition-mismatch',
+  'duplicate', 'invalid-score', 'invalid-verdict',
+];
+const findingScopes = {
+  candidate: { file: resultExportFile, slot: new Set([...resultExportSlot, ...candidateRegressions]) },
+  reference: { file: resultExportFile, slot: new Set([...resultExportSlot, 'hard-breach', 'unapproved']) },
+  control: {
+    file: new Set([...resultFileCodes, 'exception']),
+    slot: new Set(['exception', 'unverified-approval', 'stale-approval']),
+  },
 };
 
-function outcome({ stdout = [], stderr = [], code = 0, findings = [], failing = [] }) {
-  return { stdout, stderr, code, findings, failing };
+const findingCodes = Object.freeze([...new Set(Object.values(findingScopes).flatMap(({ file, slot }) => [
+  ...file, ...slot,
+]))].sort());
+
+function resultDataField(value, key) {
+  const field = Object.getOwnPropertyDescriptor(value, key);
+  return field?.enumerable && Object.hasOwn(field, 'value');
 }
 
-const internalError = (error) => ({ id: 'internal-error', message: error instanceof Error ? error.message : String(error) });
-
-function flagProblem(verb, flag, taken) {
-  if (!everyFlag.includes(flag)) {
-    return `unknown flag ${datum(flag)}`;
-  }
-  if (!flagsByVerb[verb].includes(flag)) {
-    return `${flag} is not a flag of ${verb}`;
-  }
-  return taken.has(flag) ? `${flag} given twice` : null;
+function resultRecord(value, fields, ordered) {
+  if (!value || typeof value !== 'object' || types.isProxy(value)) return false;
+  const prototype = Object.getPrototypeOf(value);
+  if (prototype !== Object.prototype && prototype !== null) return false;
+  const keys = Reflect.ownKeys(value);
+  return keys.length === fields.length && fields.every((key, i) =>
+    (!ordered || keys[i] === key) && resultDataField(value, key));
 }
 
-function readFlagValue(flag, value) {
-  if (flag === '--baseline') {
-    return value === undefined || value.startsWith('-') ? { problem: '--baseline needs a path' } : { value };
-  }
-  if (value === undefined) {
-    return { problem: '--tolerance needs a number of at least 0' };
-  }
-  if (!decimalPattern.test(value) || !isQuantisable(Number(value))) {
-    return { problem: `--tolerance needs a number of at least 0, got ${datum(value)}` };
-  }
-  return { value: Number(value) };
+function resultList(value, maxLength = Infinity) {
+  if (types.isProxy(value) || !Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) return false;
+  if (value.length > maxLength || Reflect.ownKeys(value).length !== value.length + 1) return false;
+  for (let i = 0; i < value.length; i++) if (!resultDataField(value, i)) return false;
+  return true;
 }
 
-function parseArguments(argv) {
-  if (argv.length === 1 && argv[0] === '--version') {
-    return { version: true };
-  }
-  const [verb, ...rest] = argv;
-  if (!Object.hasOwn(flagsByVerb, String(verb))) {
-    return { usage: [usageLine] };
-  }
-  const taken = new Map();
-  const files = [];
-  for (let index = 0; index < rest.length; index += 1) {
-    const token = rest[index];
-    if (!token.startsWith('-')) {
-      files.push(token);
-      continue;
-    }
-    const problem = flagProblem(verb, token, taken);
-    if (problem !== null) {
-      return { usage: [`evals-baseline: ${problem}`, usageLine] };
-    }
-    if (token === '--strict' || token === '--replace') {
-      taken.set(token, true);
-      continue;
-    }
-    const read = readFlagValue(token, rest[index + 1]);
-    if (read.problem !== undefined) {
-      return { usage: [`evals-baseline: ${read.problem}`, usageLine] };
-    }
-    taken.set(token, read.value);
-    index += 1;
-  }
-  if (files.length !== 1) {
-    return { usage: [usageLine] };
-  }
-  return {
-    verb,
-    runFile: files[0],
-    baselinePath: taken.get('--baseline') ?? defaultBaselinePath,
-    strict: taken.has('--strict'),
-    replace: taken.has('--replace'),
-    tolerance: taken.get('--tolerance'),
-  };
+function resultTuple(value, ordered) {
+  if (!resultRecord(value, findingFields, ordered)) return false;
+  const { side, slot, code } = value;
+  if (typeof side !== 'string' || !Object.hasOwn(findingScopes, side)) return false;
+  const scope = findingScopes[side];
+  return slot === null ? scope.file.has(code) : isSlotId(slot) && scope.slot.has(code);
 }
 
-function readInput(io, path) {
+function resultStatus(findings) {
+  let status = 'PASS';
+  for (const { side, code } of findings) {
+    if (side !== 'candidate') return 'INVALID';
+    if (candidateGaps.includes(code)) status = 'INCOMPLETE';
+    else if (!candidateRegressions.includes(code)) return 'INVALID';
+    else if (status === 'PASS') status = 'REGRESSION';
+  }
+  return status;
+}
+
+function resultEnvelope(findings, gains, outstanding) {
+  const status = resultStatus(findings);
+  return { schema: resultSchema, status, exit: resultExits[status], findings, gains, outstanding };
+}
+
+function refusedResult(code) {
+  return resultEnvelope([{ side: 'control', slot: null, code }], [], []);
+}
+
+function resultOrder(left, right) {
+  if (left.side !== right.side) return left.side < right.side ? -1 : 1;
+  if (left.slot !== right.slot) return (left.slot ?? '') < (right.slot ?? '') ? -1 : 1;
+  if (left.code !== right.code) return left.code < right.code ? -1 : 1;
+  return 0;
+}
+
+function distinctFindings(findings) {
+  const ordered = findings.map(({ side, slot, code }) => ({ side, slot, code })).sort(resultOrder);
+  let end = 0;
+  for (const item of ordered) {
+    if (!end || resultOrder(ordered[end - 1], item) !== 0) ordered[end++] = item;
+  }
+  ordered.length = end;
+  return ordered;
+}
+
+function resultEvidenceProblem({ findings, gains, outstanding }) {
+  const improved = new Set(gains);
+  const continuing = new Set(outstanding);
+  const compared = new Set(improved);
+  for (const id of continuing) compared.add(id);
+  const unavailable = new Set();
+  let blocked = false;
+  for (const { side, slot, code } of findings) {
+    if (side !== 'candidate') blocked = true;
+    if (slot === null) {
+      if (code === 'missing' || code === 'limit' || code === 'binding') blocked = true;
+    } else if (side === 'candidate' && candidateRegressions.includes(code)) {
+      if (improved.has(slot) || (code === 'new-failure' && continuing.has(slot))) return 'invalid';
+      compared.add(slot);
+    } else {
+      unavailable.add(slot);
+    }
+  }
+  if (blocked && compared.size) return 'invalid';
+  for (const id of unavailable) if (compared.has(id)) return 'invalid';
+  return compared.size + unavailable.size > SLOT_LIMIT ? 'limit' : null;
+}
+
+function resultProblem(value) {
+  const problem = resultEvidenceProblem(value);
+  if (problem) return problem;
+  return Buffer.byteLength(JSON.stringify(value)) > resultByteLimit ? 'limit' : null;
+}
+
+function makeResult(findings, gains = [], outstanding = []) {
+  if (!resultList(findings) || !findings.every(item => resultTuple(item, false)) ||
+      !resultList(gains) || !gains.every(isSlotId) || !resultList(outstanding) || !outstanding.every(isSlotId)) {
+    return refusedResult('invalid');
+  }
+  const result = resultEnvelope(distinctFindings(findings), [...new Set(gains)].sort(), [...new Set(outstanding)].sort());
+  const problem = resultProblem(result);
+  return problem ? refusedResult(problem) : result;
+}
+
+function canonicalIds(values) {
+  return resultList(values, SLOT_LIMIT) && values.every((id, i) => isSlotId(id) && (!i || values[i - 1] < id));
+}
+
+function receivedResultProblem(value) {
+  if (!resultRecord(value, resultFields, true) || value.schema !== resultSchema) return 'invalid';
+  const { status, exit, findings, gains, outstanding } = value;
+  if (!resultList(findings, resultByteLimit) || !canonicalIds(gains) || !canonicalIds(outstanding)) return 'invalid';
+  for (let i = 0; i < findings.length; i++) {
+    if (!resultTuple(findings[i], true) || (i && resultOrder(findings[i - 1], findings[i]) >= 0)) return 'invalid';
+  }
+  if (status !== resultStatus(findings) || !Object.is(exit, resultExits[status])) return 'invalid';
+  return resultProblem(value);
+}
+
+function validateResult(value, observedExit) {
+  return receivedResultProblem(value) === null && Object.is(value.exit, observedExit);
+}
+
+function displayResult(value) {
+  const problem = receivedResultProblem(value);
+  return problem ? refusedResult(problem) : value;
+}
+
+function comparisonBreach(rule, grade) {
+  return (rule.class === 'hard' && !grade.pass) || !meetsRawThreshold(grade.score, rule.bound);
+}
+
+function referenceEligibility(verified, reference, findings) {
+  const { policy, approved } = verified;
+  const claimed = new Set(policy.exceptions.map(entry => entry.id));
+  const ineligible = new Set();
+  const unavailable = new Set();
+  for (const { side, slot } of findings) {
+    if (side === 'reference' && slot !== null) unavailable.add(slot);
+  }
+  for (const rule of policy.rules) {
+    const { id } = rule;
+    const grade = reference.rows.get(id);
+    if (claimed.has(id) && (grade?.pass || unavailable.has(id))) {
+      ineligible.add(id);
+      findings.push({ side: 'control', slot: id, code: 'exception' });
+    }
+    if (!grade) continue;
+    if (comparisonBreach(rule, grade)) findings.push({ side: 'reference', slot: id, code: 'hard-breach' });
+    if (!grade.pass && rule.class === 'noncritical' && !approved.has(id)) {
+      findings.push({ side: 'reference', slot: id, code: 'unapproved' });
+    }
+  }
+  if (!ineligible.size) return findings;
+  return findings.filter(({ slot, code }) => !ineligible.has(slot) || (code !== 'unverified-approval' && code !== 'stale-approval'));
+}
+
+function compareGrades(rule, before, after, findings, gains, outstanding) {
+  const { id } = rule;
+  if (comparisonBreach(rule, after)) findings.push({ side: 'candidate', slot: id, code: 'hard-breach' });
+  if (before.pass && !after.pass) findings.push({ side: 'candidate', slot: id, code: 'new-failure' });
+  const ongoing = !before.pass && !after.pass;
+  if (ongoing) outstanding.push(id);
+  const decrease = millionths(before.score) - millionths(after.score);
+  const loss = rule.direction === 'higher' ? decrease : -decrease;
+  const allowance = ongoing ? 0n : integerValue(rule.allowedLoss);
+  if (loss > allowance) findings.push({ side: 'candidate', slot: id, code: 'excess-loss' });
+  if (loss < 0n || (!before.pass && after.pass)) gains.push(id);
+}
+
+function compare(verified) {
+  const { manifest, policy } = verified;
+  if (!manifest || !policy) return makeResult(verified.findings);
+  const reference = verified.reference && matchRun('reference', manifest, policy, verified.reference);
+  const candidate = verified.candidate && matchRun('candidate', manifest, policy, verified.candidate);
+  let findings = verified.findings.concat(reference?.findings ?? [], candidate?.findings ?? []);
+  if (reference) findings = referenceEligibility(verified, reference, findings);
+  if (!reference || !candidate || findings.some(item => item.side !== 'candidate')) return makeResult(findings);
+  const gains = [];
+  const outstanding = [];
+  for (const rule of policy.rules) {
+    const after = candidate.rows.get(rule.id);
+    if (after) compareGrades(rule, reference.rows.get(rule.id), after, findings, gains, outstanding);
+  }
+  return makeResult(findings, gains, outstanding);
+}
+
+function render(result) {
+  const { status, exit, findings, gains, outstanding } = displayResult(result);
+  const lines = [`${status} (${exit})`];
+  for (const { side, slot, code } of findings) lines.push(`${side} ${slot ?? '-'} ${code}`);
+  for (const id of gains) lines.push(`gain ${id}`);
+  for (const id of outstanding) lines.push(`outstanding ${id}`);
+  return lines.join('\n');
+}
+
+const commandUsage = 'usage: evals-baseline check <candidate-file> --treatment <name> [--json]\n'
+  + '       evals-baseline record <reference-file> --treatment <name>\n'
+  + '       evals-baseline --help\n'
+  + '       evals-baseline --version\n';
+
+function commandFailure() {
+  return makeResult([{ side: 'control', slot: null, code: 'invalid' }]);
+}
+
+function commandSnapshot(path, maxBytes) {
   try {
-    return { text: io.readFile(path) };
+    const bytes = readBytes(path, maxBytes);
+    return { value: decode(bytes, maxBytes), sha256: sha256(bytes) };
   } catch (error) {
-    if (typeof error?.code === 'string') {
-      return { failure: error.code };
+    if (error?.code === 'missing' || error?.code === 'invalid' || error?.code === 'limit') {
+      return { error: error.code };
     }
     throw error;
   }
 }
 
-function attempt(read) {
+function check(candidatePath, treatment) {
   try {
-    return { value: read() };
-  } catch (error) {
-    if (error instanceof Unreadable) {
-      return { refusal: error.message, problem: error.problem };
-    }
-    throw error;
+    const inputs = {
+      manifest: commandSnapshot('manifest.json', CONTROL_LIMIT),
+      policy: commandSnapshot('policy.json', CONTROL_LIMIT),
+      trust: commandSnapshot('evals-trust.json', CONTROL_LIMIT),
+      candidate: commandSnapshot(candidatePath, RUN_LIMIT),
+    };
+    const referencePath = referenceFile(inputs.trust.value);
+    if (referencePath !== undefined) inputs.reference = commandSnapshot(referencePath, RUN_LIMIT);
+    return compare(verify(inputs, treatment));
+  } catch {
+    return commandFailure();
   }
 }
 
-function examine(state, runFile, baselinePath, io) {
-  const baselineInput = readInput(io, baselinePath);
-  if (baselineInput.failure === 'ENOENT') {
-    state.findings.push({ id: 'no-baseline', file: baselinePath });
-    return;
-  }
-  if (baselineInput.failure !== undefined) {
-    state.findings.push({ id: 'bad-baseline', file: baselinePath, cause: 'cannot-read', failure: baselineInput.failure });
-    return;
-  }
-  const baseline = attempt(() => readBaseline(baselineInput.text, baselinePath));
-  if (baseline.refusal !== undefined) {
-    state.findings.push({ id: 'bad-baseline', file: baselinePath, cause: 'refused', problem: baseline.problem });
-    return;
-  }
-  state.baseline = baseline.value;
-  const runInput = readInput(io, runFile);
-  if (runInput.failure !== undefined) {
-    state.findings.push({ id: 'bad-run', file: runFile, cause: 'cannot-read', failure: runInput.failure });
-    return;
-  }
-  const run = attempt(() => readRun(runInput.text, runFile));
-  if (run.refusal !== undefined) {
-    state.findings.push({ id: 'bad-run', file: runFile, cause: 'refused', problem: run.problem });
-    return;
-  }
-  const result = compare(baseline.value, run.value);
-  state.findings.push(...result.findings);
-  state.notes.push(...result.notes);
+function commandOperand(value) {
+  return typeof value === 'string' && value.trim() !== '' && !value.startsWith('-');
 }
 
-function runCheck({ runFile, baselinePath, strict }, io) {
-  const today = io.now().toISOString().slice(0, 10);
-  const state = { baseline: null, findings: [], notes: [] };
+function checkOutput(result, json) {
+  const decision = validateResult(result, result?.exit) ? result : commandFailure();
+  const body = json ? JSON.stringify(decision) : render(decision);
+  return { stdout: `${body}\n`, stderr: '', exit: decision.exit };
+}
+
+function recordOutput(path, treatment) {
   try {
-    examine(state, runFile, baselinePath, io);
-  } catch (error) {
-    state.findings.push(internalError(error));
-  }
-  const output = render({ baselinePath, baseline: state.baseline, findings: state.findings, notes: state.notes }, strict, today);
-  return outcome({ stdout: output.lines, code: output.code, findings: output.findings, failing: output.failing });
-}
-
-function loadRun(runFile, io) {
-  const input = readInput(io, runFile);
-  if (input.failure !== undefined) {
-    return { refusal: describeCannotRead(runFile, input.failure) };
-  }
-  return attempt(() => readRun(input.text, runFile));
-}
-
-function runShow({ runFile }, io) {
-  try {
-    const run = loadRun(runFile, io);
-    if (run.refusal !== undefined) {
-      return outcome({ stdout: renderShowRefusal(run.refusal), code: exitCode.notEvaluated });
-    }
-    return outcome({ stdout: renderShow(run.value, runFile) });
-  } catch (error) {
-    return outcome({ stdout: renderShowRefusal(describeFinding(internalError(error))), code: exitCode.notEvaluated });
+    record(path, treatment);
+    return { stdout: 'PROPOSED\n', stderr: '', exit: 0 };
+  } catch {
+    return { stdout: '', stderr: 'evals-baseline: cannot create proposal\n', exit: 2 };
   }
 }
 
-function refusalReason(run) {
-  if (run.errors.length > 0) {
-    return `the run has errored samples (${run.errors.join('; ')}); fix them and run the suite again`;
+function command(argv) {
+  const [verb, path, flag, treatment, format] = argv;
+  if (argv.length === 1) {
+    if (verb === '--version') return { stdout: '2.0.0\n', stderr: '', exit: 0 };
+    if (verb === '--help') return { stdout: commandUsage, stderr: '', exit: 0 };
   }
-  if (run.cases.count === 0) {
-    return 'the run holds no cases, so a baseline of it would guard nothing';
-  }
-  if (run.metrics.length === 0) {
-    return run.refused.length > 0 ? 'every metric in this run was refused by the reader' : noMetricAdvice(run.tool);
-  }
-  return null;
-}
-
-const unreadableBaselineAdvice =
-  'the existing baseline cannot be read, so recording over it would discard its tolerances; fix it or delete it, then record again';
-
-function loadPrevious(baselinePath, io) {
-  const input = readInput(io, baselinePath);
-  if (input.failure === 'ENOENT') {
-    return { previous: null };
-  }
-  if (input.failure !== undefined) {
-    return { refusal: describeCannotRead(baselinePath, input.failure) };
-  }
-  const baseline = attempt(() => readBaseline(input.text, baselinePath));
-  if (baseline.refusal !== undefined) {
-    return { refusal: `${baseline.refusal}; ${unreadableBaselineAdvice}` };
-  }
-  return { previous: baseline.value };
-}
-
-function findingsReplaced(previous, run) {
-  if (previous !== null) {
-    return compare(previous, run).findings;
-  }
-  return [];
-}
-
-function writeBaseline(io, baselinePath, text) {
-  try {
-    io.writeFile(baselinePath, text);
-    return null;
-  } catch (error) {
-    if (typeof error?.code === 'string') {
-      return `cannot write ${datum(baselinePath)}: ${error.code}`;
+  if (commandOperand(path) && flag === '--treatment' && commandOperand(treatment)) {
+    if (verb === 'record' && argv.length === 4) return recordOutput(path, treatment);
+    if (verb === 'check' && (argv.length === 4 || (argv.length === 5 && format === '--json'))) {
+      return checkOutput(check(path, treatment), format === '--json');
     }
-    throw error;
   }
-}
-
-function recordRun({ runFile, baselinePath, tolerance, replace }, io) {
-  const refused = (reason, refusedMetrics = [], held = [], notes = []) =>
-    outcome({ stdout: renderRecordRefusal(reason, refusedMetrics, held, notes), code: exitCode.notEvaluated });
-  try {
-    const run = loadRun(runFile, io);
-    if (run.refusal !== undefined) {
-      return refused(run.refusal);
-    }
-    const reason = refusalReason(run.value);
-    if (reason !== null) {
-      return refused(reason, run.value.refused);
-    }
-    const existing = loadPrevious(baselinePath, io);
-    if (existing.refusal !== undefined) {
-      return refused(existing.refusal);
-    }
-    const toleranceProblem = toleranceRefusal(run.value, tolerance, existing.previous);
-    if (toleranceProblem !== null) {
-      return refused(toleranceProblem.reason, [], toleranceProblem.held);
-    }
-    const next = record(run.value, io.now(), tolerance, existing.previous);
-    if (existing.previous !== null && isUnchanged(existing.previous, next)) {
-      return outcome({ stdout: renderRecordUnchanged(baselinePath, existing.previous, run.value.refused) });
-    }
-    const replacement = replaceRefusal(baselinePath, existing.previous, next, replace);
-    if (replacement !== null) {
-      return refused(replacement.reason, [], [], replacement.notes);
-    }
-    const replaced = findingsReplaced(existing.previous, run.value);
-    const writeFailure = writeBaseline(io, baselinePath, baselineText(next));
-    if (writeFailure !== null) {
-      return refused(writeFailure);
-    }
-    return outcome({ stdout: renderRecordWritten(baselinePath, next, run.value.refused, replaced) });
-  } catch (error) {
-    return refused(describeFinding(internalError(error)));
-  }
-}
-
-const verbs = { check: runCheck, record: recordRun, show: runShow };
-
-function cli(argv, io = defaultIo) {
-  const parsed = parseArguments(argv);
-  if (parsed.usage !== undefined) {
-    return outcome({ stderr: parsed.usage.map(printable), code: exitCode.usage });
-  }
-  if (parsed.version) {
-    return outcome({ stdout: renderVersion() });
-  }
-  return verbs[parsed.verb](parsed, io);
+  if (verb === 'check' && argv.includes('--json')) return checkOutput(commandFailure(), true);
+  return { stdout: '', stderr: commandUsage, exit: 2 };
 }
 
 {
@@ -1570,8 +1790,8 @@ function cli(argv, io = defaultIo) {
   process.stdout.on('error', ignoreClosedReader);
   process.stderr.on('error', ignoreClosedReader);
 
-  const outcome = cli(process.argv.slice(2));
-  for (const line of outcome.stdout) process.stdout.write(`${line}\n`);
-  for (const line of outcome.stderr) process.stderr.write(`${line}\n`);
-  process.exitCode = outcome.code;
+  const outcome = command(process.argv.slice(2));
+  if (outcome.stdout) process.stdout.write(outcome.stdout);
+  if (outcome.stderr) process.stderr.write(outcome.stderr);
+  process.exitCode = outcome.exit;
 }

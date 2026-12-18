@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SOURCE_SET } from '../../build/lib/layout.mjs';
+import { findingCodes } from '../../src/result.mjs';
 import { README } from './doc-constants.mjs';
 import { readDocuments } from './documents.mjs';
 import { ROOT } from './support.mjs';
@@ -10,15 +10,11 @@ export { ACTION_PAGE, CONTRIBUTING, README, REPORT_PAGE, SECURITY } from './doc-
 
 const read = (name) => readFileSync(join(ROOT, name), 'utf8');
 
-const FINDING_ID = /(?:\bid: |\bkeyed\()'([a-z]+(?:-[a-z]+)+)'/g;
-const printedFindingIds = () =>
-  [...new Set(SOURCE_SET.flatMap((name) => [...read(`src/${name}.mjs`).matchAll(FINDING_ID)].map(([, id]) => id)))].sort();
-
 export const real = {
   documents: readDocuments(ROOT),
   actionYml: read('action.yml'),
   packageJson: read('package.json'),
-  findingIds: printedFindingIds(),
+  findingIds: findingCodes,
 };
 
 export const manifest = JSON.parse(real.packageJson);
@@ -30,7 +26,8 @@ export const withoutDocument = (path) => ({ ...real, documents: Object.fromEntri
 export function planted(document, from, to) {
   const count = real.documents[document].split(from).length - 1;
   assert.equal(count, 1, `${JSON.stringify(from)} occurs ${count} times in ${document}, so the specimen would plant nothing or too much`);
-  return withDocument(document, real.documents[document].replace(from, to));
+  assert.notEqual(from, to, 'the specimen must change the document');
+  return withDocument(document, real.documents[document].replace(from, () => to));
 }
 
 export const everywhere = (document, from, to) => {

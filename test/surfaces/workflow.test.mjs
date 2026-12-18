@@ -2,15 +2,17 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { REQUIRED_STEPS, workflowProblems } from './workflow-rules.mjs';
+import { REQUIRED_STEPS, releaseProblems, workflowProblems } from './workflow-rules.mjs';
 import { ROOT } from './support.mjs';
 
 const workflow = readFileSync(join(ROOT, '.github', 'workflows', 'ci.yml'), 'utf8');
+const release = readFileSync(join(ROOT, '.github', 'workflows', 'release.yml'), 'utf8');
 
-function planted(from, to) {
-  const count = workflow.split(from).length - 1;
-  assert.equal(count, 1, `${JSON.stringify(from)} occurs ${count} times in ci.yml, so the specimen would plant nothing or too much`);
-  return workflow.replace(from, to);
+function planted(from, to, source = workflow) {
+  const count = source.split(from).length - 1;
+  assert.equal(count, 1, `${JSON.stringify(from)} occurs ${count} times, so the specimen would plant nothing or too much`);
+  assert.notEqual(from, to);
+  return source.replace(from, to);
 }
 
 const withoutLine = (line) => planted(`${line}\n`, '');
@@ -55,6 +57,98 @@ test('goes red on a workflow that does not run on push', () => {
 test('goes red on a workflow that does not run on pull_request', () => {
   assert.deepEqual(workflowProblems(withoutLine('  pull_request:')), ['the workflow does not run on pull_request']);
 });
+
+test('release can call the same CI workflow', () => {
+  assert.deepEqual(workflowProblems(withoutLine('  workflow_call:')), ['the workflow does not accept workflow_call']);
+});
+
+for (const node of [22, 24, 26]) {
+  test(`CI cannot omit Node ${node} from the release checks`, () => {
+    const remaining = [22, 24, 26].filter((version) => version !== node);
+    const reduced = planted('node: [22, 24, 26]', `node: [${remaining.join(', ')}]`);
+    assert.deepEqual(workflowProblems(reduced), ['CI must run all three Node versions: 22, 24 and 26']);
+  });
+}
+
+for (const [from, to, problem] of [
+  ['fail-fast: false', 'fail-fast: true', 'a failed CI cell can cancel its peers'],
+  ['node-version: ${{ matrix.node }}', 'node-version: 24', 'CI must use the Node version of each matrix cell'],
+  ['run: npm test', 'run: npm test\n        continue-on-error: true', 'CI checks must be unconditional and required'],
+  ['run: npm test', 'run: npm test\n        if: false', 'CI checks must be unconditional and required'],
+]) {
+  test(`rejects a CI bypass: ${to.trim().split('\n').at(-1).trim()}`, () => {
+    assert.deepEqual(workflowProblems(planted(from, to)), [problem]);
+  });
+}
+
+test('release checks identity before calling CI on the same commit and stages only after verification', () => {
+  assert.deepEqual(releaseProblems(release), []);
+});
+
+for (const [from, to, problem] of [
+  ['  candidate:\n', '  identity:\n', 'release is missing candidate'],
+  ['  candidate:\n', '  candidate:\n    continue-on-error: true\n', 'candidate must not ignore failures'],
+  ['    needs: candidate\n', '', 'verify must need candidate'],
+  ['    needs: verify\n', '', 'stage must need verify'],
+  ['needs: verify', 'needs: candidate', 'stage must need verify'],
+  ['uses: ./.github/workflows/ci.yml', 'uses: owner/repo/.github/workflows/ci.yml@main', 'verify must call CI at the release commit'],
+  ['needs: candidate', 'needs: candidate\n    secrets: inherit', 'verify must not pass secrets'],
+  ['needs: candidate', 'needs: candidate\n    if: always()', 'verify must require successful dependencies'],
+  ['needs: verify', 'needs: verify\n    if: always()', 'stage must require successful dependencies'],
+  ['needs: verify', 'needs: verify\n    if: ${{ !cancelled() }}', 'stage must require successful dependencies'],
+]) {
+  test(`rejects ${from.trim()} changed to ${to.trim().replace(/\s+/g, ' ') || 'nothing'} in release`, () => {
+    assert.deepEqual(releaseProblems(planted(from, to, release)), [problem]);
+  });
+}
+
+for (const [job, source, check] of [
+  ['CI', workflow, workflowProblems],
+  ['candidate', release, releaseProblems],
+  ['stage', release, releaseProblems],
+]) {
+  for (const override of ['ref: main', 'repository: owner/repo', '']) {
+    test(`${job} cannot ${override ? `override checkout with ${override}` : 'omit checkout'}`, () => {
+      const start = job === 'CI' ? 0 : source.indexOf(`  ${job}:\n`);
+      assert.notEqual(start, -1);
+      const [checkout] = source.slice(start).match(/      - uses: actions\/checkout@\S+\n        with:\n(?:          .+\n)+/);
+      const changed = override ? `${checkout}          ${override}\n` : '';
+      assert.deepEqual(check(planted(checkout, changed, source)), [`${job} must check out the triggering commit`]);
+    });
+  }
+}
+
+for (const [step, operator, inverse] of [
+  ['Stage with provenance', '==', '!='],
+  ['Rehearse the stage', '!=', '=='],
+]) {
+  for (const reversed of [true, false]) {
+    test(`${step} cannot ${reversed ? 'reverse' : 'drop'} its ref condition`, () => {
+      const name = `- name: ${step}\n`;
+      const condition = `        if: github.ref_type ${operator} 'tag'\n`;
+      const changed = reversed ? condition.replace(operator, inverse) : '';
+      const text = planted(name + condition, name + changed, release);
+      assert.deepEqual(releaseProblems(text), ['stage must stage only tags and rehearse only non-tags']);
+    });
+  }
+}
+
+test('the non-tag command must remain a dry run', () => {
+  const text = planted('--dry-run --provenance', '--provenance', release);
+  assert.deepEqual(releaseProblems(text), ['stage must stage only tags and rehearse only non-tags']);
+});
+
+for (const [scope, from, to] of [
+  ['candidate', '  candidate:\n', '  candidate:\n    permissions:\n      contents: read\n      id-token: write\n'],
+  ['verify', '  verify:\n', '  verify:\n    permissions:\n      contents: read\n      id-token: write\n'],
+  ['release defaults', '\npermissions:\n', '\npermissions:\n  id-token: write\n'],
+  ['another job', 'jobs:\n', 'jobs:\n  other:\n    runs-on: ubuntu-latest\n    permissions:\n      id-token: write\n    steps:\n      - run: echo extra\n'],
+  ['stage', '      id-token: write\n', ''],
+]) {
+  test(`rejects a change to OIDC access for ${scope}`, () => {
+    assert.deepEqual(releaseProblems(planted(from, to, release)), ['only stage must have id-token: write']);
+  });
+}
 
 test('goes red on a workflow that runs on pull_request_target, which hands a pull request the repository secrets', () => {
   assert.deepEqual(workflowProblems(planted('  pull_request:\n', '  pull_request:\n  pull_request_target:\n')), ['the workflow runs on pull_request_target']);

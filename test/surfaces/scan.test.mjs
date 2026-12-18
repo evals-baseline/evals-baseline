@@ -25,9 +25,18 @@ for (const [label, text] of [
   ['a relative module left behind by the generator', "import { a } from './a.mjs';\n"],
   ['a parent-relative module', "import { a } from '../a.mjs';\n"],
   ['a side-effect import', "import 'polyfill';\n"],
+  ['an empty side-effect import', "import '';\n"],
+  ['an empty dynamic import', "const m = await import('');\n"],
   ['a built-in without the node: prefix', "import { readFileSync } from 'fs';\n"],
   ['a URL', "import x from 'https://example.com/x.mjs';\n"],
   ['a re-export', "export { a } from 'lodash';\n"],
+  ['an indented import', "  import left from 'left-pad';\n"],
+  ['an indented side-effect import', "  import './module.mjs';\n"],
+  ['an indented re-export', "  export { a } from 'lodash';\n"],
+  ['a nonexistent built-in', "import x from 'node:third-party';\n"],
+  ['a computed built-in', 'const r = process.getBuiltinModule(name);\n'],
+  ['a concatenated dynamic import', "const m = await import('node:fs' + suffix);\n"],
+  ['a concatenated require', "const m = require('node:fs' + suffix);\n"],
   ['a dynamic import of a package', "const m = await import('lodash');\n"],
   ['a dynamic import with a computed specifier', 'const m = await import(name);\n'],
   ['a require of a package', "const r = require('lodash');\n"],
@@ -59,6 +68,7 @@ for (const name of NETWORK_MODULES) {
     ['a static import', `import * as m from 'node:${name}';`],
     ['a dynamic import', `const m = await import('node:${name}');`],
     ['a require', `const m = require('node:${name}');`],
+    ['a built-in lookup', `const m = process.getBuiltinModule('node:${name}');`],
     ['an unprefixed import', `import * as m from '${name}';`],
   ]) {
     test(`the network guard refuses ${form} of the ${name} module`, () => {
@@ -127,11 +137,12 @@ test('a clean text has no violation from any guard', () => {
 });
 
 test('the lists keep the names that make a script a network client or a dynamic-code runner', () => {
-  for (const name of ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource']) {
+  for (const name of ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'WebTransport', 'sendBeacon']) {
     assert.ok(NETWORK_NAMES.includes(name), `${name} left NETWORK_NAMES`);
   }
-  for (const name of ['http', 'https', 'http2', 'net', 'tls', 'dgram', 'dns']) {
+  for (const name of ['http', 'https', 'http2', 'net', 'tls', 'dgram', 'dns', 'dns/promises', 'quic']) {
     assert.ok(NETWORK_MODULES.includes(name), `${name} left NETWORK_MODULES`);
   }
   assert.deepEqual(DYNAMIC_CODE_NAMES, ['eval', 'Function']);
+  assert.deepEqual(DYNAMIC_CODE_MODULES, ['vm']);
 });

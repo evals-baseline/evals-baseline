@@ -2,7 +2,8 @@ export class ActionMetadataRefusal extends Error {}
 
 const INDENT_WIDTH = 2;
 const MAPPING_LINE = /^( *)([A-Za-z0-9_-]+):(?: +(.*?))?\s*$/;
-const ACTION_INPUTS = ['run-file', 'baseline', 'strict'];
+const ACTION_INPUTS = ['candidate', 'treatment'];
+const ACTION_OUTPUTS = ['status', 'exit-code', 'result'];
 
 const refuseLine = (number, reason) => new ActionMetadataRefusal(`action.yml: line ${number}: ${reason}`);
 
@@ -44,15 +45,40 @@ export function parseActionYml(text) {
   return root;
 }
 
-export function actionDefaults(text) {
-  const { inputs } = parseActionYml(text);
-  if (inputs === undefined || typeof inputs !== 'object') {
-    throw new ActionMetadataRefusal('action.yml declares no inputs');
+function requireKeys(mapping, path, keys) {
+  if (typeof mapping !== 'object') throw new ActionMetadataRefusal(`action.yml: expected ${path} mapping`);
+  for (const key of keys) {
+    if (!Object.hasOwn(mapping, key)) throw new ActionMetadataRefusal(`action.yml: missing ${path}.${key}`);
   }
-  const defaults = {};
+  for (const key of Object.keys(mapping)) {
+    if (!keys.includes(key)) throw new ActionMetadataRefusal(`action.yml: unexpected ${path}.${key}`);
+  }
+}
+
+function requireDescription(mapping, path) {
+  if (typeof mapping.description !== 'string' || !mapping.description.trim()) {
+    throw new ActionMetadataRefusal(`action.yml: expected ${path}.description`);
+  }
+}
+
+export function validateActionYml(text) {
+  const metadata = parseActionYml(text);
+  const { inputs, outputs, runs } = metadata;
+  requireKeys(inputs, 'inputs', ACTION_INPUTS);
   for (const name of ACTION_INPUTS) {
-    if (typeof inputs[name] !== 'object') throw new ActionMetadataRefusal(`action.yml declares no input named ${name}`);
-    if (inputs[name].default !== undefined) defaults[name] = inputs[name].default;
+    const path = `inputs.${name}`;
+    requireKeys(inputs[name], path, ['description', 'required']);
+    requireDescription(inputs[name], path);
+    if (inputs[name].required !== 'true') throw new ActionMetadataRefusal(`action.yml: ${path} must be required`);
   }
-  return defaults;
+  requireKeys(outputs, 'outputs', ACTION_OUTPUTS);
+  for (const name of ACTION_OUTPUTS) {
+    const path = `outputs.${name}`;
+    requireKeys(outputs[name], path, ['description']);
+    requireDescription(outputs[name], path);
+  }
+  requireKeys(runs, 'runs', ['using', 'main']);
+  if (runs.using !== 'node24') throw new ActionMetadataRefusal('action.yml: expected runs.using node24');
+  if (runs.main !== 'dist/action.mjs') throw new ActionMetadataRefusal('action.yml: expected runs.main dist/action.mjs');
+  return metadata;
 }

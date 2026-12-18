@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { ActionMetadataRefusal, validateActionYml } from './lib/action-yml.mjs';
 import { generate, parseVersionLine } from './lib/generate.mjs';
 import { COMMITTED_DIRECTORY, ENTRY_PATHS, GENERATED_FILES, GENERATED_SCRIPTS, SOURCE_SET, sourcePath } from './lib/layout.mjs';
 import { BuildRefusal } from './lib/strip.mjs';
@@ -42,14 +43,12 @@ function readIfPresent(path) {
 
 async function versionLineOfSources() {
   const path = join(ROOT, sourcePath('command'));
-  let module;
-  try {
-    module = await import(pathToFileURL(path).href);
-  } catch (error) {
-    if (error.code === 'ERR_MODULE_NOT_FOUND') throw new BuildRefusal(`${sourcePath('command')} is missing`);
-    throw error;
+  const { command } = await import(pathToFileURL(path).href);
+  const { exit, stdout, stderr } = command(['--version']);
+  if (exit !== 0 || stderr !== '' || typeof stdout !== 'string' || !stdout.endsWith('\n')) {
+    throw new BuildRefusal('--version must succeed with one LF-terminated line and no stderr');
   }
-  return module.cli(['--version']).stdout[0];
+  return stdout.slice(0, -1);
 }
 
 function checkPackageVersion(versionLine) {
@@ -119,9 +118,15 @@ function install(scratch, directory) {
 }
 
 async function buildInto(scratch) {
+  validateActionYml(readIfPresent('action.yml') ?? '');
+  const sources = Object.fromEntries(SOURCE_SET.map((name) => {
+    const path = sourcePath(name);
+    const text = readIfPresent(path);
+    if (text === undefined) throw new BuildRefusal(`${path} is missing`);
+    return [name, text];
+  }));
   const versionLine = await versionLineOfSources();
   checkPackageVersion(versionLine);
-  const sources = Object.fromEntries(SOURCE_SET.map((name) => [name, readIfPresent(sourcePath(name))]));
   const entries = Object.fromEntries(ENTRY_PATHS.map((path) => [path, readIfPresent(path)]));
   const files = generate({ sources, entries, versionLine });
   for (const [name, text] of Object.entries(files)) writeFileSync(join(scratch, name), text);
@@ -140,7 +145,7 @@ async function main(argv) {
     await buildInto(scratch);
     return options.check ? compareWith(scratch, directory) : install(scratch, directory);
   } catch (error) {
-    if (!(error instanceof BuildRefusal)) throw error;
+    if (!(error instanceof BuildRefusal || error instanceof ActionMetadataRefusal)) throw error;
     process.stderr.write(`build: refused: ${error.message}\n`);
     return 1;
   } finally {

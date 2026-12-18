@@ -1,100 +1,62 @@
-import { quantise } from './quantise.mjs';
-import { byKey, compareText } from './unreadable.mjs';
+import { integerValue, millionths } from './decimal.mjs';
+import { matchRun, meetsRawThreshold } from './match.mjs';
+import { makeResult } from './result.mjs';
 
-const byMetricKey = (run) => new Map(run.metrics.map((metric) => [metric.key, metric]));
-
-const baselineSide = (expected) => ({ value: quantise(expected.value), samples: expected.samples });
-
-function findingsForMetric(expected, actual, reason) {
-  if (actual === undefined) {
-    return [
-      reason === undefined
-        ? { id: 'missing-metric', key: expected.key, baseline: baselineSide(expected) }
-        : { id: 'unreadable-metric', key: expected.key, reason },
-    ];
-  }
-  const findings = [];
-  const drop = quantise(expected.value) - quantise(actual.value);
-  if (drop > quantise(expected.tolerance)) {
-    findings.push({
-      id: 'below-baseline',
-      key: expected.key,
-      baseline: { ...baselineSide(expected), tolerance: quantise(expected.tolerance) },
-      run: { value: quantise(actual.value), samples: actual.samples },
-      drop,
-    });
-  }
-  if (actual.samples < expected.samples) {
-    findings.push({ id: 'sample-count', key: expected.key, baseline: { samples: expected.samples }, run: { samples: actual.samples } });
-  }
-  return findings;
+function comparisonBreach(rule, grade) {
+  return (rule.class === 'hard' && !grade.pass) || !meetsRawThreshold(grade.score, rule.bound);
 }
 
-function compareFindings(baseline, run) {
-  const findings = [];
-  if (baseline.cases.digest !== run.cases.digest) {
-    findings.push({
-      id: 'cases-changed',
-      baseline: { count: baseline.cases.count, digest: baseline.cases.digest },
-      run: { count: run.cases.count, digest: run.cases.digest },
-    });
+function referenceEligibility(verified, reference, findings) {
+  const { policy, approved } = verified;
+  const claimed = new Set(policy.exceptions.map(entry => entry.id));
+  const ineligible = new Set();
+  const unavailable = new Set();
+  for (const { side, slot } of findings) {
+    if (side === 'reference' && slot !== null) unavailable.add(slot);
   }
-  const actualByKey = byMetricKey(run);
-  const reasonByKey = new Map(run.refused.map((refusal) => [refusal.key, refusal.reason]));
-  for (const expected of [...baseline.metrics].sort(byKey)) {
-    findings.push(...findingsForMetric(expected, actualByKey.get(expected.key), reasonByKey.get(expected.key)));
-  }
-  return findings;
-}
-
-function riseNotes(baseline, run) {
-  const actualByKey = byMetricKey(run);
-  return [...baseline.metrics]
-    .sort(byKey)
-    .filter((expected) => actualByKey.has(expected.key) && actualByKey.get(expected.key).samples > expected.samples)
-    .map((expected) => ({
-      kind: 'more-samples',
-      key: expected.key,
-      baseline: { samples: expected.samples },
-      run: { samples: actualByKey.get(expected.key).samples },
-    }));
-}
-
-function compareNotes(baseline, run) {
-  const notes = [];
-  const baselineKeys = new Set(baseline.metrics.map((metric) => metric.key));
-  const onlyInRun = run.metrics.map((metric) => metric.key).filter((key) => !baselineKeys.has(key)).sort(compareText);
-  if (onlyInRun.length > 0) {
-    notes.push({ kind: 'metrics-only-in-run', keys: onlyInRun });
-  }
-  notes.push(...riseNotes(baseline, run));
-  notes.push(...run.errors.map((text) => ({ kind: 'run-error', text })));
-  for (const { key, reason } of [...run.refused].sort(byKey)) {
-    if (!baselineKeys.has(key)) {
-      notes.push({ kind: 'refused-metric', key, reason });
+  for (const rule of policy.rules) {
+    const { id } = rule;
+    const grade = reference.rows.get(id);
+    if (claimed.has(id) && (grade?.pass || unavailable.has(id))) {
+      ineligible.add(id);
+      findings.push({ side: 'control', slot: id, code: 'exception' });
+    }
+    if (!grade) continue;
+    if (comparisonBreach(rule, grade)) findings.push({ side: 'reference', slot: id, code: 'hard-breach' });
+    if (!grade.pass && rule.class === 'noncritical' && !approved.has(id)) {
+      findings.push({ side: 'reference', slot: id, code: 'unapproved' });
     }
   }
-  const { tool, toolVersion } = baseline.source;
-  if (toolVersion !== null && run.toolVersion !== null && toolVersion !== run.toolVersion) {
-    notes.push({ kind: 'tool-version-changed', tool, baseline: { toolVersion }, run: { toolVersion: run.toolVersion } });
-  }
-  return notes;
+  if (!ineligible.size) return findings;
+  return findings.filter(({ slot, code }) => !ineligible.has(slot) || (code !== 'unverified-approval' && code !== 'stale-approval'));
 }
 
-export function compare(baseline, run) {
-  if (baseline.source.tool !== run.tool) {
-    return {
-      findings: [
-        {
-          id: 'bad-run',
-          file: run.name,
-          cause: 'other-tool',
-          baseline: { tool: baseline.source.tool, shape: baseline.source.shape },
-          run: { tool: run.tool, shape: run.shape },
-        },
-      ],
-      notes: [],
-    };
+function compareGrades(rule, before, after, findings, gains, outstanding) {
+  const { id } = rule;
+  if (comparisonBreach(rule, after)) findings.push({ side: 'candidate', slot: id, code: 'hard-breach' });
+  if (before.pass && !after.pass) findings.push({ side: 'candidate', slot: id, code: 'new-failure' });
+  const ongoing = !before.pass && !after.pass;
+  if (ongoing) outstanding.push(id);
+  const decrease = millionths(before.score) - millionths(after.score);
+  const loss = rule.direction === 'higher' ? decrease : -decrease;
+  const allowance = ongoing ? 0n : integerValue(rule.allowedLoss);
+  if (loss > allowance) findings.push({ side: 'candidate', slot: id, code: 'excess-loss' });
+  if (loss < 0n || (!before.pass && after.pass)) gains.push(id);
+}
+
+export function compare(verified) {
+  const { manifest, policy } = verified;
+  if (!manifest || !policy) return makeResult(verified.findings);
+  const reference = verified.reference && matchRun('reference', manifest, policy, verified.reference);
+  const candidate = verified.candidate && matchRun('candidate', manifest, policy, verified.candidate);
+  let findings = verified.findings.concat(reference?.findings ?? [], candidate?.findings ?? []);
+  if (reference) findings = referenceEligibility(verified, reference, findings);
+  if (!reference || !candidate || findings.some(item => item.side !== 'candidate')) return makeResult(findings);
+  const gains = [];
+  const outstanding = [];
+  for (const rule of policy.rules) {
+    const after = candidate.rows.get(rule.id);
+    if (after) compareGrades(rule, reference.rows.get(rule.id), after, findings, gains, outstanding);
   }
-  return { findings: compareFindings(baseline, run), notes: compareNotes(baseline, run) };
+  return makeResult(findings, gains, outstanding);
 }

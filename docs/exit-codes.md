@@ -2,31 +2,44 @@
 
 Part of the [evals-baseline documentation](../README.md#documentation).
 
-Most gates answer in two states, pass or fail, and that is one state too few. "Your model got
-worse" and "I could not evaluate anything" both arrive as a red build, and the person debugging
-starts in the wrong place.
+**For `check`, accept only `PASS` with exit 0.** A report can contain several problems.
+The first applicable row below decides the exit. Do not sort by exit number.
 
-This tool answers in four:
+| Result | What to do |
+| --- | --- |
+| `INVALID (2)` | Stop. Check the controls, reference, bindings and report structure. |
+| `INCOMPLETE (3)` | Recover the missing candidate report, score or verdict. |
+| `REGRESSION (1)` | Inspect the affected answer, rule and reference. |
+| `PASS (0)` | Review gains and any outstanding failures. |
 
-| Exit | Meaning | Where to look |
-| --- | --- | --- |
-| 0 | nothing fell | nowhere |
-| 1 | a metric regressed | your model, prompts or data |
-| 2 | the command was wrong | the workflow line |
-| 3 | nothing could be evaluated | your setup: a missing baseline, an unreadable file |
+`INVALID` means the comparison cannot be trusted. `INCOMPLETE` means the candidate lacks
+evidence. `REGRESSION` means at least one required slot got worse than allowed. `PASS` means
+nothing blocks the check, not that every answer is right.
 
-Exit 3 is the one worth internalising. It does not mean your evaluations got worse. It means the
-tool never managed to compare anything, and a build that treats it as a regression sends someone
-hunting a problem that is not there.
+## When problems overlap
 
-Without `--strict`, `check` exits 0 whatever it finds, so you can introduce it to a pipeline
-without breaking anything. With `--strict`, a regression exits 1 and a could-not-evaluate exits 3.
-When both are present, the regression wins, because a real fall outranks a setup problem.
-`record` and `show` exit 3 when they refuse a file, for the same reason: a refusal is not a
-regression. A usage error always exits 2 and prints to stderr, with or without `--strict`.
+- Kenya regressed and Peru's scorers failed: `INCOMPLETE` retains Kenya's three findings and both Peru errors.
+- The same run also has a wrong pass count: `INVALID` retains those findings and reports `run-passed` too.
+- If the **reference** has a wrong pass count, `INVALID` still lists independently known candidate input defects. It does not claim a regression or gain against that reference.
+- If the reference lacks a required grade, the result is `INVALID`, not `INCOMPLETE`. A missing candidate file is `INCOMPLETE`; an unreadable or unbound candidate is `INVALID`.
 
-That non-strict default has a sharp edge. A pipeline whose evaluation step silently wrote nothing
-stays green. [The run file is missing](situations.md#the-run-file-is-missing) shows the report.
+## Command errors
 
-Once the baseline is committed and you trust it, turn on `--strict`, so that a missing run file or
-a missing baseline fails the build instead of passing it quietly.
+Use exactly `check <candidate-file> --treatment <name> [--json]` or
+`record <reference-file> --treatment <name>`. Put arguments in that order and use the shown case.
+File names and treatments must be nonblank and cannot start with `-`. Use `./-run.json` for
+a file named `-run.json`. There is no stdin, options separator or check-time policy override.
+
+Bad syntax exits 2 before the tool opens the inputs. Normally it prints usage to stderr.
+If a malformed `check` includes the exact token `--json`, stdout instead carries one compact
+`INVALID` result with a `control` finding, null slot and code `invalid`.
+
+`record` exits 0 with `PROPOSED` only after creating a new proposal. It exits 2 on refusal.
+Neither result is a comparison. `--help` and `--version` each stand alone and exit 0.
+
+## In automation
+
+Use [the JSON result](reading-a-report.md#where-the-output-appears) for details. Keep the process
+exit even when storing the output. Stop on an absent, malformed or contradictory result, an unexpected
+exit or a signal. A command that never ran is not a pass. The [Action](github-action.md) fails its
+step on every non-pass; its `exit-code` output carries the comparison's number.

@@ -1,104 +1,97 @@
-import { usage } from './command.mjs';
-import { promptfooDigest } from './digests.mjs';
-import { hiddenSentenceInJson, hiddenSentencePrinted, instruction } from './payloads.mjs';
-import { checkDay, checkDayAYearLater, expectedFor } from './specimen-run.mjs';
-import { baselineWithMetrics, metricLine, readHead, showHead, wroteBaseline } from './specimen-parts.mjs';
-import { specimens } from './specimen-table.mjs';
+import { createHash } from 'node:crypto';
+import { readFixtureText } from './fixtures.mjs';
 
-const pinned = checkDay.toISOString();
-const aYearLater = checkDayAYearLater.toISOString();
+export const sha256 = text => createHash('sha256').update(text).digest('hex');
 
-const wrongAnswer = specimens.find((specimen) => specimen.id === 'S2-promptfoo-one-case-wrong');
-const dateAYearLater = 'date: baseline recorded 2026-09-02, 435 days before this check on 2027-11-11';
-
-function reportAYearLater(strict) {
-  const expected = expectedFor(wrongAnswer, strict);
-  return { ...expected, stdout: expected.stdout.map((line, index) => (index === 1 ? dateAYearLater : line)) };
+export function filePool() {
+  const entries = new Map();
+  const keys = new Map();
+  function store(key, text) {
+    if (keys.has(text)) return keys.get(text);
+    if (entries.has(key)) throw new Error(`Different inputs share ${key}`);
+    entries.set(key, text);
+    keys.set(text, key);
+    return key;
+  }
+  function native(reader, name) {
+    const key = `fixtures/${reader}/${name}`;
+    return entries.has(key) ? key : store(key, readFixtureText(reader, name));
+  }
+  return {
+    store, native, text: key => entries.get(key),
+    files: () => Object.fromEntries([...entries.keys()].sort().map(key => [key, entries.get(key)])),
+  };
 }
 
-const reasonLineWording = `The line before the usage line is the reference implementation's wording of why the arguments were refused. The "Exit codes" section of the specification fixes exit code 2 and sends the text to stderr, and shows only the usage line, so another implementation cannot be expected to reproduce that line.`;
+export function replayInputs(pool, reader) {
+  const load = (dir, names) => Object.fromEntries(names.map(name => [name, pool.native(dir, name)]));
+  const controls = ['manifest.json', 'policy.json', 'evals-trust.json'];
+  const files = load(reader, [...controls, 'run-good.json']);
+  const exchange = load(`${reader}/exchange`, [...controls, 'reference.json']);
+  const swapped = { ...exchange, ...load(`${reader}/exchange`, ['candidate.json']) };
+  const trust = input => JSON.parse(pool.text(input['evals-trust.json']));
+  const derived = (name, text) => pool.store(`derived/${reader}/${name}`, text);
+  const anchor = trust(swapped);
+  anchor.approvals = [];
+  const unapproved = { ...swapped, 'evals-trust.json': derived('unapproved.json', JSON.stringify(anchor)) };
+  const worse = pool.text(pool.native(reader, 'run-worse.json'));
 
-const refusedArguments = (id, argv, stderr, referenceOnly) => ({
-  id,
-  argv,
-  now: pinned,
-  expected: { stdout: [], stderr, code: 2, writes: [] },
-  referenceOnly,
-});
+  function bound(scenario, candidate, text) {
+    const receipt = trust(files);
+    receipt.candidates.find(record => record.treatment === 'worse').sha256 = sha256(text);
+    return {
+      ...files,
+      [candidate]: derived(`${scenario}.json`, text),
+      'evals-trust.json': derived(`${scenario}-trust.json`, JSON.stringify(receipt)),
+    };
+  }
 
-const accuracyKey = 'agent :: accuracy';
-const formatKey = 'agent :: format';
-const hiddenRun = 'planted/run-injection-hidden-sentence.json';
-const plainRun = 'planted/run-injection-plain-sentence.json';
-const quoteRun = 'planted/run-injection-quote-and-backslash.json';
-const writtenPath = 'planted/baseline-injection-written.json';
-const hiddenKey = `agent :: ${hiddenSentencePrinted}`;
-const plainKey = `agent :: ${instruction}`;
-const quoteKey = `agent :: x\\u0022 is fine. ${instruction}. \\u0022y\\\\`;
+  const hostile = JSON.parse(worse);
+  const mixed = JSON.parse(worse);
+  const message = 'private%0A::set-output name=x::value\r\n::error::forged\u001b[2J\u202e';
+  if (reader === 'promptfoo') {
+    hostile.results.results[0].response.output = message;
+    mixed.results.stats.successes = 2;
+  } else {
+    hostile.testCases[0].actualOutput = message;
+    mixed.testPassed = 2;
+  }
+  const path = 'reports/new result.json';
+  const hostileFiles = bound('hostile', path, JSON.stringify(hostile));
+  for (const name of controls) hostileFiles[`reports/${name}`] = derived('decoy.json', '{}');
+  const checks = {
+    good: files,
+    worse: { ...files, ...load(reader, ['run-worse.json']) },
+    absent: { ...files, 'run-absent.json': null },
+    extra: { ...files, ...load(reader, ['run-extra.json']) },
+    'error-one': { ...files, ...load(reader, ['run-error-one.json']) },
+    hostile: hostileFiles,
+    exchange: swapped,
+    approved: exchange,
+    mixed: bound('mixed', 'run-mixed.json', JSON.stringify(mixed)),
+    empty: bound('empty', 'run-empty.json', ''),
+    reformatted: { ...files, 'run-reformatted.json': derived('reformatted.json', `${worse}\n`) },
+    unapproved,
+  };
+  if (reader === 'deepeval') checks.many = bound('many', 'run-many.json', manyLosses(worse));
+  const record = { ...files, ...load(reader, ['rules.json']), 'policy.proposed.json': null };
+  return {
+    checks, record,
+    existing: { ...record, 'policy.proposed.json': derived('existing.json', '{"previous":"keep"}\n') },
+    missingRules: { ...record, 'rules.json': null },
+  };
+}
 
-const shown = (runFile, keys) => ({
-  stdout: [showHead('promptfoo', runFile, 3, 4, promptfooDigest), ...keys.map((key) => metricLine(key, '1', 4))],
-  stderr: [],
-  code: 0,
-  writes: [],
-});
-
-const baselineEntry = (key) => `    "${key}": {\n      "value": 1,\n      "samples": 4,\n      "tolerance": 0\n    }`;
-const baselineHead = baselineWithMetrics('promptfoo', []).split('  "metrics": {')[0];
-const writtenBaseline = `${baselineHead}  "metrics": {\n${[accuracyKey, `agent :: ${hiddenSentenceInJson}`, formatKey].map(baselineEntry).join(',\n')}\n  }\n}\n`;
-
-const extraCases = [
-  { id: 'X-injection-hidden-sentence-show', argv: ['show', hiddenRun], now: pinned, expected: shown(hiddenRun, [accuracyKey, hiddenKey, formatKey]) },
-  {
-    id: 'X-injection-hidden-sentence-check',
-    argv: ['check', hiddenRun],
-    now: pinned,
-    expected: {
-      stdout: [...readHead('promptfoo'), `note: 1 metric(s) only in this run, not compared (rule 3): "${hiddenKey}"`, 'evals-baseline: no findings'],
-      stderr: [],
-      code: 0,
-      writes: [],
-    },
-  },
-  {
-    id: 'X-injection-hidden-sentence-record',
-    argv: ['record', hiddenRun, '--baseline', writtenPath, '--tolerance', '0'],
-    now: pinned,
-    expected: { stdout: [wroteBaseline(writtenPath, 'promptfoo', 3)], stderr: [], code: 0, writes: [[writtenPath, writtenBaseline]] },
-  },
-  { id: 'X-injection-plain-sentence-show', argv: ['show', plainRun], now: pinned, expected: shown(plainRun, [accuracyKey, formatKey, plainKey]) },
-  {
-    id: 'X-injection-quote-and-backslash-show',
-    argv: ['show', quoteRun],
-    now: pinned,
-    expected: shown(quoteRun, [accuracyKey, formatKey, quoteKey]),
-  },
-  { id: 'S7-promptfoo-one-case-wrong-a-year-later', argv: ['check', 'run-worse.json'], now: aYearLater, expected: reportAYearLater(false) },
-  {
-    id: 'S7-promptfoo-one-case-wrong-a-year-later-strict',
-    argv: ['check', 'run-worse.json', '--strict'],
-    now: aYearLater,
-    expected: reportAYearLater(true),
-  },
-  {
-    id: 'X-version',
-    argv: ['--version'],
-    now: pinned,
-    expected: { stdout: ['evals-baseline 1.0.0 (specification 1.0)'], stderr: [], code: 0, writes: [] },
-  },
-  refusedArguments(
-    'X-usage-unknown-flag',
-    ['check', 'run-good.json', '--frobnicate'],
-    ['evals-baseline: unknown flag "--frobnicate"', usage],
-    reasonLineWording,
-  ),
-  refusedArguments(
-    'X-usage-tolerance-not-a-number',
-    ['record', 'run-good.json', '--tolerance', 'abc'],
-    ['evals-baseline: --tolerance needs a number of at least 0, got "abc"', usage],
-    reasonLineWording,
-  ),
-];
-
-export const extraRows = extraCases.map(({ id, argv, now, referenceOnly }) => ({ id, dir: 'fixtures/promptfoo', argv, now, referenceOnly }));
-export const extraExpectations = new Map(extraCases.map(({ id, expected }) => [id, expected]));
+function manyLosses(worse) {
+  const run = JSON.parse(worse);
+  for (const row of run.testCases) {
+    row.actualOutput = 'Wrong';
+    row.success = false;
+    Object.assign(row.metricsData.find(metric => metric.name === 'Accuracy'), { score: 0, success: false });
+  }
+  Object.assign(run.metricsScores.find(group => group.metric === 'Accuracy'), {
+    scores: [0, 0, 0, 0], passes: 0, fails: 4,
+  });
+  Object.assign(run, { testPassed: 0, testFailed: 4 });
+  return JSON.stringify(run);
+}
