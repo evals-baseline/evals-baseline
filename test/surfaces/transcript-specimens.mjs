@@ -17,11 +17,15 @@ function example(document, suite, invocation, exit, ...output) {
   return { document, folder: `fixtures/${suite}`, command: `node ${path}src/cli.mjs ${invocation}`, exit, output };
 }
 
+const swap = example(README, 'promptfoo/exchange', 'check candidate.json --treatment swap', 1, ...exchange);
+const knownFailure = example(SITUATIONS_PAGE, 'promptfoo/exchange', 'check reference.json --treatment reference', 0, 'PASS (0)', `outstanding ${kenya}`);
+
 export const registered = [
-  example(README, 'promptfoo/exchange', 'check candidate.json --treatment swap', 1, ...exchange),
+  swap,
+  { ...knownFailure, document: README, follows: swap },
   example(BASELINE_PAGE, 'promptfoo', 'record run-good.json --treatment good', 0, 'PROPOSED'),
   example(SITUATIONS_PAGE, 'deepeval/exchange', 'check candidate.json --treatment swap', 1, ...exchange),
-  example(SITUATIONS_PAGE, 'promptfoo/exchange', 'check reference.json --treatment reference', 0, 'PASS (0)', `outstanding ${kenya}`),
+  knownFailure,
   example(SITUATIONS_PAGE, 'promptfoo', 'check run-worse.json --treatment worse', 1, 'REGRESSION (1)', ...losses(kenya)),
   example(SITUATIONS_PAGE, 'deepeval', 'check run-good-again.json --treatment good-again --json', 0, clean),
   example(SITUATIONS_PAGE, 'deepeval', 'check run-error-one.json --treatment error-one', 3, 'INCOMPLETE (3)',
@@ -52,17 +56,22 @@ function proposedPolicy(files) {
   return `${JSON.stringify(policy)}\n`;
 }
 
-export function replay(t, { folder, command, exit, output }) {
+function prepare(t, folder, report) {
   const checkout = scratchDirectory(t, 'guide');
   const cwd = join(checkout, folder);
   mkdirSync(cwd, { recursive: true });
   symlinkSync(join(ROOT, 'src'), join(checkout, 'src'), 'junction');
-  const [, script, verb, report, ...args] = command.split(' ');
   const reference = folder.endsWith('/exchange') ? 'reference.json' : 'run-good.json';
   const names = new Set(['evals-trust.json', 'manifest.json', 'rules.json', 'policy.json', reference, report]);
   for (const name of names) {
     if (name !== 'missing.json') copyFileSync(join(ROOT, folder, name), join(cwd, name));
   }
+  return cwd;
+}
+
+export function replay(t, { folder, command, exit, output }, previousDirectory) {
+  const [, script, verb, report, ...args] = command.split(' ');
+  const cwd = previousDirectory ?? prepare(t, folder, report);
   const expected = filesIn(cwd);
   if (verb === 'record') expected['policy.proposed.json'] = proposedPolicy(expected);
   const result = runNode([script, verb, report, ...args], { cwd });
@@ -70,4 +79,5 @@ export function replay(t, { folder, command, exit, output }) {
   assert.equal(result.code, exit, result.output);
   assert.equal(result.stdout, `${output.join('\n')}\n`);
   assert.deepEqual(filesIn(cwd), expected);
+  return cwd;
 }

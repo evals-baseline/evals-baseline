@@ -46,7 +46,7 @@ const rejected = { ...passed, status: 'INVALID', exit: 2, findings: [{ side: 'ca
 for (const [treatment, decision] of [['prompt-b', passed], ['prompt-c', rejected]]) {
   test(`the documented package and single file commands use the launcher's receipt for ${treatment}`, t => {
     const cwd = prepared(t, treatment);
-    const [, [standalone], [version, command]] = shellBlocks(real.documents[README]);
+    const [, , [standalone], [version, command]] = shellBlocks(real.documents[README]);
     assert.deepEqual(shellBlocks(real.documents[ACTION_PAGE]), [[standalone]]);
     assert.equal(standalone, 'node evals-baseline.mjs check candidate.json --treatment prompt-b --json');
     assert.equal(version, './node_modules/.bin/evals-baseline --version');

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { isDeepStrictEqual } from 'node:util';
 import { ids } from '../support/v2.mjs';
 import { BASELINE_PAGE, README, SITUATIONS_PAGE } from './doc-constants.mjs';
 import { planted, real, withoutDocument } from './doc-fixtures.mjs';
@@ -11,7 +12,7 @@ const missing = 'registered but not shown';
 const extra = 'shown but not registered';
 const duplicate = 'shown more than once';
 const both = [missing, extra].sort();
-const keyOf = ({ document, folder, command, output }) => [document, folder, command, ...output].join('\n');
+const keyOf = ({ document, folder, command, output, follows }) => [document, follows ? '' : folder, command, ...output].join('\n');
 const count = (rows, key) => rows.filter(row => keyOf(row) === key).length;
 
 function problemsOf(pages, specimens = registered) {
@@ -43,7 +44,7 @@ const fenced = lines => `\`\`\`text\n${lines.join('\n')}\n\`\`\``;
 const block = ({ folder, command, output }) => [`${PROMPT}cd ${folder}`, `${PROMPT}${command}`, ...output];
 const append = (lines, page = README) => ({ ...documents, [page]: `${documents[page] ?? ''}\n${fenced(lines)}\n` });
 const change = (document, from, to) => planted(document, from, to).documents;
-const exchange = registered.find(row => row.document === README);
+const [exchange, known] = registered.filter(row => row.document === README);
 const missingFormat = registered.find(row => row.command.includes('run-nometric'));
 const proposal = registered.find(row => row.document === BASELINE_PAGE);
 const runBlock = [...fencesOf(documents[README])].find(block => block.language === 'sh');
@@ -54,6 +55,51 @@ test('the README starts with a copyable shell command pair, followed by its repo
   assert.deepEqual(shellLines(runBlock.lines), [`cd ${exchange.folder}`, exchange.command]);
   const [step] = stepsOf(documents[README]);
   assert.deepEqual(step.output, exchange.output);
+});
+
+function continuesQuiz(text) {
+  const blocks = [...fencesOf(text)];
+  const [start, report, followup, result] = blocks;
+  return blocks.filter(block => block.language === 'text').length === 2 &&
+    start.language === 'sh' && start.closed && report.language === 'text' && report.closed &&
+    isDeepStrictEqual(shellLines(start.lines), [`cd ${exchange.folder}`, exchange.command]) &&
+    followup?.language === 'sh' && followup.closed && result?.language === 'text' && result.closed &&
+    isDeepStrictEqual(followup.lines, [known.command]);
+}
+
+test('the README checks the known failure next in the same terminal', () => {
+  assert.equal(known.follows, exchange);
+  assert.equal(known.folder, exchange.folder);
+  assert.ok(continuesQuiz(documents[README]));
+});
+
+test('the second check cannot inherit a different fixture directory', () => {
+  const changed = change(README, firstCommand, firstCommand.replace('promptfoo', 'deepeval'));
+  assert.equal(continuesQuiz(changed[README]), false);
+});
+
+test('an intervening shell block breaks the same-directory walkthrough', () => {
+  const interrupted = change(README, firstReport, `${firstReport}\n\n\`\`\`sh\ncd ..\n\`\`\``);
+  assert.equal(continuesQuiz(interrupted[README]), false);
+});
+
+for (const [fault, replacement] of [
+  ['repeated directory change', `cd ${exchange.folder}\n${known.command}`],
+  ['wrong report', known.command.replace('reference.json', 'candidate.json')],
+  ['wrong treatment', known.command.replace('--treatment reference', '--treatment swap')],
+]) {
+  test(`the known failure replay rejects a ${fault}`, () => {
+    assert.deepEqual(kindsOf(change(README, known.command, replacement)), both);
+  });
+}
+
+test('the known failure cannot appear as a clean pass', () => {
+  assert.deepEqual(kindsOf(change(README, fenced(known.output), fenced(['PASS (0)']))), both);
+});
+
+test('the known failure cannot identify Peru as outstanding', () => {
+  const report = fenced(known.output);
+  assert.deepEqual(kindsOf(change(README, report, report.replace(ids['KE.cap'], ids['PE.cap']))), both);
 });
 
 test('a separately fenced report cannot be attached to the wrong program', () => {
@@ -71,9 +117,13 @@ test('every published transcript matches exactly one registered directory, comma
   assert.deepEqual(problemsOf(documents), []);
 });
 
+const replayName = row => `${row.document} in ${row.folder}: ${row.command} produces the documented bytes, exit and files`;
+
 for (const specimen of registered) {
-  test(`${specimen.document} in ${specimen.folder}: ${specimen.command} produces the documented bytes, exit and files`, t => {
-    replay(t, specimen);
+  if (specimen === known) continue;
+  test(replayName(specimen), t => {
+    const cwd = replay(t, specimen);
+    if (specimen === exchange) return t.test(replayName(known), child => replay(child, known, cwd));
   });
 }
 

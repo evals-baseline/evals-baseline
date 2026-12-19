@@ -1,86 +1,58 @@
 # evals-baseline
 
-**Catch the AI answer that got worse, even when the overall score stayed the same.**
+**Catch a new failure even when the overall score stays the same.**
 
-You're building an AI tutor. A student sends you a screenshot:
+`evals-baseline` checks saved **Promptfoo** or **DeepEval** grades against a plan you've reviewed.
+It compares two reports offline, check by check. It doesn't run or grade your AI.
+
+[Run the example: Node.js 22+, no install](#run-the-example) · [Read the result](#read-the-result) · [Already have reports?](#compare-your-own-results)
+
+## Why AI needs evals
+
+A student sends you a screenshot of your AI tutor:
 
 > **Student:** What's the capital of Kenya?
 >
 > **Tutor:** Mombasa.
 
-You change the tutor's instructions, also called its *prompt*. You ask again. **Nairobi.** Fixed!
+You change the tutor's instructions (its *prompt*) and ask again. **Nairobi.** Fixed!
+But the same prompt guides every answer. You repeat yesterday's quiz.
+Still **three out of four** right. Would you ship the change?
 
-Before you ship, you give the tutor the same four-question quiz as yesterday.
-It gets **three out of four** right, just like yesterday. So which one did it miss?
+Only two answers changed between yesterday's run (the **reference**) and today's (the **candidate**):
 
 | Capital check | Saved reference | New candidate |
 | --- | --- | --- |
 | Kenya | Mombasa · failed | Nairobi · **fixed** |
 | Peru | Lima · passed | Quito · **new failure** |
 
-**Peru.** Yesterday the tutor said Lima. Today it says Quito.
-When something that used to work breaks, that's a **regression**.
+**Not yet.** Peru is a **regression**: something that worked before just broke.
 
-`evals-baseline` compares two saved AI test reports, one check at a time, offline.
-It tells you what broke, what improved and which known problems remain.
-**Getting Kenya right doesn't buy permission to get Peru wrong.**
+An **eval** is a repeatable test. “Lima” and “The capital of Peru is Lima” are both correct,
+but only one is a single word. Use separate checks (**assertions**) for facts and format.
 
-[Run the example](#run-the-example) · [Read the result](#read-the-result) · [Use your own tests](#compare-your-own-results)
-
-## Why AI needs evals
-
-Ask the tutor for Peru's capital twice. You might get “Lima” and “The capital of Peru is Lima.”
-Both are right. A test that expects exactly the same words would reject one.
-But if you only try the question you just fixed, you miss what broke elsewhere.
-
-An **eval** is a test you can repeat. Start with a real question, then write down what
-a good answer must do. Each thing you check is an **assertion**.
-
-An evaluator such as **Promptfoo** or **DeepEval** runs the tests and grades the answers.
-Our Promptfoo quiz asks three questions about each answer. Here's how it grades “Quito” for Peru:
-
-| Check | Does “Quito” pass? |
-| --- | --- |
-| Does it contain “Lima”? | **No** |
-| Is it one capitalized word? | Yes |
-| Does it start with an uppercase letter? | Yes |
-
-“The capital of Peru is Lima” has the opposite problem. It names the right city but doesn't
-fit the one-word answer box. Separate checks tell you **which part needs fixing**.
-
-Save a run you've reviewed (the **reference**) and decide which changes you'll accept.
-Together, that's your **baseline**. Now you can test a new version (the **candidate**)
-against those rules instead of relying on yesterday's score or your memory.
+Promptfoo or DeepEval runs and grades the quiz. Your reviewed reference and rules form the **baseline**.
 
 ## Run the example
 
-**You only need Node.js 22 or later and a copy of this repository.** We've included the
-rules and two saved reports, one edited to show the swap. You don't need a model, an API key,
-Promptfoo or DeepEval. There's nothing to install with npm.
+You need **Node.js 22 or later** and a copy of this repository. The reports and rules are included.
+No model, API key, npm install, Promptfoo or DeepEval needed.
 
 This is the **unreleased 2.0.0** checkout, not a registry release or a published Action pin.
 
-1. **Check Node.js.** Open a terminal and type `node --version`. If it's missing or below 22, [install Node.js](https://nodejs.org/en/download).
-2. **Get the example.** On [the repository page](https://github.com/evals-baseline/evals-baseline), choose **Code → Download ZIP** and unzip it. If you already have the files, skip this step.
-3. **Open a terminal in that folder.** You should see `README.md`, `src` and `fixtures` together. This folder is the *repository root*.
+1. Run `node --version` in a terminal. If it's missing or below 22, [install Node.js](https://nodejs.org/en/download).
+2. Open the *repository root* in your terminal. That's the folder containing `README.md`, `src` and `fixtures`. Need the files? Choose **Code → Download ZIP** on [GitHub](https://github.com/evals-baseline/evals-baseline) and unzip them first.
 
 From the repository root, copy this block. **Expect exit 1.**
-If you see `REGRESSION (1)`, **the demo worked**. The checker caught the wrong answer for Peru.
+If you see `REGRESSION (1)`, **the demo worked**. The checker caught Peru's wrong answer.
 
 ```sh
 cd fixtures/promptfoo/exchange
 node ../../../src/cli.mjs check candidate.json --treatment swap
 ```
 
-The first line opens the example folder. The second checks the new report, `candidate.json`.
-We named this version `swap` because the wrong answer moved from Kenya to Peru.
-`--treatment swap` tells the checker which version to expect.
-
-**Can't find `cli.mjs`?** Run both lines in the same terminal, starting in the folder from step 3.
-If you're already in `exchange`, run only the second line.
-
-<details>
-<summary>Compare your terminal with the full output</summary>
+You name just `candidate.json`. The folder, not the candidate, supplies the plan, policy, trusted records and reference.
+`--treatment swap` identifies the version we edited to move the mistake from Kenya to Peru.
 
 ```text
 REGRESSION (1)
@@ -90,35 +62,48 @@ candidate 00000000000000000000000000000007 new-failure
 gain 00000000000000000000000000000001
 ```
 
-</details>
+**Can't find `cli.mjs`?** Start both lines in the same terminal at the repository root.
+If you're already in `exchange`, run only the second line.
 
 ## Read the result
 
-**Three findings, one failed check.** The long numbers are IDs, not scores.
-In the [list of checks][example-manifest], the ID ending in `07` is Peru's capital.
+**Three findings, one failed check.** The long numbers are check IDs specific to this example.
 
-| Next to `07` | Why the checker stopped you |
+1. In [the plan][example-manifest], the ID ending in `07` is Peru's capital. Two checks share the metric `accuracy`: one looks for `Lima` (`contains`), the other for an uppercase first letter.
+2. Find `Capital of Peru?` in [the candidate][example-candidate]. Its `response.output` is `Quito`. Under `gradingResult.componentResults`, only the Lima check failed.
+
+Quito passed both formatting checks. Why three findings?
+
+| Finding for `07` | What happened |
 | --- | --- |
 | `excess-loss` | The score dropped more than the rule allows. |
 | `hard-breach` | The reviewer marked this check as one that must pass. |
 | `new-failure` | This answer used to be correct. Now it's wrong. |
 
-The `01` gain is Kenya's capital. **Keep the Kenya fix, investigate Peru and rerun the whole quiz.**
-Replaying these saved files will give the same result. To test a fix, run the evaluator again.
+The `01` gain is Kenya's capital. **Keep that fix and investigate Peru.**
+Rerun the quiz to test a fix. Replaying saved files won't change the result.
 
 ### How can a run pass with a wrong answer?
 
-Stay in `exchange`. This time, compare yesterday's report with itself:
+Stay in `fixtures/promptfoo/exchange`. Compare yesterday's report with itself:
 
-`node ../../../src/cli.mjs check reference.json --treatment reference`
+```sh
+node ../../../src/cli.mjs check reference.json --treatment reference
+```
 
-You'll see **`PASS (0)`** and an `outstanding` ID ending in `01`.
-Yesterday's tutor still gets Kenya wrong. In this example, a reviewer explicitly accepted
-[that one known failure][known] as noncritical. It's still on the list to fix.
-The exception doesn't cover Peru.
+```text
+PASS (0)
+outstanding 00000000000000000000000000000001
+```
 
-That's the difference between **“everything is correct”** and **“nothing broke our rules.”**
-To [try a clean pass][clean] with nothing outstanding, start again at the repository root.
+**`PASS` means the run met the rules.** The reviewer accepted [Kenya's mistake][known] as noncritical.
+It's still `outstanding`. The exception doesn't cover Peru.
+
+The demo's [trusted records][example-trust] already allow these exact bytes as candidate `reference`.
+`check` can't grant that permission.
+
+Once the tutor gets all four right, [review a new reference and retire the Kenya exception][retire].
+Otherwise the old approval can still let “Mombasa” back in. `check` never updates your baseline.
 
 ### What should I do with each result?
 
@@ -127,67 +112,83 @@ Only `PASS` succeeds. If several apply, the first row wins.
 
 | Result | What to do |
 | --- | --- |
-| `INVALID (2)` | Don't rely on this comparison. Check the command, files and which version ran. |
-| `INCOMPLETE (3)` | Recover the missing report, score or pass/fail decision. Don't treat missing evidence as a zero. |
-| `REGRESSION (1)` | Look up the ID in `manifest.json`, inspect the original answer and test the fix. |
-| `PASS (0)` | The run met the rules. Keep any `outstanding` issues open. |
+| `INVALID (2)` | Don't rely on the result. Check the [command][command-errors] or [look up the finding][findings]. |
+| `INCOMPLETE (3)` | Recover the missing report, score or pass/fail decision. [Check for a failed scorer][scorer]. Missing isn't zero. |
+| `REGRESSION (1)` | Look up the ID in `manifest.json`, inspect the answer and test the fix. |
+| `PASS (0)` | Keep any `outstanding` issues open. |
+
+**Seeing `candidate - binding`?** The dash means there's no individual check to look up.
+[Verify the intended treatment][binding] and retrieve the original report bytes and matching receipt.
+Don't try different names until one passes.
+
+Try two unedited reports from the repository root: [a Promptfoo score drop][worse] or
+[a clean DeepEval pass][clean].
 
 ## When is a baseline worth keeping?
 
-With four questions, you can spot the change yourself. Now imagine reviewing hundreds
-of answers every time someone edits the prompt. Which decision do you want to repeat?
+Yesterday the tutor missed Kenya. Today it missed Peru. Which rule would you use?
 
-| Your rule | Yesterday's tutor | Today's tutor |
+| Release rule | Yesterday | Today |
 | --- | --- | --- |
-| Get at least three capitals right | Pass | Pass |
-| Get every capital right | Stop: Kenya | Stop: Peru |
-| Allow only the reviewed Kenya exception | Pass, Kenya still open | **Stop: Peru is new** |
+| At least 3 correct | Pass | Pass |
+| All 4 correct | Stop | Stop |
+| Allow only the reviewed Kenya mistake | Pass | **Stop** |
 
-**If every check must pass, start there.** You may not need another tool.
-[Promptfoo's viewer](https://www.promptfoo.dev/docs/usage/web-ui/) can already compare runs.
-[DeepEval](https://deepeval.com/docs/evaluation-unit-testing-in-ci-cd) can already run tests in your build.
+If every check must pass, keep your existing tests.
+[Promptfoo's viewer](https://www.promptfoo.dev/docs/usage/web-ui/) can compare runs.
+[DeepEval](https://deepeval.com/docs/evaluation-unit-testing-in-ci-cd) can run tests in your build.
 
-Use `evals-baseline` when you want to **make the same decision from saved files** on a laptop
-and in automation. It checks what you planned to test, not just what happens to be in both reports.
-If both reports skip Peru, comparing them side by side might look fine. A plan that requires Peru
-won't let that omission pass.
+Use `evals-baseline` to **apply the same reviewed rules locally and in automation**.
+It also checks the plan. If *both* reports skip a required question, the run can't pass.
 
-The comparison opens no network connection. Downloading software and running the evaluations
+The comparison opens no network connection. Downloading software and running evaluations
 are separate steps. They may need network access or credentials.
-A comparison tells you **what changed in these runs**, not why it changed or how often it will happen.
+The result tells you **what changed in these runs**, not why or how often it happens.
 
 ## Compare your own results
 
-Start with one question a user actually asked. For a support assistant, try
-“Can I return a jacket after 20 days?” Suppose your store accepts returns for 30 days.
-A reply can get the deadline right but leave the customer with no idea how to start a return.
+### I already have reports. Can I use them?
 
-Make those **two separate checks**. Now you can change the prompt to explain the next step
-and still catch a new mistake about the deadline.
+Check both files against the [native report formats][formats]. Keep your suite's test cases,
+expected answers and scoring definitions, not just the JSON.
+
+A trusted process must **independently observe** the tests and scoring code during collection.
+Its [receipt][receipt] ties that evidence to the exact file. The report alone can't supply it afterward.
+
+- **Approved baseline?** Reuse the reference and its approvals for the same plan and rules. Each candidate needs its own receipt.
+- **Missing evidence?** Set up observation before collection, then rerun the affected version. Don't edit the JSON.
+- **Moving from 1.x?** Collect a fresh reference and review the plan. An overall score cannot recover individual verdicts or approvals.
 
 ### 1. Decide what must stay true
 
-Before running either version, put the expected checks in `manifest.json`.
-Give each required check its own rule in `rules.json`. Which failures must always stop a release?
-Which scores can slip a little? [Start with the example files][baseline] and [write the rules][rules].
+A customer asks, “Can I return a jacket after 20 days?” Your assistant answers,
+“Yes, you have 30 days.” That's correct, but how does the customer start a return?
+
+Make **two checks**: keep the 30-day deadline correct and explain the next step.
+Put both in `manifest.json`. [Write a rule for each][rules] in `rules.json`. Make the deadline mandatory.
+Use the [working folder and file list][folder] to see who supplies each file.
+
+Use the same evaluator and version for both runs. Match each check by:
+
+- [Promptfoo 0.125.1][promptfoo]: provider, variables (`vars`) and assertion.
+- [DeepEval 4.3.3][deepeval]: input, expected output and metric.
 
 ### 2. Save and review the old version
 
-**Before the first run**, set up a trusted process to observe which tests and scoring code run.
-It must tie those observations to the exact report file. That's a [receipt][receipt].
-The checker doesn't collect it for you, and you can't reconstruct it from the report alone.
+With observation in place, run the old prompt and keep its original report.
+A reviewer may accept the missing next step for now as a noncritical exception.
 
-Run today's prompt with [Promptfoo 0.125.1][promptfoo] or [DeepEval 4.3.3][deepeval].
-Keep the original JSON report unchanged. Use the **same tool and version** for both runs.
-
-[Try creating a proposal][propose] in a disposable copy of the example first.
+[Try recording a proposal][propose] in a disposable copy of the example.
 `record` creates only `policy.proposed.json`. A reviewer approves and installs the matching `policy.json`, reference and `evals-trust.json` separately.
 [Follow the review steps][handoff] before relying on a result.
 
 ### 3. Check the new version
 
-Test the new prompt with the same checks. Call this version `prompt-b`.
-Have the trusted process save its report as `candidate.json` and add its receipt to `evals-trust.json`.
+Suppose `prompt-b` now says, “Start in Orders within 14 days.” It fixed the next step
+but broke the deadline. The expected result is **`REGRESSION (1)`**.
+
+Run the same tests. Have the trusted process save `candidate.json` and add its receipt to
+`evals-trust.json`. `--treatment` names the expected version. It doesn't remap checks.
 
 **Don't let the change under test set its own rules.** Use a reviewer-controlled folder,
 not a pull-request checkout. The candidate may supply report bytes only.
@@ -204,18 +205,8 @@ node evals-baseline.mjs \
 ```
 
 Leave off `--json` to read the result like the quiz. Keep it for scripts.
-The checker reports IDs, so you can look up the original answers privately.
 
-### 4. Keep the fix
-
-Back to the quiz. The tutor finally gets **all four capitals right**. You want a future
-“Mombasa” to stop the release. Passing once won't do that: `check` never updates the baseline.
-
-[Review a new reference and retire the Kenya exception][retire]. Until you do,
-the old approval can still allow that mistake back in.
-
-**Moving from 1.x?** Collect a fresh reference and review the plan.
-An overall score cannot recover individual verdicts or approvals.
+Aim for “You have 30 days. Start the return in Orders.” Then rerun both checks.
 
 ## What if an answer still passes but gets worse?
 
@@ -328,6 +319,15 @@ A pass describes those checks on those files, not the quality of an agent in gen
 [known]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/docs/situations.md#a-known-failure-remains
 [propose]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/docs/baseline.md#propose-a-reference
 [example-manifest]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/fixtures/promptfoo/exchange/manifest.json
+[example-candidate]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/fixtures/promptfoo/exchange/candidate.json
+[example-trust]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/fixtures/promptfoo/exchange/evals-trust.json
+[worse]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/docs/situations.md#a-score-fell
+[folder]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/docs/baseline.md#who-supplies-what
+[formats]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/docs/baseline.md#producing-a-run-file
+[binding]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/docs/situations.md#the-treatment-does-not-match
+[findings]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/docs/reading-a-report.md#the-findings-it-can-print
+[command-errors]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/docs/exit-codes.md#command-errors
+[scorer]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/docs/situations.md#a-scorer-failed
 [rules]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/docs/baseline.md#write-the-rules
 [promptfoo]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/docs/baseline.md#promptfoo
 [deepeval]: https://github.com/evals-baseline/evals-baseline/blob/HEAD/docs/baseline.md#deepeval

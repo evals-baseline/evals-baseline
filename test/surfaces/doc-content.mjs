@@ -111,9 +111,9 @@ export function contentProblems(documents) {
   if (!isDeepStrictEqual(table, limits)) errors.push(`${REPORT_PAGE}: input and output limits`);
   const shell = shellBlocks(documents[README]);
   const args = 'check candidate.json --treatment prompt-b --json';
-  if (!isDeepStrictEqual(shell[1], [`node evals-baseline.mjs ${args}`])) errors.push(`${README}: standalone invocation`);
+  if (!isDeepStrictEqual(shell[2], [`node evals-baseline.mjs ${args}`])) errors.push(`${README}: standalone invocation`);
   const local = './node_modules/.bin/evals-baseline';
-  if (shell.length !== 3 || !isDeepStrictEqual(shell[2], [`${local} --version`, `${local} ${args}`]) ||
+  if (shell.length !== 4 || !isDeepStrictEqual(shell[3], [`${local} --version`, `${local} ${args}`]) ||
       !documents[README].includes('`node_modules/evals-baseline/fixtures/`')) errors.push(`${README}: local invocation`);
   return errors;
 }
