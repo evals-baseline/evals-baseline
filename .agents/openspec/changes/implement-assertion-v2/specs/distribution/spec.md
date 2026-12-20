@@ -242,6 +242,13 @@ Repository tests MUST require the `evals-baseline` bin, reject `exports`, `main`
 - **THEN** neither real nor dry-run staging may run. A separate successful push run, a successful Node 24 cell or a check of another revision cannot substitute.
 - **AND** candidate and verification jobs have only `contents: read`, no passed or inherited secrets and no publishing token. Only `stage` may request `id-token: write` for npm trusted publishing.
 
+#### Scenario: Staging requires success and matching completion from every cell
+
+- **WHEN** the candidate check succeeds and the reusable CI workflow verifies the candidate on hosted Ubuntu
+- **THEN** both staging paths require a successful `verify` result and all three outputs, `node22`, `node24` and `node26`. Each output comes from its own cell after the ordered checks succeed and must equal the candidate `github.sha`.
+- **AND** both paths deny staging if a cell is missing even though `verify` is green, any output names another SHA, or `verify` fails despite all three outputs naming the candidate SHA.
+- **AND** a hosted proof uses the same condition with a read-only marker job in place of staging. It must observe the marker complete for the positive control and stay skipped for denials, without requesting OIDC or staging or publishing a package. Workflow text and local tests are not hosted observations.
+
 ## ADDED Requirements
 
 ### Requirement: Verify complete assertion results and bounded Action output across surfaces
@@ -308,6 +315,13 @@ The README MUST link the maintained guides. The guides SHALL cover both pinned p
 
 - **WHEN** a user looks up PASS/0, REGRESSION/1, INVALID/2 or INCOMPLETE/3
 - **THEN** the guide gives a distinct next action, explains how to look up a reviewed id without logging raw content and links the protected Action example. It distinguishes invalid usage from an invalid comparison and does not suggest weakening policy to turn a check green.
+
+#### Scenario: The hosted consumer proof ends at a read-only marker
+
+- **WHEN** a protected hosted workflow exercises the Action and the output validation in the protected example
+- **THEN** it must observe the downstream marker complete only after the comparison's `outcome` and `conclusion` are both `success`, exact PASS/0 outputs match a valid complete `result/2.0`, and validation and the gate job succeed.
+- **AND** the marker must stay skipped for missing, skipped, cancelled or failed checks, and for malformed, conflicting or non-PASS outputs. A failed or missing validation also leaves it skipped.
+- **AND** the marker only logs a test message. The proof grants no deployment permission and performs no deployment. Local replay does not establish the hosted result.
 
 ### Requirement: Keep examples and measurements reproducible
 

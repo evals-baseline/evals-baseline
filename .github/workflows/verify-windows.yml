@@ -1,0 +1,41 @@
+name: Verify Windows CLIs
+
+on:
+  push:
+    branches: ['verify-v2/windows-*']
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]
+    steps:
+      - name: Require a protected branch push
+        env:
+          PROTECTED: ${{ github.ref_protected }}
+          PUSH_SHA: ${{ github.event.after }}
+        run: |
+          if ($env:PROTECTED -ne 'true') { throw 'Expected a protected branch' }
+          if ($env:PUSH_SHA -cne $env:GITHUB_SHA) { throw 'Expected the pushed commit' }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        env:
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: core.autocrlf
+          GIT_CONFIG_VALUE_0: 'false'
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - name: Verify the packed command and standalone copy
+        run: |
+          if ((git rev-parse HEAD) -cne $env:GITHUB_SHA) { throw 'Checkout does not match the push' }
+          node build/verify-windows.mjs ${{ matrix.node }}

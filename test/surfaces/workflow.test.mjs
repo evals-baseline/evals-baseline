@@ -30,7 +30,9 @@ for (const step of REQUIRED_STEPS) {
     const lines = workflow.split('\n');
     const at = lines.findIndex((line) => line.trim() === `run: ${step}`);
     assert.notEqual(at, -1, `${step} is not a run step of ci.yml`);
-    const without = [...lines.slice(0, at - 1), ...lines.slice(at + 1)].join('\n');
+    const start = lines.findLastIndex((line, index) => index < at && line.startsWith('      - name:'));
+    assert.notEqual(start, -1);
+    const without = [...lines.slice(0, start), ...lines.slice(at + 1)].join('\n');
     assert.deepEqual(workflowProblems(without), [`no step runs ${step}`]);
   });
 }
@@ -68,10 +70,32 @@ for (const node of [22, 24, 26]) {
     const reduced = planted('node: [22, 24, 26]', `node: [${remaining.join(', ')}]`);
     assert.deepEqual(workflowProblems(reduced), ['CI must run all three Node versions: 22, 24 and 26']);
   });
+
+  test(`Node ${node} cannot claim the checkout before its checks finish`, () => {
+    const check = `matrix.node == ${node} && steps.checked.outcome == 'success' && `;
+    assert.deepEqual(workflowProblems(planted(check, `matrix.node == ${node} && `)), ['each CI cell must report its own checked commit']);
+  });
+
+  test(`another cell cannot supply the Node ${node} result`, () => {
+    const output = `jobs.verify.outputs.node${node}`;
+    const duplicate = `jobs.verify.outputs.node${node === 22 ? 24 : 22}`;
+    assert.deepEqual(workflowProblems(planted(output, duplicate)), ['CI must expose exactly the three verified commits']);
+  });
+
+  test(`missing or stale Node ${node} evidence must prevent staging even when CI reports success`, () => {
+    const comparison = ` && needs.verify.outputs.node${node} == github.sha`;
+    for (const replacement of ['', ` && needs.verify.outputs.node${node} != ''`]) {
+      const changed = planted(comparison, replacement, release);
+      assert.deepEqual(releaseProblems(changed), ['stage must require successful dependencies']);
+    }
+  });
 }
 
 for (const [from, to, problem] of [
   ['fail-fast: false', 'fail-fast: true', 'a failed CI cell can cancel its peers'],
+  ['id: checkout', 'id: unrelated', 'CI must check out the triggering commit'],
+  ['id: checked', 'id: unchecked', 'CI must finish static guards before reporting completion'],
+  ['  workflow_call:', '  workflow_call:\n    inputs:\n      skip:\n        type: boolean', 'CI must expose exactly the three verified commits'],
   ['node-version: ${{ matrix.node }}', 'node-version: 24', 'CI must use the Node version of each matrix cell'],
   ['run: npm test', 'run: npm test\n        continue-on-error: true', 'CI checks must be unconditional and required'],
   ['run: npm test', 'run: npm test\n        if: false', 'CI checks must be unconditional and required'],
@@ -83,6 +107,19 @@ for (const [from, to, problem] of [
 
 test('release checks identity before calling CI on the same commit and stages only after verification', () => {
   assert.deepEqual(releaseProblems(release), []);
+});
+
+test('an aggregate success without per-cell evidence cannot authorize staging', () => {
+  const guard = release.match(/^    if: success\(\).*$/m)?.[0];
+  assert.ok(guard);
+  assert.deepEqual(releaseProblems(planted(`${guard}\n`, '', release)), ['stage must require successful dependencies']);
+});
+
+test('even three matching commits cannot override a failed, skipped or cancelled dependency', () => {
+  const success = "success() && needs.verify.result == 'success' && ";
+  for (const replacement of ['always() && ', 'success() && ', "always() && needs.verify.result != 'failure' && "]) {
+    assert.deepEqual(releaseProblems(planted(success, replacement, release)), ['stage must require successful dependencies']);
+  }
 });
 
 for (const [from, to, problem] of [
@@ -111,7 +148,7 @@ for (const [job, source, check] of [
     test(`${job} cannot ${override ? `override checkout with ${override}` : 'omit checkout'}`, () => {
       const start = job === 'CI' ? 0 : source.indexOf(`  ${job}:\n`);
       assert.notEqual(start, -1);
-      const [checkout] = source.slice(start).match(/      - uses: actions\/checkout@\S+\n        with:\n(?:          .+\n)+/);
+      const [checkout] = source.slice(start).match(/      - uses: actions\/checkout@\S+\n(?:        id: checkout\n)?        with:\n(?:          .+\n)+/);
       const changed = override ? `${checkout}          ${override}\n` : '';
       assert.deepEqual(check(planted(checkout, changed, source)), [`${job} must check out the triggering commit`]);
     });

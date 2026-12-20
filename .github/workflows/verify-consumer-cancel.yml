@@ -1,0 +1,125 @@
+name: Verify protected consumer cancellation
+
+on:
+  push:
+    branches: ['verify-v2/cancel-*']
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    outputs: &outputs
+      verified: ${{ steps.verify.outputs.verified }}
+    steps:
+      - &protected
+        name: Require the protected snapshot
+        env:
+          PROTECTED: ${{ github.ref_protected }}
+        run: test "$PROTECTED" = true
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - &prepare
+        name: Select one protected receipt and candidate
+        run: node build/consumer-proof.mjs prepare
+      - &action
+        id: compare
+        uses: evals-baseline/evals-baseline@0cce8cc961eda88044679d3fb49e8f72898aecfe
+        with:
+          candidate: candidate.json
+          treatment: prompt-b
+      - &verify
+        id: verify
+        if: ${{ !cancelled() }}
+        env:
+          OUTCOME: ${{ steps.compare.outcome }}
+          CONCLUSION: ${{ steps.compare.conclusion }}
+          STATUS: ${{ steps.compare.outputs.status }}
+          CODE: ${{ steps.compare.outputs.exit-code }}
+          RESULT: >-
+            ${{ steps.compare.outcome == 'success' && steps.compare.conclusion == 'success' &&
+            steps.compare.outputs.status == 'PASS' && steps.compare.outputs.exit-code == '0' &&
+            steps.compare.outputs.result || '' }}
+        run: |
+          node <<'NODE'
+          const { OUTCOME, CONCLUSION, STATUS, CODE, RESULT, GITHUB_OUTPUT } = process.env;
+          const deny = () => { console.error('No verified PASS'); process.exit(1); };
+          if (OUTCOME !== 'success' || CONCLUSION !== 'success' ||
+              STATUS !== 'PASS' || CODE !== '0' || !RESULT) deny();
+          let result;
+          try { result = JSON.parse(RESULT); } catch { deny(); }
+          const { gains, outstanding } = result ?? {};
+          const valid = ids => Array.isArray(ids) && ids.every((id, i) =>
+            typeof id === 'string' && /^[0-9a-f]{32}$/.test(id) && (!i || ids[i - 1] < id));
+          if (!valid(gains) || !valid(outstanding)) deny();
+          if (new Set([...gains, ...outstanding]).size > 512) deny();
+          const expected = { schema: 'result/2.0', status: 'PASS', exit: 0,
+            findings: [], gains, outstanding };
+          if (RESULT !== JSON.stringify(expected)) deny();
+          require('node:fs').appendFileSync(GITHUB_OUTPUT, 'verified=1\n');
+          NODE
+      - name: Require the real verified marker before cancellation
+        env:
+          VERIFIED: ${{ steps.verify.outputs.verified }}
+        run: test "$VERIFIED" = 1
+      - name: Cancel here after verified PASS
+        run: &window |
+          sleep 240
+          echo 'Cancellation window expired' >&2
+          exit 1
+
+  cancel_compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    outputs: *outputs
+    steps:
+      - *protected
+      - *checkout
+      - *prepare
+      - id: compare
+        name: Cancel here during injected comparison stall
+        run: *window
+      - *verify
+
+  cancel_verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    outputs: *outputs
+    steps:
+      - *protected
+      - *checkout
+      - *prepare
+      - *action
+      - id: verify
+        name: Cancel here during injected validator stall
+        run: *window
+
+  after-check:
+    needs: compare
+    if: needs.compare.result == 'success' && needs.compare.outputs.verified == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    permissions: {}
+    steps: &marker
+      - run: echo 'Comparison verified.'
+
+  after-cancel_compare:
+    needs: cancel_compare
+    if: needs.cancel_compare.result == 'success' && needs.cancel_compare.outputs.verified == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    permissions: {}
+    steps: *marker
+
+  after-cancel_verify:
+    needs: cancel_verify
+    if: needs.cancel_verify.result == 'success' && needs.cancel_verify.outputs.verified == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    permissions: {}
+    steps: *marker

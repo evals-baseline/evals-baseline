@@ -1,0 +1,302 @@
+name: Verify protected consumer
+
+on:
+  push:
+    branches: ['verify-v2/consumer-*']
+
+permissions:
+  contents: read
+
+jobs:
+  compare: &check
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs: &observations
+      verified: ${{ steps.verify.outputs.verified }}
+      observed: ${{ steps.observe.outputs.observed }}
+    steps:
+      - &protected
+        name: Require the protected snapshot
+        env:
+          PROTECTED: ${{ github.ref_protected }}
+        run: test "$PROTECTED" = true
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - &prepare
+        id: prepare
+        name: Select one protected receipt and candidate
+        run: node build/consumer-proof.mjs prepare
+      - &action
+        id: compare
+        uses: evals-baseline/evals-baseline@0cce8cc961eda88044679d3fb49e8f72898aecfe
+        with: &inputs
+          candidate: candidate.json
+          treatment: prompt-b
+      - &verify
+        id: verify
+        if: ${{ !cancelled() }}
+        shell: node build/consumer-proof.mjs validate {0}
+        env: &evidence
+          OUTCOME: ${{ steps.compare.outcome }}
+          CONCLUSION: ${{ steps.compare.conclusion }}
+          STATUS: ${{ steps.compare.outputs.status }}
+          CODE: ${{ steps.compare.outputs.exit-code }}
+          RESULT: >-
+            ${{ steps.compare.outcome == 'success' && steps.compare.conclusion == 'success' &&
+            steps.compare.outputs.status == 'PASS' && steps.compare.outputs.exit-code == '0' &&
+            steps.compare.outputs.result || '' }}
+        run: &validator |
+          node <<'NODE'
+          const { OUTCOME, CONCLUSION, STATUS, CODE, RESULT, GITHUB_OUTPUT } = process.env;
+          const deny = () => { console.error('No verified PASS'); process.exit(1); };
+          if (OUTCOME !== 'success' || CONCLUSION !== 'success' ||
+              STATUS !== 'PASS' || CODE !== '0' || !RESULT) deny();
+          let result;
+          try { result = JSON.parse(RESULT); } catch { deny(); }
+          const { gains, outstanding } = result ?? {};
+          const valid = ids => Array.isArray(ids) && ids.every((id, i) =>
+            typeof id === 'string' && /^[0-9a-f]{32}$/.test(id) && (!i || ids[i - 1] < id));
+          if (!valid(gains) || !valid(outstanding)) deny();
+          if (new Set([...gains, ...outstanding]).size > 512) deny();
+          const expected = { schema: 'result/2.0', status: 'PASS', exit: 0,
+            findings: [], gains, outstanding };
+          if (RESULT !== JSON.stringify(expected)) deny();
+          require('node:fs').appendFileSync(GITHUB_OUTPUT, 'verified=1\n');
+          NODE
+      - &observe
+        id: observe
+        name: Require the expected comparison and validation evidence
+        if: ${{ !cancelled() }}
+        env:
+          OUTCOME: ${{ steps.compare.outcome }}
+          CONCLUSION: ${{ steps.compare.conclusion }}
+          STATUS: ${{ steps.compare.outputs.status }}
+          CODE: ${{ steps.compare.outputs.exit-code }}
+          LARGE_INTACT: >-
+            ${{ github.job == 'large' && steps.prepare.outputs.expected != '' &&
+            steps.compare.outputs.result == steps.prepare.outputs.expected }}
+          RESULT: ${{ github.job != 'large' && steps.compare.outputs.result || '' }}
+          VALIDATION: ${{ steps.verify.outcome }}
+          VERIFIED: ${{ steps.verify.outputs.verified }}
+          DENIED: ${{ steps.verify.outputs.denied }}
+        run: node build/consumer-proof.mjs observe
+
+  regression: *check
+  invalid: *check
+  incomplete: *check
+
+  masked:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs: *observations
+    steps:
+      - *protected
+      - *checkout
+      - *prepare
+      - id: compare
+        name: Deliberately mask the real REGRESSION step failure
+        continue-on-error: true
+        uses: evals-baseline/evals-baseline@0cce8cc961eda88044679d3fb49e8f72898aecfe
+        with: *inputs
+      - *verify
+      - *observe
+
+  skipped:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs: *observations
+    steps:
+      - *protected
+      - *checkout
+      - *prepare
+      - id: compare
+        if: ${{ false }}
+        uses: evals-baseline/evals-baseline@0cce8cc961eda88044679d3fb49e8f72898aecfe
+        with: *inputs
+      - *verify
+      - *observe
+
+  missing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs: *observations
+    steps: [*protected, *checkout, *prepare, *verify, *observe]
+
+  verify_missing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs: *observations
+    steps: [*protected, *checkout, *prepare, *action, *observe]
+
+  verify_skipped:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs: *observations
+    steps:
+      - *protected
+      - *checkout
+      - *prepare
+      - *action
+      - id: verify
+        if: ${{ false }}
+        env: *evidence
+        run: *validator
+      - *observe
+
+  verify_failed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs: *observations
+    steps:
+      - *protected
+      - *checkout
+      - *prepare
+      - *action
+      - id: verify
+        name: Inject validator process failure after a real PASS
+        run: exit 1
+      - *observe
+
+  late_failure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs: *observations
+    steps:
+      - *protected
+      - *checkout
+      - *prepare
+      - *action
+      - *verify
+      - *observe
+      - name: Fail the job after the real verified marker
+        run: exit 1
+
+  malformed: &injected
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs: *observations
+    steps:
+      - *protected
+      - *checkout
+      - *prepare
+      - &original
+        id: original
+        uses: evals-baseline/evals-baseline@0cce8cc961eda88044679d3fb49e8f72898aecfe
+        with: *inputs
+      - id: compare
+        name: Inject the named output fault after a real PASS
+        env: &originalOutputs
+          ORIGINAL: ${{ toJSON(steps.original.outputs) }}
+        run: node build/consumer-proof.mjs inject
+      - *verify
+      - *observe
+
+  missing_status: *injected
+  missing_exit: *injected
+  missing_result: *injected
+  lowercase: *injected
+  padded: *injected
+  wrong_schema: *injected
+  conflicting_status: *injected
+  conflicting_exit: *injected
+  blocker: *injected
+  missing_key: *injected
+  duplicate_key: *injected
+  extra_key: *injected
+  wrong_type: *injected
+  noncanonical: *injected
+  unsorted: *injected
+  duplicate_id: *injected
+  uppercase: *injected
+  nonhex: *injected
+  short_id: *injected
+  excess_ids: *injected
+  large: *injected
+
+  masked_pass:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs: *observations
+    steps:
+      - *protected
+      - *checkout
+      - *prepare
+      - *original
+      - id: compare
+        name: Inject a masked failed outcome with all three real PASS outputs
+        continue-on-error: true
+        env: *originalOutputs
+        run: node build/consumer-proof.mjs inject
+      - *verify
+      - *observe
+
+  after-check:
+    needs: compare
+    if: needs.compare.result == 'success' && needs.compare.outputs.verified == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    permissions: {}
+    steps: &marker
+      - run: echo 'Comparison verified.'
+
+  after-regression: {needs: regression, if: "needs.regression.result == 'success' && needs.regression.outputs.verified == '1'", runs-on: ubuntu-latest, timeout-minutes: 1, permissions: {}, steps: *marker}
+  after-invalid: {needs: invalid, if: "needs.invalid.result == 'success' && needs.invalid.outputs.verified == '1'", runs-on: ubuntu-latest, timeout-minutes: 1, permissions: {}, steps: *marker}
+  after-incomplete: {needs: incomplete, if: "needs.incomplete.result == 'success' && needs.incomplete.outputs.verified == '1'", runs-on: ubuntu-latest, timeout-minutes: 1, permissions: {}, steps: *marker}
+  after-masked: {needs: masked, if: "needs.masked.result == 'success' && needs.masked.outputs.verified == '1'", runs-on: ubuntu-latest, timeout-minutes: 1, permissions: {}, steps: *marker}
+  after-skipped: {needs: skipped, if: "needs.skipped.result == 'success' && needs.skipped.outputs.verified == '1'", runs-on: ubuntu-latest, timeout-minutes: 1, permissions: {}, steps: *marker}
+  after-missing: {needs: missing, if: "needs.missing.result == 'success' && needs.missing.outputs.verified == '1'", runs-on: ubuntu-latest, timeout-minutes: 1, permissions: {}, steps: *marker}
+  after-verify_missing: {needs: verify_missing, if: "needs.verify_missing.result == 'success' && needs.verify_missing.outputs.verified == '1'", runs-on: ubuntu-latest, timeout-minutes: 1, permissions: {}, steps: *marker}
+  after-verify_skipped: {needs: verify_skipped, if: "needs.verify_skipped.result == 'success' && needs.verify_skipped.outputs.verified == '1'", runs-on: ubuntu-latest, timeout-minutes: 1, permissions: {}, steps: *marker}
+  after-verify_failed: {needs: verify_failed, if: "needs.verify_failed.result == 'success' && needs.verify_failed.outputs.verified == '1'", runs-on: ubuntu-latest, timeout-minutes: 1, permissions: {}, steps: *marker}
+  after-late_failure: {needs: late_failure, if: "needs.late_failure.result == 'success' && needs.late_failure.outputs.verified == '1'", runs-on: ubuntu-latest, timeout-minutes: 1, permissions: {}, steps: *marker}
+  after-malformed: {needs: malformed, if: "needs.malformed.result == 'success' && needs.malformed.outputs.verified == '1'", runs-on: ubuntu-latest, timeout-minutes: 1, permissions: {}, steps: *marker}
+  after-missing_status: {needs: missing_status, if: "needs.missing_status.result == 'success' && needs.missing_status.outputs.verified == '1'", runs-on: ubuntu-latest, timeout-minutes: 1, permissions: {}, steps: *marker}
+  after-missing_exit: {needs: missing_exit, if: "needs.missing_exit.result == 'success' && needs.missing_exit.outputs.verified == '1'", runs-on: ubuntu-latest, timeout-minutes: 1, permissions: {}, steps: *marker}
+  after-missing_result: {needs: missing_result, if: "needs.missing_result.result == 'success' && needs.missing_result.outputs.verified == '1'", runs-on: ubuntu-latest, timeout-minutes: 1, permissions: {}, steps: *marker}
+  after-lowercase: {needs: lowercase, if: "needs.lowercase.result == 'success' && needs.lowercase.outputs.verified == '1'", runs-on: ubuntu-latest, timeout-minutes: 1, permissions: {}, steps: *marker}
+  after-padded: {needs: padded, if: "needs.padded.result == 'success' && needs.padded.outputs.verified == '1'", runs-on: ubuntu-latest, timeout-minutes: 1, permissions: {}, steps: *marker}
+  after-wrong_schema: {needs: wrong_schema, if: "needs.wrong_schema.result == 'success' && needs.wrong_schema.outputs.verified == '1'", runs-on: ubuntu-latest, timeout-minutes: 1, permissions: {}, steps: *marker}
+  after-conflicting_status: {needs: conflicting_status, if: "needs.conflicting_status.result == 'success' && needs.conflicting_status.outputs.verified == '1'", runs-on: ubuntu-latest, timeout-minutes: 1, permissions: {}, steps: *marker}
+  after-conflicting_exit: {needs: conflicting_exit, if: "needs.conflicting_exit.result == 'success' && needs.conflicting_exit.outputs.verified == '1'", runs-on: ubuntu-latest, timeout-minutes: 1, permissions: {}, steps: *marker}
+  after-blocker: {needs: blocker, if: "needs.blocker.result == 'success' && needs.blocker.outputs.verified == '1'", runs-on: ubuntu-latest, timeout-minutes: 1, permissions: {}, steps: *marker}
+  after-missing_key: {needs: missing_key, if: "needs.missing_key.result == 'success' && needs.missing_key.outputs.verified == '1'", runs-on: ubuntu-latest, timeout-minutes: 1, permissions: {}, steps: *marker}
+  after-duplicate_key: {needs: duplicate_key, if: "needs.duplicate_key.result == 'success' && needs.duplicate_key.outputs.verified == '1'", runs-on: ubuntu-latest, timeout-minutes: 1, permissions: {}, steps: *marker}
+  after-extra_key: {needs: extra_key, if: "needs.extra_key.result == 'success' && needs.extra_key.outputs.verified == '1'", runs-on: ubuntu-latest, timeout-minutes: 1, permissions: {}, steps: *marker}
+  after-wrong_type: {needs: wrong_type, if: "needs.wrong_type.result == 'success' && needs.wrong_type.outputs.verified == '1'", runs-on: ubuntu-latest, timeout-minutes: 1, permissions: {}, steps: *marker}
+  after-noncanonical: {needs: noncanonical, if: "needs.noncanonical.result == 'success' && needs.noncanonical.outputs.verified == '1'", runs-on: ubuntu-latest, timeout-minutes: 1, permissions: {}, steps: *marker}
+  after-unsorted: {needs: unsorted, if: "needs.unsorted.result == 'success' && needs.unsorted.outputs.verified == '1'", runs-on: ubuntu-latest, timeout-minutes: 1, permissions: {}, steps: *marker}
+  after-duplicate_id: {needs: duplicate_id, if: "needs.duplicate_id.result == 'success' && needs.duplicate_id.outputs.verified == '1'", runs-on: ubuntu-latest, timeout-minutes: 1, permissions: {}, steps: *marker}
+  after-uppercase: {needs: uppercase, if: "needs.uppercase.result == 'success' && needs.uppercase.outputs.verified == '1'", runs-on: ubuntu-latest, timeout-minutes: 1, permissions: {}, steps: *marker}
+  after-nonhex: {needs: nonhex, if: "needs.nonhex.result == 'success' && needs.nonhex.outputs.verified == '1'", runs-on: ubuntu-latest, timeout-minutes: 1, permissions: {}, steps: *marker}
+  after-short_id: {needs: short_id, if: "needs.short_id.result == 'success' && needs.short_id.outputs.verified == '1'", runs-on: ubuntu-latest, timeout-minutes: 1, permissions: {}, steps: *marker}
+  after-excess_ids: {needs: excess_ids, if: "needs.excess_ids.result == 'success' && needs.excess_ids.outputs.verified == '1'", runs-on: ubuntu-latest, timeout-minutes: 1, permissions: {}, steps: *marker}
+  after-masked_pass: {needs: masked_pass, if: "needs.masked_pass.result == 'success' && needs.masked_pass.outputs.verified == '1'", runs-on: ubuntu-latest, timeout-minutes: 1, permissions: {}, steps: *marker}
+  after-large: {needs: large, if: "needs.large.result == 'success' && needs.large.outputs.verified == '1'", runs-on: ubuntu-latest, timeout-minutes: 1, permissions: {}, steps: *marker}
+
+  audit:
+    needs: [
+      compare, after-check, regression, after-regression, invalid, after-invalid,
+      incomplete, after-incomplete, masked, after-masked, skipped, after-skipped, missing, after-missing,
+      verify_missing, after-verify_missing, verify_skipped, after-verify_skipped, verify_failed, after-verify_failed,
+      late_failure, after-late_failure, masked_pass, after-masked_pass, large, after-large,
+      missing_status, after-missing_status, missing_exit, after-missing_exit, missing_result, after-missing_result,
+      lowercase, after-lowercase, padded, after-padded, malformed, after-malformed, wrong_schema, after-wrong_schema,
+      conflicting_status, after-conflicting_status, conflicting_exit, after-conflicting_exit, blocker, after-blocker,
+      missing_key, after-missing_key, duplicate_key, after-duplicate_key, extra_key, after-extra_key,
+      wrong_type, after-wrong_type, noncanonical, after-noncanonical, unsorted, after-unsorted,
+      duplicate_id, after-duplicate_id, uppercase, after-uppercase, nonhex, after-nonhex,
+      short_id, after-short_id, excess_ids, after-excess_ids
+    ]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - *protected
+      - *checkout
+      - name: Require only the verified PASS marker to run
+        env:
+          JOBS: ${{ toJSON(needs) }}
+        run: node build/consumer-proof.mjs audit

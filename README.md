@@ -38,10 +38,12 @@ Promptfoo or DeepEval runs and grades the quiz. Your reviewed reference and rule
 You need **Node.js 22 or later** and a copy of this repository. The reports and rules are included.
 No model, API key, npm install, Promptfoo or DeepEval needed.
 
-This is the **unreleased 2.0.0** checkout, not a registry release or a published Action pin.
+You can use this **2.0.0** checkout or [pack it locally](#other-ways-to-get-the-tool) before npm publication.
+The reviewed GitHub commit doesn't tell you whether npm has that version.
 
 1. Run `node --version` in a terminal. If it's missing or below 22, [install Node.js](https://nodejs.org/en/download).
-2. Open the *repository root* in your terminal. That's the folder containing `README.md`, `src` and `fixtures`. Need the files? Choose **Code → Download ZIP** on [GitHub](https://github.com/evals-baseline/evals-baseline) and unzip them first.
+2. Use your reviewed local copy, or download and unzip the [reviewed v2 snapshot](https://github.com/evals-baseline/evals-baseline/archive/0cce8cc961eda88044679d3fb49e8f72898aecfe.zip) once GitHub hosts that commit.
+3. Open the *repository root* in your terminal. That's the folder containing `README.md`, `src` and `fixtures`.
 
 From the repository root, copy this block. **Expect exit 1.**
 If you see `REGRESSION (1)`, **the demo worked**. The checker caught Peru's wrong answer.
@@ -225,8 +227,10 @@ Each planned trial stands on its own. A better second try can't erase a bad firs
 
 ## Other ways to get the tool
 
+- **npm registry:** Only once 2.0.0 is published on npm, run `npm install --save-dev --save-exact evals-baseline@2.0.0` in your project instead of steps 1 and 2 below.
 - **Local npm package:** keep the checker with your project's development dependencies.
-- **GitHub Action:** [automate the decision in a protected workflow][github-action]. Pin a reviewed commit. The Action runs `check` only, on `node24`. It doesn't run the AI tests or approve a new reference.
+- **Standalone:** [verify a single file][single-file] from the reviewed checkout or download it once GitHub hosts that commit.
+- **GitHub Action:** [automate the decision in a protected workflow][github-action] once your runner can fetch the reviewed commit. The Action runs `check` only, on `node24`. It doesn't run the AI tests or approve a new reference.
 
 <details>
 <summary>Install and run the local npm package</summary>

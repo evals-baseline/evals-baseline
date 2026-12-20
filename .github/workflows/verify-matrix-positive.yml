@@ -1,0 +1,49 @@
+name: Matrix gate - complete
+on:
+  push:
+    branches: ['verify-v2/matrix-*']
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Require a protected ref
+        env:
+          PROTECTED: ${{ github.ref_protected }}
+        run: test "$PROTECTED" = true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Compare all marker gates and control outputs with production
+        run: |
+          gate=$(grep -A2 '^  stage:$' .github/workflows/release.yml)
+          outputs=$(grep -A2 '^      node22: ' .github/workflows/ci.yml)
+          for scenario in positive omitted failed stale; do
+            proof=".github/workflows/verify-matrix-$scenario.yml"
+            test "$(grep -A2 '^  stage:$' "$proof")" = "$gate"
+            if [ "$scenario" != positive ]; then
+              test "$(grep -A2 '^      node22: ' "$proof")" = "$outputs"
+            fi
+          done
+  verify:
+    needs: candidate
+    uses: ./.github/workflows/ci.yml
+  stage:
+    needs: verify
+    if: success() && needs.verify.result == 'success' && needs.verify.outputs.node22 == github.sha && needs.verify.outputs.node24 == github.sha && needs.verify.outputs.node26 == github.sha
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo "Matrix accepted $GITHUB_SHA"
+  verdict:
+    needs: [candidate, verify, stage]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require successful verification and a completed marker
+        env:
+          ACCEPTED: ${{ needs.candidate.result == 'success' && needs.verify.result == 'success' && needs.stage.result == 'success' }}
+        run: test "$ACCEPTED" = true

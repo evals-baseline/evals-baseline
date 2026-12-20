@@ -1,0 +1,68 @@
+name: Matrix gate - stale Node 24
+on:
+  push:
+    branches: ['verify-v2/matrix-*']
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require a protected ref
+        env:
+          PROTECTED: ${{ github.ref_protected }}
+        run: test "$PROTECTED" = true
+  verify:
+    needs: candidate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]
+    outputs:
+      node22: ${{ matrix.node == 22 && steps.checked.outcome == 'success' && steps.checkout.outputs.commit || '' }}
+      node24: ${{ matrix.node == 24 && steps.checked.outcome == 'success' && steps.checkout.outputs.commit || '' }}
+      node26: ${{ matrix.node == 26 && steps.checked.outcome == 'success' && steps.checkout.outputs.commit || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        id: checkout
+        with:
+          persist-credentials: false
+          ref: ${{ matrix.node == 24 && '8b47a08f133e40ffeebf0c032b989add7a13d798' || github.sha }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - name: Check the scheduled runtime and checkout
+        id: checked
+        env:
+          COMMIT: ${{ steps.checkout.outputs.commit }}
+        run: |
+          test "$(node -p 'process.versions.node.split(".")[0]')" = "${{ matrix.node }}"
+          test "$(git rev-parse HEAD)" = "$COMMIT"
+  stage:
+    needs: verify
+    if: success() && needs.verify.result == 'success' && needs.verify.outputs.node22 == github.sha && needs.verify.outputs.node24 == github.sha && needs.verify.outputs.node26 == github.sha
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo "Matrix accepted $GITHUB_SHA"
+  verdict:
+    needs: [candidate, verify, stage]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require three successful cells with only Node 24 stale and a skipped marker
+        env:
+          COMPLETE: ${{ needs.candidate.result == 'success' && needs.verify.result == 'success' }}
+          CURRENT: ${{ needs.verify.outputs.node22 == github.sha && needs.verify.outputs.node26 == github.sha }}
+          STALE: ${{ needs.verify.outputs.node24 == '8b47a08f133e40ffeebf0c032b989add7a13d798' && needs.verify.outputs.node24 != github.sha }}
+          MARKER: ${{ needs.stage.result }}
+        run: |
+          test "$COMPLETE" = true
+          test "$CURRENT" = true
+          test "$STALE" = true
+          test "$MARKER" = skipped

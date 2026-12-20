@@ -51,6 +51,7 @@ jobs:
 
   stage:
     needs: verify
+    if: success() && needs.verify.result == 'success' && needs.verify.outputs.node22 == github.sha && needs.verify.outputs.node24 == github.sha && needs.verify.outputs.node26 == github.sha
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

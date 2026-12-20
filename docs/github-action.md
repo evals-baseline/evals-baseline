@@ -8,12 +8,13 @@ uses `node24`; a self-hosted runner needs version 2.327.1 or later for that runt
 
 ## Pinning the Action to a commit
 
-This checkout describes **unreleased v2**. `evals-baseline/evals-baseline@<full-length commit SHA>`
-is a template, not a published pin. Before use, replace **every** `<full-length commit SHA>` with
-the same reviewed v2 commit's full 40-character lowercase hexadecimal SHA, without angle brackets.
+`evals-baseline/evals-baseline@0cce8cc961eda88044679d3fb49e8f72898aecfe` is pinned to the reviewed
+commit's full 40-character lowercase hexadecimal SHA, without angle brackets.
 Use the commit itself, not an abbreviated hash, tag object, version alias, branch or moving tip.
-Review `action.yml`, the source, generated files and their [digests](#the-single-file) together.
-If no reviewed v2 commit is available to your runner, use the verified local copy instead.
+Review [`action.yml`](https://github.com/evals-baseline/evals-baseline/blob/0cce8cc961eda88044679d3fb49e8f72898aecfe/action.yml),
+the source, [Action bundle](https://github.com/evals-baseline/evals-baseline/blob/0cce8cc961eda88044679d3fb49e8f72898aecfe/dist/action.mjs)
+and [digests](#the-single-file) together. Until your runner can fetch that commit from GitHub,
+use the verified local copy instead.
 
 ## Running it in a workflow
 
@@ -26,6 +27,8 @@ At the repository root it places `manifest.json`, `policy.json`, `evals-trust.js
 named by `referenceFile` and the regular file `candidate.json`. Only the last file's **contents**
 may come from the candidate. The trusted collector must have independently observed the run for
 `prompt-b` and supplied its protected receipt. [Prepare those files](baseline.md#review-and-promote).
+In `evals-trust.json`, put only [that collection's receipt](https://github.com/evals-baseline/evals-baseline/blob/0cce8cc961eda88044679d3fb49e8f72898aecfe/docs/baseline.md#what-a-receipt-proves)
+in `candidates`. Follow the [protected folder setup](https://github.com/evals-baseline/evals-baseline/blob/0cce8cc961eda88044679d3fb49e8f72898aecfe/docs/baseline.md#who-supplies-what).
 
 Do not check out a pull request here or run its scripts on the trusted runner. Use an isolated,
 fresh workspace. If storing reports in Git history is inappropriate, stage them privately through
@@ -54,7 +57,7 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
       - id: compare
-        uses: evals-baseline/evals-baseline@<full-length commit SHA>
+        uses: evals-baseline/evals-baseline@0cce8cc961eda88044679d3fb49e8f72898aecfe
         with:
           candidate: candidate.json
           treatment: prompt-b
@@ -142,17 +145,32 @@ verify collection succeeded and do not hide process errors. This is not a checke
 
 ## The single file
 
-Use `dist/evals-baseline.mjs` from a reviewed checkout. To fetch it by commit instead, apply the
-[same pin rule](#pinning-the-action-to-a-commit) to both URLs before downloading:
+Use `dist/evals-baseline.mjs` from the reviewed checkout. Once GitHub hosts the
+[same commit as the Action](#pinning-the-action-to-a-commit), you can download both files instead:
 
-- `https://raw.githubusercontent.com/evals-baseline/evals-baseline/<full-length commit SHA>/dist/evals-baseline.mjs`
-- `https://raw.githubusercontent.com/evals-baseline/evals-baseline/<full-length commit SHA>/dist/manifest.json`
+- Program: `https://raw.githubusercontent.com/evals-baseline/evals-baseline/0cce8cc961eda88044679d3fb49e8f72898aecfe/dist/evals-baseline.mjs`
+- Build manifest: `https://raw.githubusercontent.com/evals-baseline/evals-baseline/0cce8cc961eda88044679d3fb49e8f72898aecfe/dist/manifest.json`
 
-Compare `shasum -a 256 dist/evals-baseline.mjs` in the checkout with `generated["dist/evals-baseline.mjs"]`
-in the **independently reviewed** `dist/manifest.json` at that commit. For a download saved as
-`evals-baseline.mjs`, run `shasum -a 256 evals-baseline.mjs`. Stop on a mismatch. Two downloads from
-an untrusted source cannot establish authenticity. `dist/manifest.json` describes build artifacts;
-it is not your suite's `manifest.json`.
+For example, run these commands in a new, empty folder you control. Stop if either download fails.
+
+```bash
+base=https://raw.githubusercontent.com/evals-baseline/evals-baseline/0cce8cc961eda88044679d3fb49e8f72898aecfe/dist/
+curl -fsS "${base}evals-baseline.mjs" -o evals-baseline.mjs &&
+curl -fsS "${base}manifest.json" -o build-manifest.json
+```
+
+Run `shasum -a 256 dist/evals-baseline.mjs` from the checkout root or `shasum -a 256 evals-baseline.mjs`
+in the download folder. Compare the hash with `generated["dist/evals-baseline.mjs"]` in the
+**independently reviewed** `dist/manifest.json` at that commit. Stop on a mismatch.
+Two downloads from an untrusted source cannot establish authenticity. The build manifest
+(saved as `build-manifest.json` above) is not your suite's `manifest.json`.
+
+| File in the reviewed checkout | SHA-256 |
+| --- | --- |
+| `dist/evals-baseline.mjs` | `e14f53c1f9495023d1de57e1c591c9ae81f5ff8b435348493d6974eaa4a20013` |
+| `dist/action.mjs` | `ba1668cf551742742b6ed03e41c90604ec4dd889c856330b355f8debebe2f29f` |
+
+For the Action, check `shasum -a 256 dist/action.mjs` against `generated["dist/action.mjs"]` in that same manifest.
 
 Copy only the verified program into the protected collection directory. With the files and treatment
 from the workflow above, run:

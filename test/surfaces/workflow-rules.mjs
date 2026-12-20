@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from 'node:util';
+
 export const REQUIRED_STEPS = [
   'npm ci',
   'npm test',
@@ -5,6 +7,13 @@ export const REQUIRED_STEPS = [
   'node build/parity.mjs',
   'node build/guards.mjs',
 ];
+
+const NODES = [22, 24, 26];
+const STAGE_GATE = [
+  'if: success()',
+  "needs.verify.result == 'success'",
+  ...NODES.map((node) => `needs.verify.outputs.node${node} == github.sha`),
+].join(' && ');
 
 const SHA = /^[0-9a-f]{40}$/;
 const KEY_LIKE_NAME = /(?:KEY|TOKEN|SECRET|PASSWORD)/i;
@@ -63,12 +72,33 @@ function pinProblems(lines) {
     .map(([, reference]) => `uses is not pinned to a full commit SHA: ${reference}`);
 }
 
-function stepProblems(lines) {
+function stepProblems(lines, steps) {
   const commands = lines.map((line) => /^\s*(?:- )?run:\s*(.+?)\s*$/.exec(line)).filter((match) => match !== null).map(([, command]) => command);
   const missing = REQUIRED_STEPS.filter((step) => !commands.includes(step)).map((step) => `no step runs ${step}`);
   if (missing.length > 0) return missing;
   const inOrder = commands.length === REQUIRED_STEPS.length && commands.every((command, index) => command === REQUIRED_STEPS[index]);
-  return inOrder ? [] : [`the steps run in the order ${commands.join(', ')}, not the order of the specification`];
+  if (!inOrder) return [`the steps run in the order ${commands.join(', ')}, not the order of the specification`];
+  const guards = steps.find((step) => step.includes('run: node build/guards.mjs'));
+  return guards?.includes('id: checked') ? [] : ['CI must finish static guards before reporting completion'];
+}
+
+function completionProblems(lines) {
+  const problems = [];
+  const verify = lines.indexOf('  verify:');
+  const outputs = verify === -1 ? [] : blocksNamed(blockUnder(lines, verify), 'outputs');
+  const cells = NODES.map((node) =>
+    `node${node}: \${{ matrix.node == ${node} && steps.checked.outcome == 'success' && steps.checkout.outputs.commit || '' }}`);
+  if (!isDeepStrictEqual(outputs, [cells])) problems.push('each CI cell must report its own checked commit');
+
+  const call = lines.indexOf('  workflow_call:');
+  const published = [
+    '    outputs:',
+    ...NODES.flatMap((node) => [`      node${node}:`, `        value: \${{ jobs.verify.outputs.node${node} }}`]),
+  ];
+  if (call !== -1 && !isDeepStrictEqual(blockUnder(lines, call), published)) {
+    problems.push('CI must expose exactly the three verified commits');
+  }
+  return problems;
 }
 
 function matrixProblems(lines) {
@@ -99,7 +129,8 @@ function stepBlocks(lines) {
 function checkoutProblems(steps, job) {
   const checkouts = steps.filter((step) => step.some((line) => /^uses:\s*actions\/checkout(?:@|$)/.test(line)));
   const override = /^(?:['"]?(?:ref|repository)['"]?:|with:\s*\S)/i;
-  if (checkouts.length === 1 && !checkouts[0].some((line) => override.test(line))) return [];
+  if (checkouts.length === 1 && !checkouts[0].some((line) => override.test(line)) &&
+      (job !== 'CI' || checkouts[0].includes('id: checkout'))) return [];
   return [`${job} must check out the triggering commit`];
 }
 
@@ -126,7 +157,10 @@ export function releaseProblems(text) {
     const job = blockUnder(jobs, index);
     const fields = job.filter((line) => indentOf(line) === indentOf(job[0])).map((line) => line.trim());
     if (dependency && !fields.includes(`needs: ${dependency}`)) problems.push(`${name} must need ${dependency}`);
-    if (fields.some((line) => line.startsWith('if:'))) problems.push(`${name} must require successful dependencies`);
+    const conditions = fields.filter((line) => line.startsWith('if:'));
+    if (!isDeepStrictEqual(conditions, name === 'stage' ? [STAGE_GATE] : [])) {
+      problems.push(`${name} must require successful dependencies`);
+    }
     if (job.some((line) => line.trim().startsWith('continue-on-error:'))) problems.push(`${name} must not ignore failures`);
     if (name === 'verify') {
       if (!fields.includes('uses: ./.github/workflows/ci.yml')) problems.push('verify must call CI at the release commit');
@@ -146,14 +180,16 @@ export function releaseProblems(text) {
 }
 
 export function workflowProblems(text) {
-  const lines = text.split('\n');
+  const lines = text.split(/\r?\n/);
+  const steps = stepBlocks(lines);
   return [
     ...triggerProblems(lines).filter((problem) => problem !== null),
     ...matrixProblems(lines),
-    ...checkoutProblems(stepBlocks(lines), 'CI'),
+    ...completionProblems(lines),
+    ...checkoutProblems(steps, 'CI'),
     ...additionalPermissions(lines).map((grant) => `permissions grant more than contents: read: ${grant}`),
     ...secretProblems(lines),
     ...pinProblems(lines),
-    ...stepProblems(lines),
+    ...stepProblems(lines, steps),
   ];
 }
