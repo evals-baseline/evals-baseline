@@ -1,6 +1,6 @@
 # Tasks
 
-[Initial verification and reproduction steps](verification.md) · [Publication readiness and evidence rules](release-readiness.md)
+[Historical local verification](verification.md) · [Current candidate evidence](release-readiness.md) · [Resume on another machine](resume.md)
 
 ## 1. Scope and red tests
 
@@ -38,7 +38,7 @@
 - [x] 5.6 Trace two offline npm packs to source bytes. Verify contents, permissions, license, metadata, lockfile, integrity, installed CLI, examples and standalone digests.
 - [x] 5.7 Exercise both CLIs and readers on macOS, including the Node.js 22.0.0 floor and current 22, 24 and 26 lines. Record exact runtime versions and decisions.
 - [x] 5.8 Exercise both CLIs and readers on Linux with Node.js 22, 24 and 26. Distinguish local processes or containers from hosted CI.
-- [ ] 5.9 Exercise both CLIs and readers on Windows with a real Windows runtime. Check installation, paths, output bytes and exits.
+- [x] 5.9 Exercise both CLIs and readers on Windows with a real Windows runtime. Check installation, paths, output bytes and exits. [Hosted evidence](release-readiness.md#hosted-windows-and-release-matrix).
 - [x] 5.10 Rehearse release wording and consistent full commit pins in a disposable guide set. Exercise links, examples and guards, including mixed or shortened pins.
 - [x] 5.11 Exercise the local Node 24 Action and documented consumer for all four decisions, output failures, annotation limits and missing, skipped, cancelled, malformed or conflicting results.
 - [x] 5.12 Inspect CI and release triggers, permissions, version and commit checks, matrix dependencies and staging order. Identify paths that could stage before verification.
@@ -51,12 +51,12 @@
 
 ## 6. Release prerequisites
 
-These gates require separate evidence or owner authorization. They do not authorize a release.
+The verification below applies to the [reviewed candidate C](release-readiness.md#reviewed-pin-and-candidate). Gates 6.5–6.8 and human approval remain pending. The completed gates do not authorize a release.
 
-- [ ] 6.1 Verify release-ready documentation and guards together against a real reviewed v2 pin. Confirm package instructions, Action references, standalone downloads and links resolve to the intended artifacts.
-- [ ] 6.2 Obtain independent review of the exact final commit on main. Reproduce the source, bundles and package from a clean checkout and match their digests to reviewed bytes.
-- [ ] 6.3 Require successful hosted Ubuntu CI on that commit for Node.js 22, 24 and 26 before staging. Verify that a missing or failed matrix job blocks staging.
-- [ ] 6.4 Prove on a protected hosted runner that only a completed, successful Action with consistent PASS/0 and valid result permits deployment. Missing, skipped, cancelled, malformed, conflicting and non-pass cases must block it.
+- [x] 6.1 Verify release-ready documentation and guards together against a real reviewed v2 pin. Confirm package instructions, Action references, standalone downloads and links resolve to the intended artifacts.
+- [x] 6.2 Obtain independent review of the exact final commit on main. Reproduce the source, bundles and package from a clean checkout and match their digests to reviewed bytes.
+- [x] 6.3 Require successful hosted Ubuntu CI on that commit for Node.js 22, 24 and 26 before staging. Verify that a missing or failed matrix job blocks staging.
+- [x] 6.4 Prove on a protected hosted runner that only a completed, successful Action with consistent PASS/0 and valid result permits downstream work. Missing, skipped, cancelled, malformed, conflicting and non-pass cases must block it. The proof used a read-only marker, not deployment.
 - [ ] 6.5 Confirm npm name rights and package existence before configuring trust. If the package does not exist, require a separate owner decision on first creation and provenance: first staging creates a public placeholder. A 404 proves neither availability nor ownership.
 - [ ] 6.6 Verify the configured npm trusted publisher and staging permission through independent configuration review and a real non-tag OIDC rehearsal on the reviewed workflow and commit. Confirm no package was staged. Token exchange alone does not prove staging permission.
 - [ ] 6.7 Before manual publication approval, independently match the staged version, tarball integrity and signed provenance to the approved commit and workflow. Require a separate owner decision with two-factor authentication.

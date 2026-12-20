@@ -1,6 +1,8 @@
 # Verification: assertion comparison 2.0.0
 
-The local implementation matched all 59 conformance vectors. The checks below used saved reports, not new framework, provider or model runs. They concern this checkout, not a published release or the earlier prototype.
+This is the initial local verification record, before the executable pin and exact candidate review on 2026-12-20 UTC. Use [release readiness](release-readiness.md) for the current candidate, digests and hosted results.
+
+The initial local implementation matched all 59 conformance vectors. The checks below used saved reports, not new framework, provider or model runs. They concern that earlier checkout, not a published release or the earlier prototype.
 
 ## Reproduce the repository checks
 
