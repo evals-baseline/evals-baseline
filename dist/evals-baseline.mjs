@@ -9,6 +9,9 @@ class InputError extends Error {
 }
 
 const MAX_NUMBER_BYTES = 64;
+const MAX_NUMBER_EXPONENT = 64;
+const DECIMAL_PLACES = MAX_NUMBER_BYTES + MAX_NUMBER_EXPONENT;
+const decimalUnit = 10n ** BigInt(DECIMAL_PLACES);
 const decimalPattern = /^(-?)(0|[1-9][0-9]*)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?$/;
 
 function normalizedDecimal(raw, maxExponent) {
@@ -29,7 +32,7 @@ class Decimal {
   constructor(raw) {
     if (typeof raw !== 'string') throw new InputError('invalid');
     if (raw.length > MAX_NUMBER_BYTES) throw new InputError('limit');
-    const { coefficient, power } = normalizedDecimal(raw, 64);
+    const { coefficient, power } = normalizedDecimal(raw, MAX_NUMBER_EXPONENT);
     this.raw = raw;
     this.coefficient = coefficient;
     this.power = power;
@@ -57,6 +60,15 @@ function decimalParts(value) {
 
 function decimalScale(coefficient, power) {
   return power === 0 ? coefficient : coefficient * 10n ** BigInt(power);
+}
+
+function decimalUnits(value) {
+  if (!decimal(value)) return null;
+  if (Number.isSafeInteger(value)) return BigInt(value) * decimalUnit;
+  const { coefficient, power } = decimalParts(value);
+  if (power === 0) return coefficient * decimalUnit;
+  const shift = power + DECIMAL_PLACES;
+  return shift < 0 ? coefficient / 10n ** BigInt(-shift) : decimalScale(coefficient, shift);
 }
 
 function integerValue(value) {
@@ -683,6 +695,18 @@ function pfMatchesCount(value, known, unknown = 0) {
   return count !== undefined && count >= BigInt(known) && (unknown === Infinity || count <= BigInt(known + unknown));
 }
 
+function pfAdd(total, term) {
+  return total === null || term === null ? null : total + term;
+}
+
+function pfMean({ score, weight }) {
+  return score === null || !weight ? null : score / weight;
+}
+
+function pfAmount(units, places = DECIMAL_PLACES) {
+  return units === null ? NaN : Number(`${units}e-${places}`);
+}
+
 function pfMatchesAmount(value, expected) {
   if (!decimal(value)) return false;
   const actual = Number(value);
@@ -697,13 +721,13 @@ function pfTestCounts() {
 }
 
 function pfLedger() {
-  return { names: new Map(), unknownNames: 0, score: 0, weight: 0, passed: 0, failed: 0, unknownVerdicts: 0 };
+  return { names: new Map(), unknownNames: 0, score: 0n, weight: 0n, passed: 0, failed: 0, unknownVerdicts: 0 };
 }
 
 function pfUnknownPrompt(prompt, components = Infinity, tests = 1) {
   prompt.unknownNames += components;
   prompt.unknownVerdicts += components;
-  if (components) prompt.score = NaN;
+  if (components) prompt.score = null;
   prompt.tests.unknownTests += tests;
 }
 
@@ -714,22 +738,24 @@ function pfAccumulate(ledger, name, score, weight) {
   }
   let group = ledger.names.get(name);
   if (!group) {
-    group = { score: 0, weight: 0, count: 0 };
+    group = { score: 0n, weight: 0n, count: 0 };
     ledger.names.set(name, group);
   }
   group.count++;
-  group.score += score;
-  group.weight += weight;
+  group.score = pfAdd(group.score, score);
+  group.weight = pfAdd(group.weight, weight);
 }
 
-function pfContribute(ledger, prompt, component, name, weight) {
+function pfContribute(ledger, prompt, component, name, rawWeight) {
   const { score, pass } = component;
   if (pass === true) ledger.passed++;
   else if (pass === false) ledger.failed++;
   else if (pass !== undefined) ledger.unknownVerdicts++;
-  const weighted = decimal(score) ? Number(score) * weight : NaN;
-  ledger.score += weighted;
-  ledger.weight += weight;
+  const units = decimalUnits(score);
+  const weight = decimalUnits(rawWeight);
+  const weighted = units === null || weight === null ? null : units * weight;
+  ledger.score = pfAdd(ledger.score, weighted);
+  ledger.weight = pfAdd(ledger.weight, weight);
   pfAccumulate(ledger, name, weighted, weight);
   pfAccumulate(prompt, name, weighted, weight);
 }
@@ -748,8 +774,9 @@ function pfMatchesMap(map, ledger, property, mean) {
     if (property === 'count') {
       if (!pfMatchesCount(map[key], group?.count ?? 0, unknownNames)) return false;
     } else {
-      const expected = unknownNames ? NaN : mean ? group.score / group.weight : group[property];
-      if (!pfMatchesAmount(map[key], expected)) return false;
+      const units = unknownNames ? null : mean ? pfMean(group) : group[property];
+      const places = property === 'score' && !mean ? 2 * DECIMAL_PLACES : DECIMAL_PLACES;
+      if (!pfMatchesAmount(map[key], pfAmount(units, places))) return false;
     }
   }
   return true;
@@ -790,10 +817,11 @@ function pfFinishCase(row, ledger, prompt, run, issues) {
   }
   const grade = row.gradingResult;
   pfCheckNamed(grade, ledger, 'case', true, issues);
-  if (ledger.weight === 0) issues.add('unsupported');
-  const expected = ledger.score / ledger.weight;
+  if (ledger.weight === 0n) issues.add('unsupported');
+  const mean = pfMean(ledger);
+  const expected = pfAmount(mean);
   if (!pfMatchesAmount(row.score, expected) || !pfMatchesAmount(grade.score, expected)) issues.add('case-grade');
-  prompt.score += expected;
+  prompt.score = pfAdd(prompt.score, mean);
   prompt.passed += ledger.passed;
   prompt.failed += ledger.failed;
   prompt.unknownVerdicts += ledger.unknownVerdicts;
@@ -805,7 +833,7 @@ function pfFinishCase(row, ledger, prompt, run, issues) {
 function pfCheckPrompt(prompt, issues) {
   const { metrics } = prompt.source;
   pfCheckNamed(metrics, prompt, 'prompt', true, issues);
-  if (!pfMatchesAmount(metrics.score, prompt.score)) issues.add('prompt-grade');
+  if (!pfMatchesAmount(metrics.score, pfAmount(prompt.score))) issues.add('prompt-grade');
   if (!pfMatchesCount(metrics.assertPassCount, prompt.passed, prompt.unknownVerdicts)) issues.add('prompt-assertions-passed');
   if (!pfMatchesCount(metrics.assertFailCount, prompt.failed, prompt.unknownVerdicts)) issues.add('prompt-assertions-failed');
   const { tests } = prompt;
@@ -870,14 +898,14 @@ function pfCustomAggregation(source) {
 function pfWeight(assertion) {
   if (!Object.hasOwn(assertion, 'weight')) return 1;
   const { weight } = assertion;
-  return decimal(weight) && compareDecimal(weight, 0) > 0 ? Number(weight) : NaN;
+  return decimal(weight) && compareDecimal(weight, 0) > 0 ? weight : NaN;
 }
 
 function pfFlat(assertion) {
   return pfObject(assertion) && pfString(assertion.type) && pfString(assertion.metric)
     && assertion.type !== 'assert-set' && assertion.assert === undefined && assertion.assertions === undefined
     && assertion.componentResults === undefined
-    && !pfCustomAggregation(assertion) && Number.isFinite(pfWeight(assertion));
+    && !pfCustomAggregation(assertion) && decimal(pfWeight(assertion));
 }
 
 function pfDeclarations(assertions, issues) {
@@ -901,13 +929,26 @@ function pfUniformTerms(assertions) {
   return { name: sameName ? first.metric : null, weight: sameWeight ? pfWeight(first) : NaN };
 }
 
-function pfConsume(remaining, assertion) {
+function pfConsume(current, remaining, assertion) {
   const key = keyOf(assertion);
   const count = remaining.get(key);
-  if (!count) return false;
-  if (count === 1) remaining.delete(key);
-  else remaining.set(key, count - 1);
+  if (count === undefined) return false;
+  if (count) remaining.set(key, count - 1);
+  else (current.excess ??= new Set()).add(key);
   return true;
+}
+
+function pfRejectExcess({ observations, excess }, start) {
+  for (let i = start; i < observations.length; i++) {
+    const evidence = observations[i];
+    const { selector, codes } = evidence;
+    if (!excess.has(keyOf(selector.assertion))) continue;
+    if (codes) {
+      if (!codes.includes('invalid')) codes.push('invalid');
+    } else {
+      observations[i] = { selector, state: 'invalid', codes: ['invalid'], evidence };
+    }
+  }
 }
 
 function pfSelector(subject, assertion) {
@@ -959,7 +1000,7 @@ function pfComponent(current, component, remaining) {
   const unscored = error && score === undefined && pass === undefined;
   let fault;
   if (!erased && !pfFlat(assertion)) fault = 'unsupported';
-  else if (!erased && remaining && !pfConsume(remaining, assertion)) fault = 'invalid';
+  else if (!erased && remaining && !pfConsume(current, remaining, assertion)) fault = 'invalid';
   if (component.componentResults !== undefined || component.assertions !== undefined || pfCustomAggregation(component)) fault = 'unsupported';
   if (error && !unscored) fault = 'invalid';
   const name = pfString(assertion?.metric) ? assertion.metric : null;
@@ -980,7 +1021,9 @@ function pfGrade(current, assertions, components) {
   const remaining = assertions && pfDeclarations(assertions, current.issues);
   if (assertions?.length === components.length) current.assertions = assertions;
   else if (assertions) current.issues.add('invalid');
+  const start = current.observations.length;
   for (const component of components) pfComponent(current, component, remaining);
+  if (current.excess) pfRejectExcess(current, start);
 }
 
 function pfProviderError(current, row, assertions) {
@@ -1395,15 +1438,15 @@ function matchValidScore(score, rule) {
 }
 
 function matchObservation(context, slot, observation) {
-  const { score, pass, state } = observation;
   const { id, rule, defects } = slot;
   if (++slot.count > 1) defects.add('duplicate');
-  if (state === 'invalid') {
+  if (observation.state === 'invalid') {
     for (const code of observation.codes ?? ['invalid']) defects.add(code);
-    return;
+    if (!observation.evidence) return;
   }
+  const { score, pass, state, providerError } = observation.evidence ?? observation;
   if (context.throws.has(id)) {
-    slot.placeholder = (state === 'unscored' && !observation.providerError)
+    slot.placeholder = (state === 'unscored' && !providerError)
       || (context.prompt && pass === false && decimal(score) && compareDecimal(score, 0) === 0);
     return;
   }

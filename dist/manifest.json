@@ -2,7 +2,7 @@
   "package": "2.0.0",
   "specification": "2.0",
   "sourceSet": {
-    "sha256": "515e4113e24a759e5d93b7dfc8a29086a7b1c8c50dfcee7853376f56de7fd1cd",
+    "sha256": "0549fe4dff78d9fdccd8f3c2eee01ea1b93e58995ebc1b0f049f1891a35c6197",
     "files": [
       "src/decimal.mjs",
       "src/json.mjs",
@@ -23,7 +23,7 @@
     ]
   },
   "generated": {
-    "dist/action.mjs": "6f67a69e1290b9ee802d250bc564c8b52cee2f06444fc9fa018e302643d1b898",
-    "dist/evals-baseline.mjs": "3fb9de2a5233280be7ccfb77a2a81d30e212ac9988b9230bc1bf216f87a82f9d"
+    "dist/action.mjs": "ba1668cf551742742b6ed03e41c90604ec4dd889c856330b355f8debebe2f29f",
+    "dist/evals-baseline.mjs": "e14f53c1f9495023d1de57e1c591c9ae81f5ff8b435348493d6974eaa4a20013"
   }
 }

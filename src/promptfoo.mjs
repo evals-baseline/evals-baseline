@@ -49,14 +49,14 @@ function pfCustomAggregation(source) {
 function pfWeight(assertion) {
   if (!Object.hasOwn(assertion, 'weight')) return 1;
   const { weight } = assertion;
-  return decimal(weight) && compareDecimal(weight, 0) > 0 ? Number(weight) : NaN;
+  return decimal(weight) && compareDecimal(weight, 0) > 0 ? weight : NaN;
 }
 
 function pfFlat(assertion) {
   return pfObject(assertion) && pfString(assertion.type) && pfString(assertion.metric)
     && assertion.type !== 'assert-set' && assertion.assert === undefined && assertion.assertions === undefined
     && assertion.componentResults === undefined
-    && !pfCustomAggregation(assertion) && Number.isFinite(pfWeight(assertion));
+    && !pfCustomAggregation(assertion) && decimal(pfWeight(assertion));
 }
 
 function pfDeclarations(assertions, issues) {
@@ -80,13 +80,26 @@ function pfUniformTerms(assertions) {
   return { name: sameName ? first.metric : null, weight: sameWeight ? pfWeight(first) : NaN };
 }
 
-function pfConsume(remaining, assertion) {
+function pfConsume(current, remaining, assertion) {
   const key = keyOf(assertion);
   const count = remaining.get(key);
-  if (!count) return false;
-  if (count === 1) remaining.delete(key);
-  else remaining.set(key, count - 1);
+  if (count === undefined) return false;
+  if (count) remaining.set(key, count - 1);
+  else (current.excess ??= new Set()).add(key);
   return true;
+}
+
+function pfRejectExcess({ observations, excess }, start) {
+  for (let i = start; i < observations.length; i++) {
+    const evidence = observations[i];
+    const { selector, codes } = evidence;
+    if (!excess.has(keyOf(selector.assertion))) continue;
+    if (codes) {
+      if (!codes.includes('invalid')) codes.push('invalid');
+    } else {
+      observations[i] = { selector, state: 'invalid', codes: ['invalid'], evidence };
+    }
+  }
 }
 
 function pfSelector(subject, assertion) {
@@ -138,7 +151,7 @@ function pfComponent(current, component, remaining) {
   const unscored = error && score === undefined && pass === undefined;
   let fault;
   if (!erased && !pfFlat(assertion)) fault = 'unsupported';
-  else if (!erased && remaining && !pfConsume(remaining, assertion)) fault = 'invalid';
+  else if (!erased && remaining && !pfConsume(current, remaining, assertion)) fault = 'invalid';
   if (component.componentResults !== undefined || component.assertions !== undefined || pfCustomAggregation(component)) fault = 'unsupported';
   if (error && !unscored) fault = 'invalid';
   const name = pfString(assertion?.metric) ? assertion.metric : null;
@@ -159,7 +172,9 @@ function pfGrade(current, assertions, components) {
   const remaining = assertions && pfDeclarations(assertions, current.issues);
   if (assertions?.length === components.length) current.assertions = assertions;
   else if (assertions) current.issues.add('invalid');
+  const start = current.observations.length;
   for (const component of components) pfComponent(current, component, remaining);
+  if (current.excess) pfRejectExcess(current, start);
 }
 
 function pfProviderError(current, row, assertions) {

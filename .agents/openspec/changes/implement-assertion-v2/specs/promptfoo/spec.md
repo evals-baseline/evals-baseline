@@ -180,6 +180,13 @@ For a graded row the reader SHALL check `gradingResult.componentResults` against
 - **WHEN** a component does not match its test declaration, an assertion is silently dropped from its declared row, or an unsupported assertion set replaces flat components
 - **THEN** the check is INVALID rather than treating the remaining grades as complete
 
+#### Scenario: A duplicate has an independent score or verdict fault
+
+- **WHEN** an otherwise valid candidate row declares one Boolean `accuracy` assertion and one required `format` assertion, but replaces the format result with a second accuracy result
+- **AND** one accuracy result has score 1 and `pass: true`, while the other reports score 2 with `pass: true` or, in a separate case, score 0 with `pass: true`. The native summaries agree with the supplied numbers and verdicts.
+- **THEN** either component order yields the same exact INVALID/2 result: `duplicate` and `invalid` on the accuracy id, plus `invalid-score` for score 2 or `invalid-verdict` for score 0 with `pass: true`, and `missing` on the format id
+- **AND** neither duplicate supplies a comparison score.
+
 #### Scenario: Removed discriminators
 
 - **WHEN** both same-name components lose their `assertion` objects
@@ -237,6 +244,18 @@ An omitted assertion weight SHALL mean 1. Each supplied weight MUST be a finite 
 - **WHEN** producer arithmetic differs from recomputation
 - **THEN** only recomputed native grades, weighted totals and weight sums may differ by at most `16 × Number.EPSILON × max(1, |actual|, |expected|)`
 - **AND** direct comparisons, original operands, predicates and nonnegative integer counts remain exact; malformed, nonfinite or unexplained values and undefined denominators are invalid
+
+#### Scenario: Reordering rows preserves prompt grade and named score
+
+- **WHEN** 41 otherwise valid rows each have one unit-weight numeric observation with the same metric: one scores `1` and forty score `1e-16`
+- **THEN** with the row scoring `1` first or last, declaring `1.000000000000004` for the prompt grade and named score sum yields PASS/0. Declaring `1` for both yields INVALID/2 with only `prompt-grade` and `prompt-sum`.
+- **AND** each set of declared summaries yields the same exact result in both orders, under the same `16 × Number.EPSILON` scaled slack.
+
+#### Scenario: Reordering rows preserves named score and weight sums
+
+- **WHEN** 41 otherwise valid rows each have one numeric observation scoring `1` with the same metric: one has weight `1` and forty have weight `1e-16`
+- **THEN** with the unit-weight row first or last, declaring `1.000000000000004` for the prompt named score and weight sums yields PASS/0. Declaring `1` for both yields INVALID/2 with only `prompt-sum` and `prompt-weight`.
+- **AND** each set of declared summaries yields the same exact result in both orders, with the prompt grade and observation count both fixed at `41` and the arithmetic slack unchanged.
 
 #### Scenario: Unequal weights under a shared name
 

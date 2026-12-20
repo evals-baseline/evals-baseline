@@ -1,4 +1,4 @@
-import { decimal, integerValue } from './decimal.mjs';
+import { DECIMAL_PLACES, decimal, decimalUnits, integerValue } from './decimal.mjs';
 
 export function pfObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value) && !decimal(value);
@@ -7,6 +7,18 @@ export function pfObject(value) {
 function pfMatchesCount(value, known, unknown = 0) {
   const count = integerValue(value);
   return count !== undefined && count >= BigInt(known) && (unknown === Infinity || count <= BigInt(known + unknown));
+}
+
+function pfAdd(total, term) {
+  return total === null || term === null ? null : total + term;
+}
+
+function pfMean({ score, weight }) {
+  return score === null || !weight ? null : score / weight;
+}
+
+function pfAmount(units, places = DECIMAL_PLACES) {
+  return units === null ? NaN : Number(`${units}e-${places}`);
 }
 
 function pfMatchesAmount(value, expected) {
@@ -23,13 +35,13 @@ export function pfTestCounts() {
 }
 
 export function pfLedger() {
-  return { names: new Map(), unknownNames: 0, score: 0, weight: 0, passed: 0, failed: 0, unknownVerdicts: 0 };
+  return { names: new Map(), unknownNames: 0, score: 0n, weight: 0n, passed: 0, failed: 0, unknownVerdicts: 0 };
 }
 
 export function pfUnknownPrompt(prompt, components = Infinity, tests = 1) {
   prompt.unknownNames += components;
   prompt.unknownVerdicts += components;
-  if (components) prompt.score = NaN;
+  if (components) prompt.score = null;
   prompt.tests.unknownTests += tests;
 }
 
@@ -40,22 +52,24 @@ function pfAccumulate(ledger, name, score, weight) {
   }
   let group = ledger.names.get(name);
   if (!group) {
-    group = { score: 0, weight: 0, count: 0 };
+    group = { score: 0n, weight: 0n, count: 0 };
     ledger.names.set(name, group);
   }
   group.count++;
-  group.score += score;
-  group.weight += weight;
+  group.score = pfAdd(group.score, score);
+  group.weight = pfAdd(group.weight, weight);
 }
 
-export function pfContribute(ledger, prompt, component, name, weight) {
+export function pfContribute(ledger, prompt, component, name, rawWeight) {
   const { score, pass } = component;
   if (pass === true) ledger.passed++;
   else if (pass === false) ledger.failed++;
   else if (pass !== undefined) ledger.unknownVerdicts++;
-  const weighted = decimal(score) ? Number(score) * weight : NaN;
-  ledger.score += weighted;
-  ledger.weight += weight;
+  const units = decimalUnits(score);
+  const weight = decimalUnits(rawWeight);
+  const weighted = units === null || weight === null ? null : units * weight;
+  ledger.score = pfAdd(ledger.score, weighted);
+  ledger.weight = pfAdd(ledger.weight, weight);
   pfAccumulate(ledger, name, weighted, weight);
   pfAccumulate(prompt, name, weighted, weight);
 }
@@ -74,8 +88,9 @@ function pfMatchesMap(map, ledger, property, mean) {
     if (property === 'count') {
       if (!pfMatchesCount(map[key], group?.count ?? 0, unknownNames)) return false;
     } else {
-      const expected = unknownNames ? NaN : mean ? group.score / group.weight : group[property];
-      if (!pfMatchesAmount(map[key], expected)) return false;
+      const units = unknownNames ? null : mean ? pfMean(group) : group[property];
+      const places = property === 'score' && !mean ? 2 * DECIMAL_PLACES : DECIMAL_PLACES;
+      if (!pfMatchesAmount(map[key], pfAmount(units, places))) return false;
     }
   }
   return true;
@@ -116,10 +131,11 @@ export function pfFinishCase(row, ledger, prompt, run, issues) {
   }
   const grade = row.gradingResult;
   pfCheckNamed(grade, ledger, 'case', true, issues);
-  if (ledger.weight === 0) issues.add('unsupported');
-  const expected = ledger.score / ledger.weight;
+  if (ledger.weight === 0n) issues.add('unsupported');
+  const mean = pfMean(ledger);
+  const expected = pfAmount(mean);
   if (!pfMatchesAmount(row.score, expected) || !pfMatchesAmount(grade.score, expected)) issues.add('case-grade');
-  prompt.score += expected;
+  prompt.score = pfAdd(prompt.score, mean);
   prompt.passed += ledger.passed;
   prompt.failed += ledger.failed;
   prompt.unknownVerdicts += ledger.unknownVerdicts;
@@ -131,7 +147,7 @@ export function pfFinishCase(row, ledger, prompt, run, issues) {
 export function pfCheckPrompt(prompt, issues) {
   const { metrics } = prompt.source;
   pfCheckNamed(metrics, prompt, 'prompt', true, issues);
-  if (!pfMatchesAmount(metrics.score, prompt.score)) issues.add('prompt-grade');
+  if (!pfMatchesAmount(metrics.score, pfAmount(prompt.score))) issues.add('prompt-grade');
   if (!pfMatchesCount(metrics.assertPassCount, prompt.passed, prompt.unknownVerdicts)) issues.add('prompt-assertions-passed');
   if (!pfMatchesCount(metrics.assertFailCount, prompt.failed, prompt.unknownVerdicts)) issues.add('prompt-assertions-failed');
   const { tests } = prompt;

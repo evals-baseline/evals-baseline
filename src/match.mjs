@@ -111,15 +111,15 @@ function matchValidScore(score, rule) {
 }
 
 function matchObservation(context, slot, observation) {
-  const { score, pass, state } = observation;
   const { id, rule, defects } = slot;
   if (++slot.count > 1) defects.add('duplicate');
-  if (state === 'invalid') {
+  if (observation.state === 'invalid') {
     for (const code of observation.codes ?? ['invalid']) defects.add(code);
-    return;
+    if (!observation.evidence) return;
   }
+  const { score, pass, state, providerError } = observation.evidence ?? observation;
   if (context.throws.has(id)) {
-    slot.placeholder = (state === 'unscored' && !observation.providerError)
+    slot.placeholder = (state === 'unscored' && !providerError)
       || (context.prompt && pass === false && decimal(score) && compareDecimal(score, 0) === 0);
     return;
   }

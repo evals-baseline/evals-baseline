@@ -6,6 +6,9 @@ export class InputError extends Error {
 }
 
 export const MAX_NUMBER_BYTES = 64;
+const MAX_NUMBER_EXPONENT = 64;
+export const DECIMAL_PLACES = MAX_NUMBER_BYTES + MAX_NUMBER_EXPONENT;
+const decimalUnit = 10n ** BigInt(DECIMAL_PLACES);
 const decimalPattern = /^(-?)(0|[1-9][0-9]*)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?$/;
 
 function normalizedDecimal(raw, maxExponent) {
@@ -26,7 +29,7 @@ export class Decimal {
   constructor(raw) {
     if (typeof raw !== 'string') throw new InputError('invalid');
     if (raw.length > MAX_NUMBER_BYTES) throw new InputError('limit');
-    const { coefficient, power } = normalizedDecimal(raw, 64);
+    const { coefficient, power } = normalizedDecimal(raw, MAX_NUMBER_EXPONENT);
     this.raw = raw;
     this.coefficient = coefficient;
     this.power = power;
@@ -54,6 +57,15 @@ function decimalParts(value) {
 
 function decimalScale(coefficient, power) {
   return power === 0 ? coefficient : coefficient * 10n ** BigInt(power);
+}
+
+export function decimalUnits(value) {
+  if (!decimal(value)) return null;
+  if (Number.isSafeInteger(value)) return BigInt(value) * decimalUnit;
+  const { coefficient, power } = decimalParts(value);
+  if (power === 0) return coefficient * decimalUnit;
+  const shift = power + DECIMAL_PLACES;
+  return shift < 0 ? coefficient / 10n ** BigInt(-shift) : decimalScale(coefficient, shift);
 }
 
 export function integerValue(value) {
