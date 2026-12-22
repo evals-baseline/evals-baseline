@@ -52,6 +52,17 @@ Promptfoo or DeepEval to replay the saved corpus.
 5. Run `npm run build -- --check` to compare a fresh build with the checked-in artifacts. Run `npm run parity` to compare applicable package, standalone and local Action results with the saved expectations. Agreement among implementations alone is not enough.
 6. Run `npm run guards` for repository safeguards. Never supply secrets or invoke live evaluators to make a saved-file test pass. Local Action tests do not prove a hosted runner is secure.
 
+## Reading the hosted consumer checks
+
+`Verify protected consumer` is red on every run, by design. Most of its scenario jobs hand the consumer
+rule a forged or non-passing result and must fail, because refusing a result exits 1.
+The `audit` job is the verdict. Its step summary on the run page says PASS or FAIL with the counts,
+and a red `audit` job or a FAIL summary means a scenario deviated from the design.
+
+`Verify protected consumer cancellation` is meant to end cancelled. Its jobs stall in a cancellation
+window so the run can be cancelled while they stall. A run that ends failed with
+`Cancellation window expired` was not cancelled in time.
+
 ## Changing the documentation
 
 Keep [the README](README.md) short enough to scan. Show a reader what to run, the expected

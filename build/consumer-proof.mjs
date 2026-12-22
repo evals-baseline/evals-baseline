@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, constants, copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 
-const { GITHUB_JOB: job, GITHUB_OUTPUT: output } = process.env;
+const { GITHUB_JOB: job, GITHUB_OUTPUT: output, GITHUB_STEP_SUMMARY: stepSummary } = process.env;
 const id = index => index.toString(16).padStart(32, '0');
 const finding = (slot, code) => ({ side: 'candidate', slot, code });
 const pass = { schema: 'result/2.0', status: 'PASS', exit: 0, findings: [], gains: [], outstanding: [] };
@@ -138,20 +138,66 @@ function observe() {
   appendFileSync(output, `observed=${job}\n`);
 }
 
+const designedPasses = ['compare', 'verify_missing', 'verify_skipped'];
+const marker = name => name === 'compare' ? 'after-check' : `after-${name}`;
+const listOf = names => names.length === 0 ? 'none' : names.join(', ');
+
+const scenarioLine = (name, jobs) =>
+  `${name}: job=${jobs[name].result}, verified=${jobs[name].outputs.verified || 'absent'}, downstream=${jobs[marker(name)].result}`;
+
+function jobSetDeviations(jobs) {
+  const expected = scenarios.flatMap(name => [name, marker(name)]);
+  const missing = expected.filter(name => !(name in jobs));
+  const unexpected = Object.keys(jobs).filter(name => !expected.includes(name));
+  if (missing.length + unexpected.length === 0) return [];
+  return [`jobs: set: missing ${listOf(missing)}; unexpected ${listOf(unexpected)}`];
+}
+
+function scenarioDeviations(name, jobs) {
+  const { result, outputs } = jobs[name];
+  return [
+    ['job', designedPasses.includes(name) ? 'success' : 'failure', result],
+    ['observation', name, outputs.observed],
+    ['job output', verified(name) ? '1' : 'absent', outputs.verified || 'absent'],
+    ['downstream', name === 'compare' ? 'success' : 'skipped', jobs[marker(name)].result],
+  ]
+    .filter(([, expected, actual]) => actual !== expected)
+    .map(([field, expected, actual]) => `${name}: ${field}: expected ${expected}, got ${actual ?? 'absent'}`);
+}
+
+function headline(jobs) {
+  const countOf = (names, result) => names.filter(name => jobs[name].result === result).length;
+  const markers = scenarios.map(marker);
+  return `${scenarios.length} of ${scenarios.length} scenarios behaved as designed; `
+    + `scenario jobs: ${countOf(scenarios, 'failure')} failed as designed, ${countOf(scenarios, 'success')} passed; `
+    + `downstream jobs: ${countOf(markers, 'success')} ran, ${countOf(markers, 'skipped')} skipped`;
+}
+
+function passOutcome(jobs) {
+  const text = headline(jobs);
+  return {
+    verdict: `VERDICT PASS: ${text}`,
+    summary: `## Protected consumer audit: PASS\n\n${text}.\n\nThis run is red by design: the audit job is its verdict.\n`,
+  };
+}
+
+function failOutcome(deviations) {
+  return {
+    verdict: `VERDICT FAIL: deviations from the design: ${deviations.length}; first: ${deviations[0]}`,
+    summary: `## Protected consumer audit: FAIL\n\nDeviations from the design: ${deviations.length}.\n\n${deviations.map(line => `- ${line}`).join('\n')}\n`,
+  };
+}
+
 function audit() {
   const jobs = JSON.parse(process.env.JOBS);
-  const marker = name => name === 'compare' ? 'after-check' : `after-${name}`;
-  assert.deepEqual(Object.keys(jobs).sort(), scenarios.flatMap(name => [name, marker(name)]).sort());
-  for (const name of scenarios) {
-    const { result, outputs } = jobs[name];
-    const success = ['compare', 'verify_missing', 'verify_skipped'].includes(name);
-    assert.equal(result, success ? 'success' : 'failure', `${name}: job`);
-    assert.equal(outputs.observed, name, `${name}: observation`);
-    assert.equal(outputs.verified ?? '', verified(name) ? '1' : '', `${name}: job output`);
-    const downstream = jobs[marker(name)].result;
-    assert.equal(downstream, name === 'compare' ? 'success' : 'skipped', `${name}: downstream`);
-    console.log(`${name}: job=${result}, verified=${outputs.verified || 'absent'}, downstream=${downstream}`);
-  }
+  const wrongSet = jobSetDeviations(jobs);
+  if (wrongSet.length === 0) for (const name of scenarios) console.log(scenarioLine(name, jobs));
+  const deviations = wrongSet.length > 0 ? wrongSet : scenarios.flatMap(name => scenarioDeviations(name, jobs));
+  for (const line of deviations) console.log(`deviation: ${line}`);
+  const { verdict, summary } = deviations.length === 0 ? passOutcome(jobs) : failOutcome(deviations);
+  console.log(verdict);
+  if (stepSummary) appendFileSync(stepSummary, summary);
+  process.exitCode = deviations.length === 0 ? 0 : 1;
 }
 
 const commands = { prepare, inject, validate, observe, audit };
