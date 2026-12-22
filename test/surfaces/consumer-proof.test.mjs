@@ -2,10 +2,12 @@ import assert from 'node:assert/strict';
 import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { ROOT, runNode, scratchDirectory } from './support.mjs';
+import { ROOT, proveWithSpecimen, runNode, scratchDirectory } from './support.mjs';
 
 const proof = join(ROOT, 'build', 'consumer-proof.mjs');
 const action = join(ROOT, 'dist', 'action.mjs');
+const guide = readFileSync(join(ROOT, 'docs', 'github-action.md'), 'utf8');
+const validatorOf = text => text.match(/^          node <<'NODE'\n[\s\S]+?\n          NODE$/m)[0].replace(/^ {10}/gm, '');
 
 function prepare(t, job) {
   const cwd = scratchDirectory(t, 'consumer');
@@ -86,8 +88,7 @@ test('the hosted shell distinguishes an exact guide denial from launch and scrip
   const cwd = scratchDirectory(t, 'consumer-shell');
   const output = join(cwd, 'marker');
   const file = join(cwd, 'validate.sh');
-  const guide = readFileSync(join(ROOT, 'docs', 'github-action.md'), 'utf8');
-  const validator = guide.match(/^          node <<'NODE'\n[\s\S]+?\n          NODE$/m)[0].replace(/^ {10}/gm, '');
+  const validator = validatorOf(guide);
   for (const [script, RESULT, code, stderr, marker] of [
     [validator, canonical, 0, '', 'verified=1\n'],
     [validator, spaced, 1, 'No verified PASS\n', 'denied=1\n'],
@@ -145,4 +146,187 @@ test('the separate expected transport matches every byte of the injected large f
   const result = readFileSync(expected, 'utf8').match(/^expected=(.*)\n$/)[1];
   assert.equal(Buffer.byteLength(result), 262144);
   assert.equal(readFileSync(actual, 'utf8'), `status=INVALID\nexit-code=2\nresult=${result}\n`);
+});
+
+const workflow = readFileSync(join(ROOT, '.github', 'workflows', 'verify-consumer.yml'), 'utf8');
+const jobsOf = text => text.slice(text.indexOf('\njobs:\n'));
+const scenariosOf = text => [...jobsOf(text).matchAll(/^  ([a-z_]+):/gm)].map(([, name]) => name).filter(name => name !== 'audit');
+const markerOf = name => name === 'compare' ? 'after-check' : `after-${name}`;
+const auditNeeds = text => (jobsOf(text).match(/^  audit:\n    needs: \[([^\]]*)\]/m)?.[1] ?? '').split(',').map(name => name.trim()).filter(Boolean);
+const auditCondition = text => jobsOf(text).match(/^  audit:\n(?:    .*\n)*?    if: (.*)\n/m)?.[1];
+const scenarios = scenariosOf(workflow);
+const everyJob = scenarios.flatMap(name => [name, markerOf(name)]).sort();
+
+const recorded = {
+  compare: ['success', '1', 'success'],
+  verify_missing: ['success', '', 'skipped'],
+  verify_skipped: ['success', '', 'skipped'],
+  late_failure: ['failure', '1', 'skipped'],
+};
+const refused = ['failure', '', 'skipped'];
+const failing = scenarios.filter(name => (recorded[name] ?? refused)[0] === 'failure');
+
+function hostedNeeds() {
+  const needs = {};
+  for (const name of scenarios) {
+    const [result, verified, downstream] = recorded[name] ?? refused;
+    needs[name] = { result, outputs: verified ? { observed: name, verified } : { observed: name } };
+    needs[markerOf(name)] = { result: downstream, outputs: {} };
+  }
+  return needs;
+}
+
+const audit = needs => () => runNode([proof, 'audit'], { env: { PATH: process.env.PATH, JOBS: JSON.stringify(needs) } });
+
+const planting = (needs, edit) => () => {
+  const pristine = structuredClone(needs);
+  edit(needs);
+  return () => {
+    for (const key of Object.keys(needs)) delete needs[key];
+    Object.assign(needs, pristine);
+  };
+};
+
+const assertion = (name, field) => `AssertionError [ERR_ASSERTION]: ${name}: ${field}`;
+
+function redOn(edit, token) {
+  const needs = hostedNeeds();
+  const verdict = proveWithSpecimen({ run: audit(needs), plant: planting(needs, edit), token });
+  assert.ok(verdict.ok, verdict.reason);
+}
+
+test('the audit accepts the matrix of hosted run 50637794246: 31 of 34 scenario jobs failed by design', () => {
+  assert.equal(scenarios.length, 34);
+  assert.equal(failing.length, 31);
+  const result = audit(hostedNeeds())();
+  assert.equal(result.code, 0, result.output);
+  const expected = scenarios.map(name => {
+    const [job, verified, downstream] = recorded[name] ?? refused;
+    return `${name}: job=${job}, verified=${verified || 'absent'}, downstream=${downstream}`;
+  });
+  assert.deepEqual(result.stdout.trim().split('\n').sort(), expected.sort());
+});
+
+for (const name of scenarios.filter(scenario => scenario !== 'compare')) {
+  test(`the audit goes red when the ${name} specimen is accepted and its marker runs`, () => {
+    const first = recorded[name]?.[0] === 'success' ? 'job output' : 'job';
+    redOn(needs => {
+      needs[name].result = 'success';
+      needs[name].outputs.verified = '1';
+      needs[markerOf(name)].result = 'success';
+    }, assertion(name, first));
+  });
+}
+
+for (const [what, edit, field] of [
+  ['its job reports success', needs => { needs.regression.result = 'success'; }, 'job'],
+  ['its observation never ran', needs => { delete needs.regression.outputs.observed; }, 'observation'],
+  ['its verified marker is set', needs => { needs.regression.outputs.verified = '1'; }, 'job output'],
+  ['its downstream marker runs', needs => { needs['after-regression'].result = 'success'; }, 'downstream'],
+]) {
+  test(`the audit goes red when only ${what} for a refused specimen`, () => {
+    redOn(edit, assertion('regression', field));
+  });
+}
+
+for (const [what, edit, field] of [
+  ['the job fails', needs => { needs.compare.result = 'failure'; }, 'job'],
+  ['the verified marker is missing', needs => { delete needs.compare.outputs.verified; }, 'job output'],
+  ['the downstream marker is skipped', needs => { needs['after-check'].result = 'skipped'; }, 'downstream'],
+]) {
+  test(`the audit goes red when the one real PASS is not completed because ${what}`, () => {
+    redOn(edit, assertion('compare', field));
+  });
+}
+
+for (const [what, edit] of [
+  ['a scenario job is missing', needs => { delete needs.large; }],
+  ['a marker job is missing', needs => { delete needs['after-large']; }],
+  ['an unknown job is present', needs => { needs.extra = { result: 'success', outputs: {} }; }],
+]) {
+  test(`the audit goes red when ${what}`, () => {
+    redOn(edit, 'AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal');
+  });
+}
+
+function auditWiring(text) {
+  const problems = [];
+  if (auditNeeds(text).sort().join() !== everyJob.join()) problems.push('the audit job must wait for every scenario and every marker');
+  if (auditCondition(text) !== '${{ !cancelled() }}') problems.push('the audit job must run even when scenarios fail');
+  return problems;
+}
+
+function planted(text, from, to) {
+  const count = text.split(from).length - 1;
+  assert.equal(count, 1, `${JSON.stringify(from)} occurs ${count} times, so the specimen would plant nothing or too much`);
+  return text.replace(from, to);
+}
+
+test('the audit job waits for every scenario and every marker, and still runs when scenarios fail', () => {
+  assert.deepEqual(auditWiring(workflow), []);
+});
+
+for (const [what, from, to, problem] of [
+  ['drops a marker from its needs', ' after-large,', '', 'the audit job must wait for every scenario and every marker'],
+  ['has no condition, so the 31 designed failures skip it', '\n    if: ${{ !cancelled() }}\n', '\n', 'the audit job must run even when scenarios fail'],
+  ['runs only after success, so the 31 designed failures skip it', '\n    if: ${{ !cancelled() }}\n', '\n    if: ${{ success() }}\n', 'the audit job must run even when scenarios fail'],
+]) {
+  test(`the audit wiring goes red when the audit job ${what}`, () => {
+    assert.deepEqual(auditWiring(planted(workflow, from, to)), [problem]);
+  });
+}
+
+for (const [what, edit, token] of [
+  ['the same 31 jobs fail without any of them reaching the observation, as when checkout breaks', needs => {
+    for (const name of failing) delete needs[name].outputs.observed;
+  }, assertion(failing[0], 'observation')],
+  ['every scenario job fails at the protected-ref check, as on an unprotected branch', needs => {
+    for (const name of scenarios) {
+      needs[name] = { result: 'failure', outputs: {} };
+      needs[markerOf(name)] = { result: 'skipped', outputs: {} };
+    }
+  }, assertion('compare', 'job')],
+]) {
+  test(`the audit goes red when ${what}`, () => {
+    redOn(edit, token);
+  });
+}
+
+const cancellation = readFileSync(join(ROOT, '.github', 'workflows', 'verify-consumer-cancel.yml'), 'utf8');
+const drift = 'the workflow does not run the consumer rule from the guide byte for byte';
+const validatorDrift = text => validatorOf(text) === validatorOf(guide) ? [] : [drift];
+
+for (const [label, text] of [['consumer', workflow], ['cancellation', cancellation]]) {
+  test(`the ${label} workflow runs the consumer rule from the guide byte for byte`, () => {
+    assert.deepEqual(validatorDrift(text), []);
+    assert.deepEqual(validatorDrift(planted(text, 'size > 512', 'size > 513')), [drift]);
+  });
+}
+
+test('a consumer that accepts a forged PASS turns the audit red, and the rule from the workflow does not', { skip: process.platform === 'win32' }, t => {
+  const cwd = scratchDirectory(t, 'consumer-accept');
+  const output = join(cwd, 'marker');
+  const file = join(cwd, 'validate.sh');
+  const rule = validatorOf(workflow);
+  let validator = rule;
+  const forged = () => {
+    writeFileSync(file, `${validator}\n`);
+    writeFileSync(output, '');
+    const env = { PATH: process.env.PATH, GITHUB_OUTPUT: output, OUTCOME: 'success', CONCLUSION: 'success', STATUS: 'PASS', CODE: '0', RESULT: spaced };
+    const accepted = runNode([proof, 'validate', file], { cwd, env }).code === 0;
+    const verified = readFileSync(output, 'utf8').includes('verified=1\n');
+    const needs = hostedNeeds();
+    needs.noncanonical = { result: accepted ? 'success' : 'failure', outputs: verified ? { observed: 'noncanonical', verified: '1' } : { observed: 'noncanonical' } };
+    needs['after-noncanonical'] = { result: accepted ? 'success' : 'skipped', outputs: {} };
+    return audit(needs)();
+  };
+  const verdict = proveWithSpecimen({
+    run: forged,
+    plant: () => {
+      validator = planted(rule, "const deny = () => { console.error('No verified PASS'); process.exit(1); };", 'const deny = () => {};');
+      return () => { validator = rule; };
+    },
+    token: assertion('noncanonical', 'job'),
+  });
+  assert.ok(verdict.ok, verdict.reason);
 });
