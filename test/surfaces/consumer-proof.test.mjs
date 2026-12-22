@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { ROOT, proveWithSpecimen, runNode, scratchDirectory } from './support.mjs';
@@ -176,7 +177,21 @@ function hostedNeeds() {
   return needs;
 }
 
-const audit = needs => () => runNode([proof, 'audit'], { env: { PATH: process.env.PATH, JOBS: JSON.stringify(needs) } });
+function audit(needs) {
+  return () => {
+    const directory = mkdtempSync(join(tmpdir(), 'evals-baseline-audit-'));
+    const summary = join(directory, 'summary.md');
+    writeFileSync(summary, '');
+    try {
+      const result = runNode([proof, 'audit'], {
+        env: { PATH: process.env.PATH, JOBS: JSON.stringify(needs), GITHUB_STEP_SUMMARY: summary },
+      });
+      return { ...result, summary: readFileSync(summary, 'utf8') };
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  };
+}
 
 const planting = (needs, edit) => () => {
   const pristine = structuredClone(needs);
@@ -187,7 +202,8 @@ const planting = (needs, edit) => () => {
   };
 };
 
-const assertion = (name, field) => `AssertionError [ERR_ASSERTION]: ${name}: ${field}`;
+const deviation = (name, field, expected, actual) => `${name}: ${field}: expected ${expected}, got ${actual}`;
+const passHeadline = '34 of 34 scenarios behaved as designed; scenario jobs: 31 failed as designed, 3 passed; downstream jobs: 1 ran, 33 skipped';
 
 function redOn(edit, token) {
   const needs = hostedNeeds();
@@ -204,48 +220,52 @@ test('the audit accepts the matrix of hosted run 50637794246: 31 of 34 scenario 
     const [job, verified, downstream] = recorded[name] ?? refused;
     return `${name}: job=${job}, verified=${verified || 'absent'}, downstream=${downstream}`;
   });
-  assert.deepEqual(result.stdout.trim().split('\n').sort(), expected.sort());
+  const lines = result.stdout.trim().split('\n');
+  assert.deepEqual(lines.slice(0, -1).sort(), expected.sort());
+  assert.equal(lines.at(-1), `VERDICT PASS: ${passHeadline}`);
 });
 
 for (const name of scenarios.filter(scenario => scenario !== 'compare')) {
   test(`the audit goes red when the ${name} specimen is accepted and its marker runs`, () => {
-    const first = recorded[name]?.[0] === 'success' ? 'job output' : 'job';
+    const first = recorded[name]?.[0] === 'success'
+      ? deviation(name, 'job output', 'absent', '1')
+      : deviation(name, 'job', 'failure', 'success');
     redOn(needs => {
       needs[name].result = 'success';
       needs[name].outputs.verified = '1';
       needs[markerOf(name)].result = 'success';
-    }, assertion(name, first));
+    }, first);
   });
 }
 
-for (const [what, edit, field] of [
-  ['its job reports success', needs => { needs.regression.result = 'success'; }, 'job'],
-  ['its observation never ran', needs => { delete needs.regression.outputs.observed; }, 'observation'],
-  ['its verified marker is set', needs => { needs.regression.outputs.verified = '1'; }, 'job output'],
-  ['its downstream marker runs', needs => { needs['after-regression'].result = 'success'; }, 'downstream'],
+for (const [what, edit, token] of [
+  ['its job reports success', needs => { needs.regression.result = 'success'; }, deviation('regression', 'job', 'failure', 'success')],
+  ['its observation never ran', needs => { delete needs.regression.outputs.observed; }, deviation('regression', 'observation', 'regression', 'absent')],
+  ['its verified marker is set', needs => { needs.regression.outputs.verified = '1'; }, deviation('regression', 'job output', 'absent', '1')],
+  ['its downstream marker runs', needs => { needs['after-regression'].result = 'success'; }, deviation('regression', 'downstream', 'skipped', 'success')],
 ]) {
   test(`the audit goes red when only ${what} for a refused specimen`, () => {
-    redOn(edit, assertion('regression', field));
+    redOn(edit, token);
   });
 }
 
-for (const [what, edit, field] of [
-  ['the job fails', needs => { needs.compare.result = 'failure'; }, 'job'],
-  ['the verified marker is missing', needs => { delete needs.compare.outputs.verified; }, 'job output'],
-  ['the downstream marker is skipped', needs => { needs['after-check'].result = 'skipped'; }, 'downstream'],
+for (const [what, edit, token] of [
+  ['the job fails', needs => { needs.compare.result = 'failure'; }, deviation('compare', 'job', 'success', 'failure')],
+  ['the verified marker is missing', needs => { delete needs.compare.outputs.verified; }, deviation('compare', 'job output', '1', 'absent')],
+  ['the downstream marker is skipped', needs => { needs['after-check'].result = 'skipped'; }, deviation('compare', 'downstream', 'success', 'skipped')],
 ]) {
   test(`the audit goes red when the one real PASS is not completed because ${what}`, () => {
-    redOn(edit, assertion('compare', field));
+    redOn(edit, token);
   });
 }
 
-for (const [what, edit] of [
-  ['a scenario job is missing', needs => { delete needs.large; }],
-  ['a marker job is missing', needs => { delete needs['after-large']; }],
-  ['an unknown job is present', needs => { needs.extra = { result: 'success', outputs: {} }; }],
+for (const [what, edit, token] of [
+  ['a scenario job is missing', needs => { delete needs.large; }, 'jobs: set: missing large; unexpected none'],
+  ['a marker job is missing', needs => { delete needs['after-large']; }, 'jobs: set: missing after-large; unexpected none'],
+  ['an unknown job is present', needs => { needs.extra = { result: 'success', outputs: {} }; }, 'jobs: set: missing none; unexpected extra'],
 ]) {
   test(`the audit goes red when ${what}`, () => {
-    redOn(edit, 'AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal');
+    redOn(edit, token);
   });
 }
 
@@ -279,13 +299,13 @@ for (const [what, from, to, problem] of [
 for (const [what, edit, token] of [
   ['the same 31 jobs fail without any of them reaching the observation, as when checkout breaks', needs => {
     for (const name of failing) delete needs[name].outputs.observed;
-  }, assertion(failing[0], 'observation')],
+  }, deviation(failing[0], 'observation', failing[0], 'absent')],
   ['every scenario job fails at the protected-ref check, as on an unprotected branch', needs => {
     for (const name of scenarios) {
       needs[name] = { result: 'failure', outputs: {} };
       needs[markerOf(name)] = { result: 'skipped', outputs: {} };
     }
-  }, assertion('compare', 'job')],
+  }, deviation('compare', 'job', 'success', 'failure')],
 ]) {
   test(`the audit goes red when ${what}`, () => {
     redOn(edit, token);
@@ -326,7 +346,124 @@ test('a consumer that accepts a forged PASS turns the audit red, and the rule fr
       validator = planted(rule, "const deny = () => { console.error('No verified PASS'); process.exit(1); };", 'const deny = () => {};');
       return () => { validator = rule; };
     },
-    token: assertion('noncanonical', 'job'),
+    token: deviation('noncanonical', 'job', 'failure', 'success'),
   });
   assert.ok(verdict.ok, verdict.reason);
 });
+
+const accepted = name => needs => {
+  needs[name].result = 'success';
+  needs[name].outputs.verified = '1';
+  needs[markerOf(name)].result = 'success';
+};
+const acceptedForgery = [
+  deviation('noncanonical', 'job', 'failure', 'success'),
+  deviation('noncanonical', 'job output', 'absent', '1'),
+  deviation('noncanonical', 'downstream', 'skipped', 'success'),
+];
+const missingObservation = deviation('regression', 'observation', 'regression', 'absent');
+const passSummary = `## Protected consumer audit: PASS\n\n${passHeadline}.\n\nThis run is red by design: the audit job is its verdict.\n`;
+const failSummary = lines => `## Protected consumer audit: FAIL\n\nDeviations from the design: ${lines.length}.\n\n${lines.map(line => `- ${line}`).join('\n')}\n`;
+const failVerdict = lines => `VERDICT FAIL: deviations from the design: ${lines.length}; first: ${lines[0]}`;
+const verdictLines = result => result.stdout.split('\n').filter(line => line.startsWith('VERDICT'));
+const lastLine = result => result.stdout.trimEnd().split('\n').at(-1);
+
+test('a good run ends with one PASS verdict line that counts what passed, and the step summary says the red is designed', () => {
+  const result = audit(hostedNeeds())();
+  assert.equal(result.code, 0, result.output);
+  assert.deepEqual(verdictLines(result), [`VERDICT PASS: ${passHeadline}`]);
+  assert.equal(lastLine(result), `VERDICT PASS: ${passHeadline}`);
+  assert.equal(result.summary, passSummary);
+});
+
+test('an accepted forgery ends the audit with a FAIL verdict line and a FAIL step summary that name the scenario, the field and both values', () => {
+  const needs = hostedNeeds();
+  accepted('noncanonical')(needs);
+  const result = audit(needs)();
+  assert.equal(result.code, 1, result.output);
+  assert.deepEqual(verdictLines(result), [failVerdict(acceptedForgery)]);
+  assert.equal(lastLine(result), failVerdict(acceptedForgery));
+  assert.ok(!result.output.includes('VERDICT PASS'));
+  assert.equal(result.summary, failSummary(acceptedForgery));
+});
+
+test('the verdict line and the step summary turn to FAIL only because of the planted forgery', () => {
+  const needs = hostedNeeds();
+  const plant = planting(needs, accepted('noncanonical'));
+  const line = proveWithSpecimen({ run: audit(needs), plant, token: 'VERDICT FAIL: ' });
+  assert.ok(line.ok, line.reason);
+  const summary = proveWithSpecimen({
+    run: () => ({ code: audit(needs)().code, output: audit(needs)().summary }),
+    plant,
+    token: '## Protected consumer audit: FAIL',
+  });
+  assert.ok(summary.ok, summary.reason);
+});
+
+test('every deviation is listed in scenario order, in the log and in the step summary, not only the first', () => {
+  const needs = hostedNeeds();
+  accepted('noncanonical')(needs);
+  delete needs.regression.outputs.observed;
+  const listed = [missingObservation, ...acceptedForgery];
+  const result = audit(needs)();
+  assert.equal(result.code, 1, result.output);
+  assert.deepEqual(result.stdout.trim().split('\n').slice(-5), [...listed.map(line => `deviation: ${line}`), failVerdict(listed)]);
+  assert.equal(result.summary, failSummary(listed));
+});
+
+test('a wrong job set ends with a FAIL verdict that names the missing and the unexpected jobs and prints no scenario lines', () => {
+  const needs = hostedNeeds();
+  delete needs.large;
+  needs.extra = { result: 'success', outputs: {} };
+  const listed = ['jobs: set: missing large; unexpected extra'];
+  const result = audit(needs)();
+  assert.equal(result.code, 1, result.output);
+  assert.deepEqual(result.stdout.trim().split('\n'), [`deviation: ${listed[0]}`, failVerdict(listed)]);
+  assert.equal(result.summary, failSummary(listed));
+});
+
+const runNames = {
+  consumer: 'Red by design: the audit verdict in the run summary says pass or fail',
+  cancellation: 'Cancel this run while its jobs stall: cancelled is the designed result',
+};
+const runNameOf = text => text.match(/^run-name: '(.*)'$/m)?.[1];
+const runNameProblems = (text, label) => runNameOf(text) === runNames[label] ? [] : [`the ${label} workflow must title its runs: ${runNames[label]}`];
+
+for (const [label, text] of [['consumer', workflow], ['cancellation', cancellation]]) {
+  test(`the ${label} workflow titles every run with what its end state means, so the runs list explains the red`, () => {
+    assert.deepEqual(runNameProblems(text, label), []);
+    assert.deepEqual(runNameProblems(planted(text, `run-name: '${runNames[label]}'\n`, ''), label), [`the ${label} workflow must title its runs: ${runNames[label]}`]);
+  });
+}
+
+const contributing = readFileSync(join(ROOT, 'CONTRIBUTING.md'), 'utf8');
+const workflowName = text => text.match(/^name: (.*)$/m)[1];
+const gateStatements = [
+  ['the consumer run is red on every run, by design', 'is red on every run, by design'],
+  ['the audit job is the verdict', 'The `audit` job is the verdict'],
+  ['the cancellation run is meant to end cancelled', 'is meant to end cancelled'],
+];
+
+function gateDocProblems(doc) {
+  const unnamed = [workflow, cancellation].map(workflowName).filter(name => !doc.includes(`\`${name}\``));
+  return [
+    ...unnamed.map(name => `CONTRIBUTING.md does not name the workflow ${name}`),
+    ...gateStatements.filter(([, text]) => !doc.includes(text)).map(([what]) => `CONTRIBUTING.md does not say that ${what}`),
+  ];
+}
+
+test('CONTRIBUTING.md tells a reader that the consumer run is red by design, that audit is the verdict and how the cancellation run should end', () => {
+  assert.deepEqual(gateDocProblems(contributing), []);
+});
+
+for (const [what, from, to, problem] of [
+  ['renames the consumer workflow', `\`${workflowName(workflow)}\` is red`, '`Verify consumer` is red', `CONTRIBUTING.md does not name the workflow ${workflowName(workflow)}`],
+  ['renames the cancellation workflow', `\`${workflowName(cancellation)}\` is meant`, '`Verify cancel` is meant', `CONTRIBUTING.md does not name the workflow ${workflowName(cancellation)}`],
+  ['names another job as the verdict', 'The `audit` job is the verdict', 'The `check` job is the verdict', 'CONTRIBUTING.md does not say that the audit job is the verdict'],
+  ['says the consumer run is only sometimes red', 'is red on every run, by design', 'is sometimes red', 'CONTRIBUTING.md does not say that the consumer run is red on every run, by design'],
+  ['drops the designed end of the cancellation run', 'is meant to end cancelled', 'ends in any state', 'CONTRIBUTING.md does not say that the cancellation run is meant to end cancelled'],
+]) {
+  test(`the guard on CONTRIBUTING.md goes red when the file ${what}`, () => {
+    assert.deepEqual(gateDocProblems(planted(contributing, from, to)), [problem]);
+  });
+}

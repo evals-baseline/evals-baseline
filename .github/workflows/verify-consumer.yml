@@ -1,4 +1,5 @@
 name: Verify protected consumer
+run-name: 'Red by design: the audit verdict in the run summary says pass or fail'
 
 on:
   push:

@@ -1,4 +1,5 @@
 name: Verify protected consumer cancellation
+run-name: 'Cancel this run while its jobs stall: cancelled is the designed result'
 
 on:
   push:
